@@ -109,7 +109,8 @@ function render() {
     // One constant rate, so the content never changes speed half-way — on a footer taller than the
     // screen the old "0 → 1 over one screen" made the scroll feel like it sped up once <main> had left.
     const p = Math.min(1, Math.max(0, (vh - top) / footerHeight));
-    const shift = (1 - p) * visible * -0.45;
+    // small amplitude: the label and title at the top of the footer must be readable as soon as they enter
+    const shift = (1 - p) * visible * -0.12;
     footerInner.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
   }
 }
