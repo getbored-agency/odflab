@@ -43,7 +43,7 @@ const canonical = new URL(Astro.url.pathname, site);
     <meta name="theme-color" content="#222e3b" />
     <ClientRouter fallback="swap" />
     <script is:inline>
-      // hide type-in targets until motion.ts splits them (failsafe 2s)
+      // headings and labels stay hidden until motion.ts has set up their reveal (failsafe 2s)
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         document.documentElement.classList.add('m-pending');
         setTimeout(() => document.documentElement.classList.remove('m-pending'), 2000);

@@ -15,12 +15,8 @@ export const figures: Record<string, [number, number]> = {
   'fig-flat': [1680, 1800],
 };
 
-/* the same drawings used under other file names */
-const aliases: Record<string, string> = { 'fig-press': 'eq-press', 'fig-sewing': 'eq-sewing', 'fig-box': 'eq-box' };
-
-/** '/images/eq-press.webp' → 'eq-press' when a vector figure exists for that image */
+/** 'eq-press' (or a path ending in it) → the figure name, when a vector figure exists */
 export function figureFor(src: string): string | undefined {
-  const base = src.split('/').pop()?.replace(/\.[a-z0-9]+$/i, '') ?? '';
-  const name = aliases[base] ?? base;
+  const name = src.split('/').pop()?.replace(/\.[a-z0-9]+$/i, '') ?? '';
   return name in figures ? name : undefined;
 }

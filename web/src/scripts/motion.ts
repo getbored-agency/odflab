@@ -51,7 +51,6 @@ if (!reduced && !coarse) {
   document.addEventListener('astro:after-swap', () => lenis!.scrollTo(0, { immediate: true, force: true }));
 }
 
-export { lenis };
 
 /** Smooth-scroll to a page offset, through Lenis when it is running. */
 export function scrollToY(y: number) {
@@ -110,8 +109,8 @@ function scramble(el: HTMLElement) {
 }
 
 /* ---------- Per page ---------- */
-const SCRAMBLE_SEL = '.text-style-display, .heading-style-h1, .heading-style-h2, .heading-style-h3, .text-style-label, [data-type]';
-const FADE_SEL = '.text-style-body, .text-style-emph, blockquote, [data-fade], [data-reveal="clip"]';
+const SCRAMBLE_SEL = '.text-style-display, .heading-style-h1, .heading-style-h2, .heading-style-h3, .text-style-label';
+const FADE_SEL = '.text-style-body, .text-style-emph, blockquote, [data-reveal="clip"]';
 const CLASS_SEL = '[data-reveal="rule"], svg[data-figure]'; // CSS-driven reveals: we only add .is-in
 const SKIP = 'button, .g_button, nav, .global_navbar, dialog, [data-no-reveal], summary *';
 const START = 'top 92%';

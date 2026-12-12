@@ -22,8 +22,21 @@ Sanity fetch in `lib/sanity.ts` falls back to these seeds when the dataset is em
 - Radius by element width (Relume rule): ≥2 per row/wide → `--_sizes---radius--main` (12/10/8); 3 per row → `small` (6/5/4); 4+ per row → `xsmall` (4/3/2). Buttons 2px. Full-screen photos: none. `CardGrid` sets `--card-radius` by columns.
 - Inner spacing must be smaller than outer spacing. Mobile: sliders ≈1.25 cards, otherwise 1 card per row; item grids 2 cols with 1/2 toggle; buttons full width. Hover sections → accordions on tablet/mobile.
 
-## Motion (`scripts/motion.ts`)
-Lenis smooth scroll; `[data-parallax]` + `data-parallax-speed`; footer reveal (`[data-footer-reveal]`); type-in reveal for headings/labels with block caret, fade for body, `[data-reveal="clip"]` image wipe, `[data-reveal="rule"]`; All off with prefers-reduced-motion.
+## Motion (GSAP — use GSAP and GSAP-compatible tools for every animation)
+- `scripts/motion.ts`: Lenis smooth scroll on the GSAP ticker (desktop only); ScrollTrigger for `[data-parallax]` (+ `data-parallax-speed`), footer reveal (`[data-footer-reveal]`), fades (body copy, `[data-reveal="clip"]`), `[data-reveal="rule"]`, `svg[data-figure]`; headings/labels use the layout-neutral "scramble" (real letters stay in the flow, glyphs are an overlay).
+- `scripts/transition.ts`: Astro `ClientRouter` + custom swap. The old `<main>`/footer stay as a fixed ghost; GSAP slides the new page in from the top and pushes the dimmed old one down.
+- `scripts/page.ts`: `onPage(init)` re-runs a script after every swap (pass its `signal` to window/document listeners); `onReady(fn)` waits for the loader / transition. Every component `<script>` must use `onPage` — module scripts run only once under the router.
+- `scripts/accordion.ts`: `detailsAccordion`, `tweenHeight` (FAQ, About pillars, HoverList on tablet/mobile).
+- First-visit loader is CSS (starts before JS), markup + inline script in `BaseLayout`.
+- All off with prefers-reduced-motion.
+
+## Site lock
+`npm run build` = `astro build && node scripts/site-lock.mjs`: installs `scripts/site-gate.js` as Vercel Edge Middleware in front of every route. While `SITE_PASSWORD` is set in Vercel, visitors get the holding screen (Telegram button + password). Delete the variable and redeploy to launch. Domain: odf-lab.com (GoDaddy DNS → Vercel).
+
+## Assets
+- Blueprint figures: `public/figures/*.svg` (three symbols: body / tint / lines), drawn by `components/global/Figure.astro`, names in `data/figures.ts`.
+- Cyrillic: Sofia Sans defaults to Bulgarian letterforms; patched subsets in `public/fonts` (see `scripts/patch-cyrillic-font.py`) are loaded from `base.css`.
+- Decorative photos are film-look generations (Magnific); product photos are separate. `lib/images.ts` `thumb()` → `public/images/thumbs`.
 
 ## Components
 `components/global/`: Button, Icon, Header (burger dialog on ≤991), Footer, Section, SectionHeader, PageHero, PhotoHero, CardGrid, CategoryCard, ProductCard, Toolbar (search/chips/sort/view, filters `[data-item]` inside `[data-filter-root]`), HoverList, KeyRows, Prose, Pagination, SliderNav.
@@ -35,4 +48,5 @@ Lenis smooth scroll; `[data-parallax]` + `data-parallax-speed`; footer reveal (`
 ## Open items
 - Placeholder content (client logos, reviews, case stories except "community-drop", articles except "screen-print-vs-dtf", product data) — replace via Sanity.
 - `/docs/*.pdf` files don't exist yet.
+- Product and category photos are 864×1152 sources — soft on large retina slots; replace with ≥2000px originals.
 - Lead form UI not built (API `/api/lead` → Telegram via `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`).

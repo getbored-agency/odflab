@@ -198,7 +198,7 @@ export const services: Service[] = [
       uk: ['Концепт і мудборд', 'Принти й графіка', 'Файли для вишивки', 'Лекала і техпак'],
       ru: ['Концепт и мудборд', 'Принты и графика', 'Файлы для вышивки', 'Лекала и техпак'],
     },
-    image: '/images/fig-flat.webp',
+    image: 'fig-flat',
     figTitle: 'TECH FLAT',
   },
   {
@@ -214,7 +214,7 @@ export const services: Service[] = [
       uk: ['Крій і пошив', 'Шовкографія, DTF, вишивка', 'Бірки й фурнітура', 'Контроль якості'],
       ru: ['Крой и пошив', 'Шелкография, DTF, вышивка', 'Бирки и фурнитура', 'Контроль качества'],
     },
-    image: '/images/fig-sewing.webp',
+    image: 'eq-sewing',
     figTitle: 'SEWING',
   },
   {
@@ -230,7 +230,7 @@ export const services: Service[] = [
       uk: ['Індивідуальне пакування', 'Маркування коробів', 'Документи для експорту', 'Доставка по світу'],
       ru: ['Индивидуальная упаковка', 'Маркировка коробов', 'Документы для экспорта', 'Доставка по миру'],
     },
-    image: '/images/fig-box.webp',
+    image: 'eq-box',
     figTitle: 'PACKING',
   },
   {
@@ -246,7 +246,7 @@ export const services: Service[] = [
       uk: ['Готові базові моделі', 'Нанесення за 3–5 днів', 'Малі тиражі', 'Самовивіз або доставка'],
       ru: ['Готовые базовые модели', 'Нанесение за 3–5 дней', 'Малые тиражи', 'Самовывоз или доставка'],
     },
-    image: '/images/fig-press.webp',
+    image: 'eq-press',
     figTitle: 'HEAT PRESS',
   },
 ];
@@ -274,7 +274,7 @@ export const processSteps: Step[] = [
       uk: 'Слухаємо, ставимо питання й узгоджуємо цілі, кількість, бюджет і терміни.',
       ru: 'Слушаем, задаём вопросы и согласовываем цели, количество, бюджет и сроки.',
     },
-    image: '/images/process-01.webp',
+    image: '/images/photo-design.webp',
   },
   {
     title: { en: 'Design & tech pack', uk: 'Дизайн і техпак', ru: 'Дизайн и техпак' },
@@ -292,7 +292,7 @@ export const processSteps: Step[] = [
       uk: 'Фізичний зразок, який ви погоджуєте до запуску тиражу.',
       ru: 'Физический образец, который вы утверждаете до запуска тиража.',
     },
-    image: '/images/process-03.webp',
+    image: '/images/photo-label.webp',
   },
   {
     title: { en: 'Production', uk: 'Виробництво', ru: 'Производство' },
@@ -301,7 +301,7 @@ export const processSteps: Step[] = [
       uk: 'Крій, пошив, нанесення й обробка в нашому цеху.',
       ru: 'Крой, пошив, нанесение и обработка в нашем цеху.',
     },
-    image: '/images/process-04.webp',
+    image: '/images/photo-sewing.webp',
   },
   {
     title: { en: 'Quality & delivery', uk: 'Якість і доставка', ru: 'Качество и доставка' },
@@ -310,7 +310,7 @@ export const processSteps: Step[] = [
       uk: 'Кожну річ перевіряємо, пакуємо й передаємо перевізнику.',
       ru: 'Каждую вещь проверяем, упаковываем и передаём перевозчику.',
     },
-    image: '/images/process-05.webp',
+    image: '/images/photo-delivery.webp',
   },
 ];
 
@@ -374,7 +374,7 @@ const role: L = { en: 'Head of brand, Company', uk: 'Head of brand, Company', ru
 export const reviews: Review[] = [
   { quote, name: 'Name Surname', role, company: 'Company', image: '/images/review-01.webp', caseSlug: 'community-drop' },
   { quote, name: 'Name Surname', role, company: 'Company', image: '/images/review-02.webp', caseSlug: 'new-year-boxes' },
-  { quote, name: 'Name Surname', role, company: 'Company', image: '/images/process-01.webp', caseSlug: 'event-merch' },
+  { quote, name: 'Name Surname', role, company: 'Company', image: '/images/photo-street.webp', caseSlug: 'event-merch' },
 ];
 
 export const clients: string[] = ['Client 01', 'Client 02', 'Client 03', 'Client 04', 'Client 05', 'Client 06'];

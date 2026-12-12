@@ -152,7 +152,7 @@ summary::-webkit-details-marker {
 /* =========================================================
    Reveal (see scripts/motion.ts)
    ========================================================= */
-html.m-pending :is(.text-style-display, .heading-style-h1, .heading-style-h2, .heading-style-h3, .text-style-label, [data-type]) {
+html.m-pending :is(.text-style-display, .heading-style-h1, .heading-style-h2, .heading-style-h3, .text-style-label) {
   visibility: hidden;
 }
 

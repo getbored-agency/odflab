@@ -1,9 +1,9 @@
 ---
 /*
  * g_figure — blueprint illustration drawn as SVG (see data/figures.ts).
- * Pass the image path from the content; when a vector figure exists it is drawn in three
+ * Pass the figure name from the content ('eq-press'); it is drawn in three
  * layers (body / tint / lines) that take the theme accent colour and draw in once on scroll (no hover effects).
- * Falls back to a plain <img> for images without a vector version (e.g. from the CMS).
+ * Anything that is not a known figure (e.g. an image URL from the CMS) falls back to a plain <img>.
  */
 import { figureFor, figures } from '../../data/figures';
 
