@@ -115,9 +115,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
       width: 100%;
     }
 
+    /* the photo runs the full height of the block, level with the last product and the buttons */
     .home_collection_image {
-      align-self: start;
-      aspect-ratio: 257 / 403;
+      align-self: stretch;
+    }
+
+    /* never split a word: long titles step down instead */
+    .home_collection_title {
+      overflow-wrap: normal;
+      hyphens: none;
     }
   }
 
