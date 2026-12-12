@@ -127,6 +127,23 @@ html.m-pending :is(.text-style-display, .heading-style-h1, .heading-style-h2, .h
   visibility: hidden;
 }
 
+/* the whole line eases in while it resolves */
+.m-scramble.is-run {
+  animation: m-scramble-in 0.6s var(--_motion---ease-out) both;
+}
+
+@keyframes m-scramble-in {
+  from {
+    opacity: 0;
+    translate: 0 0.25em;
+  }
+}
+
+/* letters that have just resolved: real, but still dimmed for a moment */
+.m-scramble_settle {
+  -webkit-text-fill-color: color-mix(in srgb, currentColor 60%, transparent);
+}
+
 /* real letters stay in the flow but are not painted; the random glyphs are drawn on top of them */
 .m-scramble_front {
   position: relative;
@@ -140,6 +157,8 @@ html.m-pending :is(.text-style-display, .heading-style-h1, .heading-style-h2, .h
   top: 0;
   white-space: pre;
   -webkit-text-fill-color: color-mix(in srgb, currentColor 45%, transparent);
+  /* glyphs dissolve towards the leading edge instead of ending in a hard cut */
+  mask-image: linear-gradient(90deg, #000 20%, transparent);
 }
 
 .m-scramble_rest {

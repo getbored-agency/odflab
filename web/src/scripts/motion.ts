@@ -196,11 +196,12 @@ const FIGURE_SEL = 'svg[data-figure]';
 const SKIP = 'button, .g_button, nav, .global_navbar, dialog, [data-no-reveal], summary *';
 
 const GLYPHS = 'ABCDEFGHJKLMNPRSTUVXYZ0123456789/+=-_';
-const WINDOW = 4; // how many letters are scrambling at the front
+const WINDOW = 6; // letters scrambling at the front (they fade out towards the leading edge)
+const SETTLE = 3; // letters just behind the front: already real, still dimmed — a soft hand-over
 const glyph = (ch: string) => (/\s/.test(ch) ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0]);
 
 /* One shared ticker for every text that is scrambling right now. */
-type Job = { el: HTMLElement; text: string; done: Text; front: HTMLElement; rest: HTMLElement; start: number; duration: number; frame: number };
+type Job = { el: HTMLElement; text: string; done: Text; settle: HTMLElement; front: HTMLElement; rest: HTMLElement; start: number; duration: number; frame: number };
 const jobs = new Set<Job>();
 
 function tick(now: number) {
@@ -216,9 +217,13 @@ function tick(now: number) {
       jobs.delete(job);
       continue;
     }
-    const pos = Math.floor(p * text.length);
+    // ease-out: starts briskly, lands softly — the front runs past the end so the tail settles too
+    const eased = 1 - Math.pow(1 - p, 3);
+    const pos = Math.min(text.length, Math.floor(eased * (text.length + SETTLE)));
     const end = Math.min(text.length, pos + WINDOW);
-    job.done.nodeValue = text.slice(0, pos);
+    const solid = Math.max(0, pos - SETTLE);
+    job.done.nodeValue = text.slice(0, solid);
+    job.settle.textContent = text.slice(solid, pos);
     // new random glyphs every other frame (~30 fps) — reads as a flicker, not as noise
     // The window keeps the REAL letters in the flow (invisible) and shows the random glyphs as an
     // overlay (::after reads data-g), so the layout is the final one from the first frame:
@@ -226,7 +231,8 @@ function tick(now: number) {
     const real = text.slice(pos, end);
     if (job.front.firstChild) (job.front.firstChild as Text).nodeValue = real;
     else job.front.textContent = real;
-    if (job.frame++ % 2 === 0) job.front.dataset.g = [...real].map(glyph).join('');
+    // new glyphs every third frame (~20 fps): a calm flicker rather than noise
+    if (job.frame++ % 3 === 0) job.front.dataset.g = [...real].map(glyph).join('');
     job.rest.textContent = text.slice(end);
   }
   if (jobs.size) requestAnimationFrame(tick);
@@ -240,6 +246,8 @@ function scramble(el: HTMLElement) {
   }
   // resolved letters · scrambling window · the rest — all three hold the real text, so nothing reflows
   const done = document.createTextNode('');
+  const settle = document.createElement('span');
+  settle.className = 'm-scramble_settle';
   const front = document.createElement('span');
   front.className = 'm-scramble_front';
   const rest = document.createElement('span');
@@ -248,12 +256,12 @@ function scramble(el: HTMLElement) {
   el.setAttribute('aria-label', text.trim());
   front.setAttribute('aria-hidden', 'true');
   rest.setAttribute('aria-hidden', 'true');
-  el.replaceChildren(done, front, rest);
+  el.replaceChildren(done, settle, front, rest);
   el.classList.add('is-run');
   // short labels resolve fast, long headings take a little longer
-  const duration = Math.max(350, Math.min(900, text.length * 22));
+  const duration = Math.max(500, Math.min(1200, text.length * 30));
   if (!jobs.size) requestAnimationFrame(tick);
-  jobs.add({ el, text, done, front, rest, start: performance.now(), duration, frame: 0 });
+  jobs.add({ el, text, done, settle, front, rest, start: performance.now(), duration, frame: 0 });
 }
 
 function initReveal() {
