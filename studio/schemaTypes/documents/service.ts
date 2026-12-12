@@ -13,5 +13,5 @@ export default defineType({
     defineField({ name: 'figTitle', title: 'Підпис інфографіки, напр. TECH FLAT', type: 'string' }),
     defineField({ name: 'order', title: 'Порядок', type: 'number' }),
   ],
-  preview: { select: { title: 'title.uk', media: 'figure' } },
+  preview: { select: { title: 'title.en', media: 'figure' } },
 });

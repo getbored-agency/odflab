@@ -7,19 +7,23 @@ interface Props {
   href: string;
   title: string;
   meta?: string;
+  description?: string;
   image: string;
   theme?: 'light' | 'dark';
+  ratio?: string;
+  [key: string]: unknown;
 }
 
-const { href, title, meta, image, theme = 'light' } = Astro.props;
+const { href, title, meta, description, image, theme = 'light', ratio = '346 / 464', ...rest } = Astro.props;
 ---
 
-<a href={href} class:list={['global_category-card', theme === 'dark' && 'is-dark']}>
+<a href={href} class:list={['global_category-card', theme === 'dark' && 'is-dark']} style={`aspect-ratio: ${ratio}`} data-reveal="clip" {...rest}>
   <img class="global_category-card_image" src={image} alt="" loading="lazy" decoding="async" />
   <span class="global_category-card_head">
     <span class="global_category-card_title heading-style-h3">{title}</span>
     {meta && <span class="global_category-card_meta text-style-label">{meta}</span>}
   </span>
+  {description && <span class="global_category-card_description text-style-body">{description}</span>}
 </a>
 
 <style>
@@ -27,9 +31,8 @@ const { href, title, meta, image, theme = 'light' } = Astro.props;
     position: relative;
     display: flex;
     flex-direction: column;
-    aspect-ratio: 346 / 464;
     padding: var(--_sizes---spacing--xxsmall);
-    border-radius: var(--_sizes---radius--main);
+    border-radius: var(--card-radius, var(--_sizes---radius--xsmall));
     background: var(--_swatches---brand--grey);
     color: var(--_swatches---brand--dark);
     overflow: hidden;
@@ -55,6 +58,11 @@ const { href, title, meta, image, theme = 'light' } = Astro.props;
     justify-content: space-between;
     align-items: flex-start;
     gap: var(--_sizes---spacing--xtiny);
+  }
+
+  .global_category-card_description {
+    margin-top: var(--_sizes---spacing--xtiny);
+    max-width: 32ch;
   }
 
   .global_category-card.is-dark {

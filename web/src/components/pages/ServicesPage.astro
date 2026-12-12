@@ -1,0 +1,237 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../global/PageHero.astro';
+import Section from '../global/Section.astro';
+import Button from '../global/Button.astro';
+import HomeServices from '../sections/HomeServices.astro';
+import HomeProcess from '../sections/HomeProcess.astro';
+import HomeFaq from '../sections/HomeFaq.astro';
+import { site, faq } from '../../data/content';
+import { servicesPage as t } from '../../data/pages';
+import { getLocale } from '../../lib/i18n';
+
+const locale = getLocale(Astro.url);
+const pad = (n: number) => String(n).padStart(2, '0');
+const markers = ['is-square', 'is-circle', 'is-triangle'];
+---
+
+<BaseLayout title={`${t.title[locale]} — ODF Lab`} description={t.description[locale]} headerTheme="on-light">
+  <PageHero title={t.title[locale]} description={t.description[locale]} crumbs={[{ label: t.title[locale] }]} />
+  <HomeServices noHeader top="medium" ratio="464 / 771" />
+
+  <Section theme="accent" label={t.express.label[locale]} title={t.express.title[locale]} id="express" class="services_express">
+    <div class="services_express_bg" aria-hidden="true"></div>
+    <div class="services_express_timeline">
+      <p class="services_express_note text-style-label">{t.express.note[locale]}</p>
+      {t.express.steps.map(([day, title, text], i) => (
+        <div class="services_express_step">
+          <div class="services_express_step-head">
+            <span class:list={['services_express_marker', markers[i]]} aria-hidden="true"></span>
+            <span class="text-style-label">{day[locale]}</span>
+          </div>
+          <h3 class="heading-style-h3">{title[locale]}</h3>
+          <p class="text-style-body services_express_text">{text[locale]}</p>
+        </div>
+      ))}
+    </div>
+    <div class="services_express_actions">
+      <Button href={site.telegram} external variant="primary" icon="telegram" label={t.express.cta[locale]} fullMobile />
+      <Button href={site.whatsapp} external variant="secondary" icon="whatsapp" label="WhatsApp" fullMobile />
+    </div>
+  </Section>
+
+  <Section label={t.equipment.label[locale]} title={t.equipment.title[locale]}>
+    <p class="services_equipment_intro text-style-body">{t.equipment.text[locale]}</p>
+    <div class="services_equipment_grid">
+      {t.equipment.items.map(([fig, img, name, meta, desc], i) => (
+        <article class="services_equipment_card">
+          <div class="services_equipment_panel" data-reveal="clip">
+            <span class="services_equipment_fig text-style-label">FIG.{pad(i + 1)}</span>
+            <span class="services_equipment_fig is-right text-style-label">[ {fig} ]</span>
+            <img src={img} alt="" loading="lazy" decoding="async" />
+          </div>
+          <div class="services_equipment_caption">
+            <h3 class="text-style-body">{name[locale]}</h3>
+            <p class="text-style-label text-style-muted">{pad(i + 1)} · {meta[locale]}</p>
+          </div>
+          <p class="text-style-body services_equipment_desc">{desc[locale]}</p>
+        </article>
+      ))}
+    </div>
+  </Section>
+
+  <HomeProcess />
+  <HomeFaq items={faq} />
+</BaseLayout>
+
+<style>
+  :global(.services_express) {
+    overflow: hidden;
+  }
+
+  .services_express_bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.07;
+    background-image:
+      linear-gradient(var(--_swatches---base--white) 1px, transparent 1px),
+      linear-gradient(90deg, var(--_swatches---base--white) 1px, transparent 1px);
+    background-size: 4.444vw 4.444vw;
+    z-index: -1;
+  }
+
+  .services_express_timeline {
+    display: grid;
+    grid-template-columns: 1fr repeat(3, minmax(0, 0.6666fr));
+    column-gap: var(--_sizes---grid--gutter);
+  }
+
+  .services_express_note {
+    max-width: 40ch;
+    opacity: 0.6;
+  }
+
+  .services_express_step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xsmall);
+    padding-top: var(--_sizes---spacing--xxsmall);
+    border-top: 1px solid var(--_swatches---base--white);
+  }
+
+  .services_express_step-head {
+    display: flex;
+    align-items: center;
+    gap: var(--_sizes---spacing--xtiny);
+  }
+
+  .services_express_marker {
+    width: 1rem;
+    height: 1rem;
+    background: var(--_swatches---base--white);
+  }
+
+  .services_express_marker.is-circle { border-radius: 50%; }
+  .services_express_marker.is-triangle { clip-path: polygon(0 0, 100% 0, 0 100%); }
+
+  .services_express_text {
+    opacity: 0.6;
+    max-width: 32ch;
+  }
+
+  .services_express_actions {
+    display: flex;
+    gap: var(--_sizes---grid--gutter);
+    margin-left: calc((100% - 2 * var(--_sizes---grid--gutter)) / 3 + var(--_sizes---grid--gutter));
+    margin-top: calc(var(--_sizes---section-gap) * -0.5);
+  }
+
+  .services_equipment_intro {
+    max-width: 40ch;
+    margin-left: calc((100% - 2 * var(--_sizes---grid--gutter)) / 3 + var(--_sizes---grid--gutter));
+    margin-top: calc(var(--_sizes---section-gap) * -0.75);
+  }
+
+  .services_equipment_grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--_sizes---spacing--xlarge) var(--_sizes---grid--gutter);
+  }
+
+  .services_equipment_card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--tiny);
+  }
+
+  .services_equipment_panel {
+    position: relative;
+    aspect-ratio: 346 / 380;
+    border-radius: var(--_sizes---radius--xsmall);
+    background: var(--_swatches---brand--light) url('/images/grid-tile.png') repeat;
+    background-size: 4rem;
+    box-shadow: inset 0 0 0 1px var(--_swatches---fade--dark--7);
+    overflow: hidden;
+  }
+
+  .services_equipment_panel img {
+    position: absolute;
+    inset: 12.6% 4.6% 6.3%;
+    width: 90.8%;
+    height: 81%;
+    object-fit: contain;
+  }
+
+  .services_equipment_fig {
+    position: absolute;
+    top: var(--_sizes---spacing--xxsmall);
+    left: var(--_sizes---spacing--xxsmall);
+    color: var(--_swatches---brand--accent);
+    opacity: 0.7;
+  }
+
+  .services_equipment_fig.is-right {
+    left: auto;
+    right: var(--_sizes---spacing--xxsmall);
+  }
+
+  .services_equipment_caption {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xxtiny);
+  }
+
+  .services_equipment_desc {
+    max-width: 36ch;
+  }
+
+  @media (max-width: 991px) {
+    .services_express_timeline {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: var(--_sizes---spacing--large);
+    }
+
+    .services_express_note {
+      grid-column: 1 / -1;
+    }
+
+    .services_express_actions,
+    .services_equipment_intro {
+      margin-left: 0;
+      margin-top: 0;
+    }
+
+    .services_equipment_grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .services_equipment_panel {
+      border-radius: var(--_sizes---radius--main);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .services_express_timeline {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .services_express_actions {
+      flex-direction: column;
+    }
+
+    .services_equipment_grid {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      margin: 0 calc(var(--_sizes---grid--global-padding) * -1);
+      padding: 0 var(--_sizes---grid--global-padding);
+    }
+
+    .services_equipment_card {
+      flex: none;
+      width: 80%;
+      scroll-snap-align: start;
+    }
+  }
+</style>

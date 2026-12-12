@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PhotoHero from '../global/PhotoHero.astro';
+import Section from '../global/Section.astro';
+import CardGrid from '../global/CardGrid.astro';
+import CategoryCard from '../global/CategoryCard.astro';
+import KeyRows from '../global/KeyRows.astro';
+import HomeFaq from '../sections/HomeFaq.astro';
+import { faq, site } from '../../data/content';
+import { crumbs, printPage as t } from '../../data/pages';
+import { getAllCases } from '../../lib/sanity';
+import { getLocale, localePath } from '../../lib/i18n';
+
+const locale = getLocale(Astro.url);
+const cases = await getAllCases();
+const lp = (p: string) => localePath(locale, p);
+---
+
+<BaseLayout title={`${t.title[locale]} — ODF Lab`} description={t.subtitle[locale]} image="/images/photo-print.webp">
+  <PhotoHero
+    image="/images/photo-print.webp"
+    title={t.title[locale]}
+    subtitle={t.subtitle[locale]}
+    crumbs={[{ label: crumbs.services[locale], href: lp('/services') }, { label: crumbs.production[locale], href: lp('/services#production') }, { label: t.title[locale] }]}
+  />
+
+  <Section label={t.types.label[locale]} title={t.types.title[locale]}>
+    <CardGrid cols={3}>
+      {t.types.items.map(([name, meta, img]) => (
+        <CategoryCard href={site.telegram} target="_blank" rel="noopener" title={name[locale]} meta={meta[locale]} image={img} theme="dark" ratio="464 / 420" />
+      ))}
+    </CardGrid>
+  </Section>
+
+  <Section theme="grey" label={t.choose.label[locale]} title={t.choose.title[locale]}>
+    <KeyRows rows={t.choose.rows.map(([k, v, n]) => ({ key: k[locale], value: v[locale], note: n[locale] }))} />
+  </Section>
+
+  <Section label={t.cases.label[locale]} title={t.cases.title[locale]}>
+    <CardGrid cols={3}>
+      {cases.slice(0, 3).map((c) => (
+        <CategoryCard href={lp(`/cases/${c.slug}`)} title={c.project[locale]} meta={`${c.year} · ${c.category[locale].toLowerCase()}`} image={c.image} theme="dark" ratio="464 / 520" />
+      ))}
+    </CardGrid>
+  </Section>
+
+  <HomeFaq items={faq} />
+</BaseLayout>

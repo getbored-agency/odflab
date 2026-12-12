@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../global/PageHero.astro';
+import Section from '../global/Section.astro';
+import Toolbar from '../global/Toolbar.astro';
+import CardGrid from '../global/CardGrid.astro';
+import CategoryCard from '../global/CategoryCard.astro';
+import ProductCard from '../global/ProductCard.astro';
+import Button from '../global/Button.astro';
+import { ui, type Category } from '../../data/content';
+import { crumbs, categoryText, categoryTypes, common } from '../../data/pages';
+import { getCategories, getProducts } from '../../lib/sanity';
+import { getLocale, localePath } from '../../lib/i18n';
+
+interface Props {
+  category: Category;
+}
+
+const locale = getLocale(Astro.url);
+const { category } = Astro.props;
+const [categories, products] = await Promise.all([getCategories(), getProducts()]);
+const items = products.filter((p) => p.category === category.slug);
+const related = categories.filter((c) => c.slug !== category.slug).slice(0, 4);
+const types = (categoryTypes[category.slug] ?? []).map((l) => ({ value: l.en.toLowerCase(), label: l[locale] }));
+const description = categoryText[category.slug]?.[locale];
+const PAGE = 20;
+---
+
+<BaseLayout title={`${category.title[locale]} — ODF Lab`} description={description} headerTheme="on-light">
+  <PageHero
+    title={category.title[locale]}
+    description={description}
+    crumbs={[{ label: crumbs.catalog[locale], href: localePath(locale, '/catalog') }, { label: category.title[locale] }]}
+  />
+
+  <Section top="none">
+    <div class="category_list" data-filter-root data-page-size={PAGE} data-view="2">
+      <Toolbar chipsLabel={types.length ? common.type[locale] : undefined} chips={types} />
+      <CardGrid cols={4} kind="items">
+        {items.map((p, i) => (
+          <ProductCard
+            href={localePath(locale, `/product/${p.slug}`)}
+            title={p.title[locale]}
+            meta={p.meta[locale]}
+            image={p.image}
+            data-item
+            data-tags={(p.types ?? []).join(' ')}
+            data-search={`${p.title.en} ${p.title.uk} ${p.title.ru} ${p.meta.en}`}
+            data-name={p.title[locale]}
+            data-weight={p.weight ?? 0}
+            data-order={i}
+          />
+        ))}
+      </CardGrid>
+      <p class="text-style-body text-style-muted" data-filter-empty hidden>{common.nothing[locale]}</p>
+      <div class="category_more">
+        <p class="text-style-label text-style-muted">{common.showing[locale]} <span data-count>{Math.min(PAGE, items.length)} / {items.length}</span></p>
+        <Button variant="secondary" label={common.loadMore[locale]} data-load-more hidden={items.length <= PAGE} />
+      </div>
+    </div>
+  </Section>
+
+  <Section theme="grey" label={common.related[locale]} title={common.youMayLike[locale]} bottom="medium">
+    <CardGrid cols={4}>
+      {related.map((c) => (
+        <CategoryCard href={localePath(locale, `/catalog/${c.slug}`)} title={c.title[locale]} meta={`${c.count} ${ui.models[locale]}`} image={c.image} />
+      ))}
+    </CardGrid>
+  </Section>
+</BaseLayout>
+
+<style>
+  .category_list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--large);
+  }
+
+  .category_more {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--_sizes---spacing--tiny);
+  }
+</style>

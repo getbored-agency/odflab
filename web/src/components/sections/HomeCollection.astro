@@ -36,11 +36,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
           <div class="home_collection_products">
             {c.products.slice(0, 4).map((p) => (
-              <ProductCard href={localePath(locale, `/catalog/item/${p.slug}`)} title={p.title[locale]} meta={p.meta[locale]} image={p.image} />
+              <ProductCard href={localePath(locale, `/product/${p.slug}`)} title={p.title[locale]} meta={p.meta[locale]} image={p.image} ratio="228 / 300" radius="xsmall" />
             ))}
           </div>
 
-          <div class="home_collection_image">
+          <div class="home_collection_image" data-reveal="clip">
             <img src={c.image} alt="" loading="lazy" decoding="async" />
           </div>
         </div>

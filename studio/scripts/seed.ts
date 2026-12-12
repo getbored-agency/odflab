@@ -7,6 +7,7 @@ import { getCliClient } from 'sanity/cli';
 import { createReadStream, existsSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import * as seed from '../../web/src/data/content';
+import * as catalog from '../../web/src/data/catalog';
 
 const client = getCliClient({ apiVersion: '2026-12-01' });
 const imagesDir = resolve(process.cwd(), '../web/public');
@@ -23,8 +24,8 @@ async function image(path: string) {
   return { _type: 'image', asset: { _type: 'reference', _ref: uploaded.get(file)! } };
 }
 
-const ls = (v: { uk: string; en: string }) => ({ _type: 'localeString', ...v });
-const lt = (v: { uk: string; en: string }) => ({ _type: 'localeText', ...v });
+const ls = (v: { en: string; uk: string; ru: string }) => ({ _type: 'localeString', ...v });
+const lt = (v: { en: string; uk: string; ru: string }) => ({ _type: 'localeText', ...v });
 const slug = (current: string) => ({ _type: 'slug', current });
 const ref = (id: string) => ({ _type: 'reference', _ref: id });
 const key = (i: number) => `k${i}`;
@@ -53,18 +54,22 @@ async function run() {
     });
   }
 
-  for (const [i, col] of seed.collections.entries()) {
-    for (const p of col.products) {
-      tx.createOrReplace({
-        _id: `product-${p.slug}`,
-        _type: 'product',
-        title: ls(p.title),
-        slug: slug(p.slug),
-        meta: ls(p.meta),
-        category: ref('category-hoodies'),
-        images: [{ ...(await image(p.image)), _key: key(0) }],
-      });
-    }
+  for (const [i, p] of catalog.allProducts.entries()) {
+    tx.createOrReplace({
+      _id: `product-${p.slug}`,
+      _type: 'product',
+      title: ls(p.title),
+      slug: slug(p.slug),
+      meta: ls(p.meta),
+      types: p.types ?? [],
+      weight: p.weight,
+      order: i + 1,
+      category: ref(`category-${p.category}`),
+      images: [{ ...(await image(p.image)), _key: key(0) }],
+    });
+  }
+
+  for (const [i, col] of catalog.allCollections.entries()) {
     tx.createOrReplace({
       _id: `collection-${col.slug}`,
       _type: 'collection',
@@ -72,9 +77,25 @@ async function run() {
       slug: slug(col.slug),
       text: lt(col.text),
       image: await image(col.image),
-      products: col.products.map((p, j) => ({ ...ref(`product-${p.slug}`), _key: key(j) })),
+      ...(col.hero ? { hero: await image(col.hero) } : {}),
+      products: col.products.map((p, j) => ({ ...ref(`product-${p}`), _key: key(j) })),
       featured: i === 0,
       order: i + 1,
+    });
+  }
+
+  for (const p of catalog.posts) {
+    tx.createOrReplace({
+      _id: `post-${p.slug}`,
+      _type: 'post',
+      title: ls(p.title),
+      slug: slug(p.slug),
+      publishedAt: p.date,
+      tag: p.tag,
+      minutes: p.minutes,
+      excerpt: lt(p.excerpt),
+      cover: await image(p.image),
+      featured: !!p.featured,
     });
   }
 
@@ -100,6 +121,8 @@ async function run() {
       project: ls(c.project),
       slug: slug(c.slug),
       category: ls(c.category),
+      tags: c.tags,
+      summary: c.summary ? lt(c.summary) : undefined,
       year: c.year,
       cover: await image(c.image),
     });

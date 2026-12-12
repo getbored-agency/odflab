@@ -1,0 +1,14 @@
+---
+import Page from '../../../components/pages/CategoryPage.astro';
+import { langPaths } from '../../../lib/paths';
+import { getCategories } from '../../../lib/sanity';
+
+export async function getStaticPaths() {
+  const categories = await getCategories();
+  return langPaths().flatMap(({ params }) => categories.map((category) => ({ params: { ...params, category: category.slug }, props: { category } })));
+}
+
+const { category } = Astro.props;
+---
+
+<Page category={category} />

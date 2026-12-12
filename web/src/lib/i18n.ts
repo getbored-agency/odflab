@@ -1,10 +1,11 @@
-export const locales = ['uk', 'en'] as const;
+export const locales = ['en', 'uk', 'ru'] as const;
 export type Locale = (typeof locales)[number];
-export const defaultLocale: Locale = 'uk';
+export const defaultLocale: Locale = 'en';
 
 export const localeLabels: Record<Locale, string> = {
-  uk: 'UA',
   en: 'EN',
+  uk: 'UA',
+  ru: 'RU',
 };
 
 export function getLocale(url: URL): Locale {

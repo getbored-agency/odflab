@@ -6,20 +6,24 @@ interface Props {
   href: string;
   title: string;
   meta?: string;
+  description?: string;
   image: string;
   ratio?: string;
+  radius?: 'main' | 'xsmall';
+  [key: string]: unknown;
 }
 
-const { href, title, meta, image, ratio = '228 / 300' } = Astro.props;
+const { href, title, meta, description, image, ratio = '346 / 432', radius = 'main', ...rest } = Astro.props;
 ---
 
-<a href={href} class="global_product-card">
-  <span class="global_product-card_image" style={`aspect-ratio: ${ratio}`}>
+<a href={href} class:list={['global_product-card', `is-radius-${radius}`]} {...rest}>
+  <span class="global_product-card_image" style={`aspect-ratio: ${ratio}`} data-reveal="clip">
     <img src={image} alt="" loading="lazy" decoding="async" />
   </span>
   <span class="global_product-card_info">
     <span class="text-style-body">{title}</span>
     {meta && <span class="text-style-label text-style-muted">{meta}</span>}
+    {description && <span class="global_product-card_description text-style-body text-style-muted">{description}</span>}
   </span>
 </a>
 
@@ -32,9 +36,13 @@ const { href, title, meta, image, ratio = '228 / 300' } = Astro.props;
 
   .global_product-card_image {
     display: block;
-    border-radius: var(--_sizes---radius--xsmall);
+    border-radius: var(--card-radius, var(--_sizes---radius--xsmall));
     background: var(--_swatches---brand--grey);
     overflow: hidden;
+  }
+
+  .is-radius-xsmall .global_product-card_image {
+    border-radius: var(--_sizes---radius--xsmall);
   }
 
   .global_product-card_image img {
@@ -52,5 +60,10 @@ const { href, title, meta, image, ratio = '228 / 300' } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: var(--_sizes---spacing--xxtiny);
+  }
+
+  .global_product-card_description {
+    max-width: 40ch;
+    margin-top: var(--_sizes---spacing--xxtiny);
   }
 </style>

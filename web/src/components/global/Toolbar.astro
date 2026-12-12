@@ -1,0 +1,310 @@
+---
+/*
+ * global_toolbar — search, chips, sort and (mobile) 1|2 column toggle.
+ * Works on the nearest [data-filter-root]: items are [data-item] with
+ * data-tags="a b", data-search="text", data-name, data-weight, data-order.
+ */
+import Icon from './Icon.astro';
+import { common } from '../../data/pages';
+import { getLocale } from '../../lib/i18n';
+
+interface Props {
+  search?: boolean;
+  chipsLabel?: string;
+  chips?: { value: string; label: string }[];
+  sort?: boolean;
+  view?: boolean;
+}
+
+const locale = getLocale(Astro.url);
+const { search = true, chipsLabel, chips = [], sort = true, view = true } = Astro.props;
+---
+
+<div class:list={['global_toolbar', !search && !sort && 'is-chips-only']} data-toolbar>
+  {search && (
+    <label class="global_toolbar_search">
+      <span class="text-style-label text-style-muted">{common.search[locale]}</span>
+      <input type="search" class="global_toolbar_input text-style-label" placeholder={common.searchPlaceholder[locale]} data-filter-search />
+    </label>
+  )}
+
+  {chips.length > 0 && (
+    <div class="global_toolbar_filters">
+      {chipsLabel && <span class="text-style-label text-style-muted">{chipsLabel}</span>}
+      <div class="global_toolbar_chips" role="group" aria-label={chipsLabel}>
+        <button type="button" class="g_button is-primary global_toolbar_chip" data-filter-chip="" aria-pressed="true">
+          <span>{common.all[locale]}</span>
+        </button>
+        {chips.map((c) => (
+          <button type="button" class="g_button is-secondary global_toolbar_chip" data-filter-chip={c.value} aria-pressed="false">
+            <span>{c.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )}
+
+  {(sort || view) && (
+    <div class="global_toolbar_end">
+      {sort && (
+        <label class="global_toolbar_sort">
+          <span class="text-style-label text-style-muted">{common.sortBy[locale]}</span>
+          <select class="global_toolbar_select text-style-label" data-filter-sort>
+            <option value="order">{common.sortPopular[locale]}</option>
+            <option value="name">{common.sortName[locale]}</option>
+            <option value="weight">{common.sortWeight[locale]}</option>
+          </select>
+        </label>
+      )}
+      {view && (
+        <div class="global_toolbar_view" role="group" aria-label={common.view[locale]}>
+          <button type="button" class="global_toolbar_view-btn" data-view-btn="1" aria-pressed="false" aria-label={common.oneColumn[locale]}><Icon name="list" /></button>
+          <button type="button" class="global_toolbar_view-btn" data-view-btn="2" aria-pressed="true" aria-label={common.twoColumns[locale]}><Icon name="grid" /></button>
+        </div>
+      )}
+    </div>
+  )}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-toolbar]').forEach((bar) => {
+    const root = bar.closest<HTMLElement>('[data-filter-root]') ?? document.body;
+    const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
+    const empty = root.querySelector<HTMLElement>('[data-filter-empty]');
+    const more = root.querySelector<HTMLButtonElement>('[data-load-more]');
+    const count = root.querySelector<HTMLElement>('[data-count]');
+    const pageSize = Number(root.dataset.pageSize || 0);
+    const search = bar.querySelector<HTMLInputElement>('[data-filter-search]');
+    const sort = bar.querySelector<HTMLSelectElement>('[data-filter-sort]');
+    const chips = [...bar.querySelectorAll<HTMLButtonElement>('[data-filter-chip]')];
+    let chip = '';
+    let limit = pageSize || Infinity;
+
+    const apply = () => {
+      const q = (search?.value ?? '').trim().toLowerCase();
+      const visible = items.filter((el) => {
+        const tagOk = !chip || (el.dataset.tags ?? '').split(' ').includes(chip);
+        const textOk = !q || (el.dataset.search ?? el.textContent ?? '').toLowerCase().includes(q);
+        return tagOk && textOk;
+      });
+      const key = sort?.value ?? 'order';
+      visible.sort((a, b) =>
+        key === 'name'
+          ? (a.dataset.name ?? '').localeCompare(b.dataset.name ?? '')
+          : key === 'weight'
+            ? Number(b.dataset.weight ?? 0) - Number(a.dataset.weight ?? 0)
+            : Number(a.dataset.order ?? 0) - Number(b.dataset.order ?? 0),
+      );
+      items.forEach((el) => (el.hidden = true));
+      visible.forEach((el, i) => {
+        el.style.order = String(i);
+        el.hidden = i >= limit;
+      });
+      if (empty) empty.hidden = visible.length > 0;
+      if (count) count.textContent = `${Math.min(limit, visible.length)} / ${visible.length}`;
+      if (more) more.hidden = visible.length <= limit;
+    };
+
+    chips.forEach((b) =>
+      b.addEventListener('click', () => {
+        chip = b.dataset.filterChip ?? '';
+        chips.forEach((c) => {
+          const on = c === b;
+          c.classList.toggle('is-primary', on);
+          c.classList.toggle('is-secondary', !on);
+          c.setAttribute('aria-pressed', String(on));
+        });
+        limit = pageSize || Infinity;
+        apply();
+      }),
+    );
+    search?.addEventListener('input', apply);
+    sort?.addEventListener('change', apply);
+    more?.addEventListener('click', () => {
+      limit += pageSize;
+      apply();
+    });
+
+    bar.querySelectorAll<HTMLButtonElement>('[data-view-btn]').forEach((b) =>
+      b.addEventListener('click', () => {
+        root.dataset.view = b.dataset.viewBtn;
+        bar.querySelectorAll('[data-view-btn]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      }),
+    );
+
+    apply();
+  });
+</script>
+
+<style>
+  .global_toolbar {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    column-gap: var(--_sizes---grid--gutter);
+    align-items: end;
+    padding-top: var(--_sizes---spacing--xxsmall);
+    border-top: 1px solid var(--_theme---base--border);
+  }
+
+  .global_toolbar.is-chips-only {
+    display: block;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .global_toolbar_search,
+  .global_toolbar_filters,
+  .global_toolbar_sort {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xtiny);
+  }
+
+  .global_toolbar_input,
+  .global_toolbar_select {
+    width: 75%;
+    min-height: 2.5rem;
+    padding: var(--_sizes---spacing--tiny) var(--_sizes---spacing--xxsmall);
+    border: 0;
+    border-radius: var(--_sizes---radius--xxsmall);
+    background: var(--_theme---button--secondary-bg);
+    color: var(--_theme---base--text);
+    outline-offset: 0;
+  }
+
+  .global_toolbar_input::placeholder {
+    color: var(--_theme---base--text-muted);
+  }
+
+  .global_toolbar_select {
+    width: auto;
+    padding-right: var(--_sizes---spacing--large);
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 1.125rem) 50%, calc(100% - 0.8125rem) 50%;
+    background-size: 0.3125rem 0.3125rem;
+    background-repeat: no-repeat;
+    cursor: pointer;
+  }
+
+  .global_toolbar:has(.global_toolbar_search) .global_toolbar_filters {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .global_toolbar_chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--_sizes---spacing--xxtiny);
+  }
+
+  .global_toolbar_chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--_sizes---button--height);
+    padding: 0 var(--_sizes---spacing--xxsmall);
+    border-radius: var(--_sizes---radius--xxsmall);
+    font-family: var(--_typography---label--font-family);
+    font-size: var(--_typography---label--font-size);
+    letter-spacing: var(--_typography---label--letter-spacing);
+    text-transform: uppercase;
+    transition: background-color var(--_motion---duration--fast) var(--_motion---ease);
+  }
+
+  .global_toolbar_chip.is-primary {
+    background: var(--_theme---button--primary-bg);
+    color: var(--_theme---button--primary-text);
+  }
+
+  .global_toolbar_chip.is-secondary {
+    background: var(--_theme---button--secondary-bg);
+    color: var(--_theme---button--secondary-text);
+  }
+
+  .global_toolbar_end {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    display: flex;
+    align-items: flex-end;
+    gap: var(--_sizes---grid--gutter);
+  }
+
+  .global_toolbar_view {
+    display: none;
+  }
+
+  .global_toolbar_view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--_sizes---button--height);
+    height: var(--_sizes---button--height);
+    border-radius: var(--_sizes---radius--xxsmall);
+    background: var(--_theme---button--secondary-bg);
+  }
+
+  .global_toolbar_view-btn[aria-pressed='true'] {
+    background: var(--_theme---button--primary-bg);
+    color: var(--_theme---button--primary-text);
+  }
+
+  @media (max-width: 991px) {
+    .global_toolbar {
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: var(--_sizes---spacing--xsmall);
+    }
+
+    .global_toolbar_search {
+      grid-column: 1 / -1;
+    }
+
+    .global_toolbar_input {
+      width: 100%;
+    }
+
+    .global_toolbar:has(.global_toolbar_search) .global_toolbar_filters {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .global_toolbar_end {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    /* chips scroll sideways instead of wrapping */
+    .global_toolbar_chips {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .global_toolbar_chip {
+      flex: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .global_toolbar {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .global_toolbar:has(.global_toolbar_search) .global_toolbar_filters,
+    .global_toolbar_end {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .global_toolbar_end {
+      justify-self: stretch;
+      justify-content: space-between;
+    }
+
+    .global_toolbar_view {
+      display: flex;
+      gap: var(--_sizes---spacing--xxtiny);
+    }
+  }
+</style>

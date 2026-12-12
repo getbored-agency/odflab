@@ -1,0 +1,78 @@
+---
+/*
+ * global_page-hero — light hero of inner pages: breadcrumbs (col 1), title + description (cols 2–3)
+ */
+import { getLocale, localePath } from '../../lib/i18n';
+import { crumbs as C } from '../../data/pages';
+
+interface Props {
+  crumbs?: { label: string; href?: string }[];
+  title: string;
+  description?: string;
+}
+
+const locale = getLocale(Astro.url);
+const { crumbs = [], title, description } = Astro.props;
+const trail = [{ label: C.home[locale], href: localePath(locale, '/') }, ...crumbs];
+---
+
+<section class="global_page-hero">
+  <div class="padding-global">
+    <div class="container-large">
+      <div class="global_page-hero_content">
+        <nav class="global_page-hero_crumbs text-style-label text-style-muted" aria-label="Breadcrumbs">
+          {trail.map((c, i) => (
+            <>
+              {i > 0 && <span aria-hidden="true"> / </span>}
+              {c.href && i < trail.length - 1 ? <a href={c.href}>{c.label}</a> : <span aria-current={i === trail.length - 1 ? 'page' : undefined}>{c.label}</span>}
+            </>
+          ))}
+        </nav>
+        <div class="global_page-hero_text">
+          <h1 class="heading-style-h1">{title}</h1>
+          {description && <p class="global_page-hero_description text-style-body">{description}</p>}
+          <slot />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .global_page-hero {
+    padding-top: var(--_sizes---section-padding--page-top);
+    padding-bottom: var(--_sizes---section-padding--medium);
+  }
+
+  .global_page-hero_content {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_sizes---grid--gutter);
+  }
+
+  .global_page-hero_crumbs a:hover {
+    color: var(--_theme---base--text);
+  }
+
+  .global_page-hero_text {
+    grid-column: 2 / span 2;
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xsmall);
+  }
+
+  .global_page-hero_description {
+    max-width: 40ch;
+  }
+
+  @media (max-width: 991px) {
+    .global_page-hero_content {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--_sizes---spacing--xsmall);
+    }
+
+    .global_page-hero_text {
+      grid-column: auto;
+    }
+  }
+</style>

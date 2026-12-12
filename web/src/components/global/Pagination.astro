@@ -1,0 +1,40 @@
+---
+import Button from './Button.astro';
+
+interface Props {
+  current?: number;
+  total: number;
+}
+
+const { current = 1, total } = Astro.props;
+const pages = total <= 5 ? Array.from({ length: total }, (_, i) => i + 1) : [1, 2, 3, '…', total];
+---
+
+<nav class="global_pagination" aria-label="Pagination">
+  <Button variant="secondary" iconOnly icon="arrowLeft" label="Previous page" class="global_pagination_btn" disabled={current <= 1} />
+  {pages.map((p) =>
+    p === '…' ? (
+      <span class="global_pagination_gap text-style-label">…</span>
+    ) : (
+      <Button variant={p === current ? 'primary' : 'secondary'} label={String(p)} class="global_pagination_btn" aria-current={p === current ? 'page' : undefined} />
+    ),
+  )}
+  <Button variant="secondary" iconOnly icon="arrowRight" label="Next page" class="global_pagination_btn" disabled={current >= total} />
+</nav>
+
+<style>
+  .global_pagination {
+    display: flex;
+    align-items: center;
+    gap: var(--_sizes---grid--gutter);
+  }
+
+  .global_pagination :global(.global_pagination_btn) {
+    min-width: 2.375rem;
+    height: var(--_sizes---button--height);
+  }
+
+  .global_pagination_gap {
+    padding: 0 var(--_sizes---spacing--xtiny);
+  }
+</style>

@@ -51,6 +51,7 @@ const { categories } = Astro.props;
 
   .home_catalog_grid {
     display: grid;
+    --card-radius: var(--_sizes---radius--xsmall);
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--_sizes---spacing--large) var(--_sizes---grid--gutter);
   }
@@ -62,6 +63,7 @@ const { categories } = Astro.props;
 
   @media (max-width: 991px) {
     .home_catalog_grid {
+      --card-radius: var(--_sizes---radius--main);
       grid-template-columns: repeat(2, minmax(0, 1fr));
       row-gap: var(--_sizes---spacing--medium);
     }

@@ -2,6 +2,7 @@ import { createClient, type SanityClient } from '@sanity/client';
 import { createImageUrlBuilder } from '@sanity/image-url';
 import * as seed from '../data/content';
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
 const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID ?? '07yapcxw';
 const dataset = import.meta.env.PUBLIC_SANITY_DATASET ?? 'production';
 
@@ -23,9 +24,13 @@ export function imageUrl(source: unknown, width = 1600): string {
 }
 
 /** Fetch with a fallback: an empty dataset or a network error returns the seed. */
+const cache = new Map<string, Promise<unknown>>();
+
 async function safeFetch<T>(query: string, fallback: T): Promise<T> {
+  if (import.meta.env.SANITY_OFFLINE) return fallback;
   try {
-    const data = await sanity.fetch<T>(query);
+    if (!cache.has(query)) cache.set(query, sanity.fetch<T>(query));
+    const data = (await cache.get(query)) as T;
     if (Array.isArray(data) ? data.length === 0 : !data) return fallback;
     return data;
   } catch (error) {
@@ -93,4 +98,55 @@ export async function getFaq(): Promise<seed.Faq[]> {
 export async function getClients(): Promise<{ name: string; logo?: string }[]> {
   const rows = await safeFetch<any[] | null>(`*[_type == "client"] | order(order asc) { name, logo }`, null);
   return rows ? rows.map((r) => ({ name: r.name, logo: r.logo ? imageUrl(r.logo, 400) : undefined })) : [];
+}
+
+/* ---------- Catalog / content collections ---------- */
+import * as catalog from '../data/catalog';
+
+export async function getProducts(): Promise<catalog.CatalogProduct[]> {
+  const rows = await safeFetch<any[] | null>(
+    `*[_type == "product"] | order(order asc) {
+      "slug": slug.current, "category": category->slug.current, types, title, meta, weight,
+      "image": images[0], "gallery": images[1...4]
+    }`,
+    null,
+  );
+  if (!rows) return catalog.allProducts;
+  return rows.map((r) => ({
+    ...r,
+    group: catalog.categoryGroup[r.category] ?? 'apparel',
+    image: imageUrl(r.image, 900),
+    gallery: (r.gallery ?? []).map((g: unknown) => imageUrl(g, 1600)),
+  }));
+}
+
+export async function getCollections(): Promise<catalog.CatalogCollection[]> {
+  const rows = await safeFetch<any[] | null>(
+    `*[_type == "collection"] | order(order asc) {
+      "slug": slug.current, title, text, image, hero, "count": count(products), "products": products[]->slug.current
+    }`,
+    null,
+  );
+  if (!rows) return catalog.allCollections;
+  return rows.map((r) => ({ ...r, image: imageUrl(r.image, 1000), hero: r.hero ? imageUrl(r.hero, 2400) : undefined }));
+}
+
+export async function getAllCases(): Promise<seed.CaseItem[]> {
+  const rows = await safeFetch<any[] | null>(
+    `*[_type == "caseStudy"] | order(year desc) {
+      "slug": slug.current, client, project, category, tags, year, summary, "image": cover
+    }`,
+    null,
+  );
+  return rows ? rows.map((r) => ({ ...r, tags: r.tags ?? [], image: imageUrl(r.image, 1600) })) : seed.cases;
+}
+
+export async function getPosts(): Promise<catalog.Post[]> {
+  const rows = await safeFetch<any[] | null>(
+    `*[_type == "post"] | order(publishedAt desc) {
+      "slug": slug.current, tag, minutes, "date": publishedAt, title, excerpt, featured, "image": cover
+    }`,
+    null,
+  );
+  return rows ? rows.map((r) => ({ ...r, image: imageUrl(r.image, 1600) })) : catalog.posts;
 }

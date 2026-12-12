@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../global/PageHero.astro';
+import Section from '../global/Section.astro';
+import Toolbar from '../global/Toolbar.astro';
+import CardGrid from '../global/CardGrid.astro';
+import CategoryCard from '../global/CategoryCard.astro';
+import { ui } from '../../data/content';
+import { catalogPage as t, common } from '../../data/pages';
+import { categoryGroup } from '../../data/catalog';
+import { getCategories } from '../../lib/sanity';
+import { getLocale, localePath } from '../../lib/i18n';
+
+const locale = getLocale(Astro.url);
+const categories = await getCategories();
+const groups = Object.entries(t.groups).map(([value, label]) => ({ value, label: label[locale] }));
+---
+
+<BaseLayout title={`${t.title[locale]} — ODF Lab`} description={t.description[locale]} headerTheme="on-light">
+  <PageHero title={t.title[locale]} description={t.description[locale]} crumbs={[{ label: t.title[locale] }]} />
+  <Section top="none">
+    <div class="catalog_list" data-filter-root>
+      <Toolbar chipsLabel={common.category[locale]} chips={groups} view={false} />
+      <CardGrid cols={4}>
+        {categories.map((c, i) => (
+          <CategoryCard
+            href={localePath(locale, `/catalog/${c.slug}`)}
+            title={c.title[locale]}
+            meta={`${c.count} ${ui.models[locale]}`}
+            image={c.image}
+            data-item
+            data-tags={categoryGroup[c.slug] ?? ''}
+            data-search={`${c.title.en} ${c.title.uk} ${c.title.ru}`}
+            data-name={c.title[locale]}
+            data-weight={c.count}
+            data-order={i}
+          />
+        ))}
+      </CardGrid>
+      <p class="text-style-body text-style-muted" data-filter-empty hidden>{common.nothing[locale]}</p>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .catalog_list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--large);
+  }
+</style>

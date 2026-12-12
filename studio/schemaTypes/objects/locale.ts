@@ -1,16 +1,17 @@
 import { defineField, defineType } from 'sanity';
 
-/* Field-level translations: { uk, en }. Add a language = add a field here + in web/src/lib/i18n.ts */
+/* Field-level translations: { en, uk, ru }. Add a language = add a field here + in web/src/lib/i18n.ts */
 export const languages = [
-  { id: 'uk', title: 'Українська', isDefault: true },
-  { id: 'en', title: 'English' },
+  { id: 'en', title: 'English', isDefault: true },
+  { id: 'uk', title: 'Українська' },
+  { id: 'ru', title: 'Русский' },
 ];
 
 const fieldset = { name: 'translations', title: 'Переклади', options: { collapsible: true, collapsed: false } };
 
 export const localeString = defineType({
   name: 'localeString',
-  title: 'Текст (UA / EN)',
+  title: 'Текст (EN / UA / RU)',
   type: 'object',
   fieldsets: [fieldset],
   fields: languages.map((lang) =>
@@ -25,7 +26,7 @@ export const localeString = defineType({
 
 export const localeText = defineType({
   name: 'localeText',
-  title: 'Текст (UA / EN)',
+  title: 'Текст (EN / UA / RU)',
   type: 'object',
   fields: languages.map((lang) =>
     defineField({
@@ -40,7 +41,7 @@ export const localeText = defineType({
 
 export const localeStringList = defineType({
   name: 'localeStringList',
-  title: 'Список (UA / EN)',
+  title: 'Список (EN / UA / RU)',
   type: 'object',
   fields: languages.map((lang) =>
     defineField({ name: lang.id, title: lang.title, type: 'array', of: [{ type: 'string' }] }),
@@ -49,7 +50,7 @@ export const localeStringList = defineType({
 
 export const localeBlock = defineType({
   name: 'localeBlock',
-  title: 'Текст статті (UA / EN)',
+  title: 'Текст статті (EN / UA / RU)',
   type: 'object',
   fields: languages.map((lang) =>
     defineField({

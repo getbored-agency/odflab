@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../global/PageHero.astro';
+import Section from '../global/Section.astro';
+import Prose from '../global/Prose.astro';
+import CardGrid from '../global/CardGrid.astro';
+import ProductCard from '../global/ProductCard.astro';
+import Button from '../global/Button.astro';
+import { ui } from '../../data/content';
+import { crumbs, blogPage as t, common } from '../../data/pages';
+import { articles, postTags, type Post } from '../../data/catalog';
+import { getPosts } from '../../lib/sanity';
+import { getLocale, localePath } from '../../lib/i18n';
+
+interface Props {
+  post: Post;
+}
+
+const locale = getLocale(Astro.url);
+const { post } = Astro.props;
+const posts = await getPosts();
+const related = posts.filter((p) => p.slug !== post.slug).slice(0, 3);
+const tag = `${postTags[post.tag]?.[locale] ?? ''} · ${post.minutes} ${ui.min[locale]}`;
+const groups = articles[post.slug] ?? [[{ type: 'lead', text: post.excerpt }]];
+const lp = (s: string) => localePath(locale, s);
+---
+
+<BaseLayout title={`${post.title[locale]} — ODF Lab`} description={post.excerpt[locale]} headerTheme="on-light" image={post.image}>
+  <PageHero title={post.title[locale]} crumbs={[{ label: crumbs.blog[locale], href: lp('/blog') }, { label: tag }]} />
+
+  <section class="post_cover">
+    <div class="padding-global">
+      <div class="post_cover-image" data-reveal="clip">
+        <img src={post.image} alt="" fetchpriority="high" data-parallax data-parallax-speed="0.25" />
+      </div>
+    </div>
+  </section>
+
+  <Section>
+    <Prose groups={groups as never} />
+    <div class="post_share">
+      <Button variant="secondary" label={common.share[locale]} data-share />
+      <Button variant="secondary" label={common.copyLink[locale]} data-copy={common.copied[locale]} />
+    </div>
+  </Section>
+
+  <Section theme="grey" label={t.relatedLabel[locale]} title={t.relatedTitle[locale]} bottom="small">
+    <CardGrid cols={3}>
+      {related.map((p) => (
+        <ProductCard href={lp(`/blog/${p.slug}`)} title={p.title[locale]} meta={`${postTags[p.tag]?.[locale] ?? ''} · ${p.minutes} ${ui.min[locale]}`} image={p.image} ratio="464 / 432" />
+      ))}
+    </CardGrid>
+  </Section>
+</BaseLayout>
+
+<script>
+  document.querySelector<HTMLButtonElement>('[data-share]')?.addEventListener('click', () => {
+    if (navigator.share) navigator.share({ title: document.title, url: location.href }).catch(() => {});
+  });
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
+  copy?.addEventListener('click', async () => {
+    await navigator.clipboard?.writeText(location.href);
+    const label = copy.querySelector('.g_button_label');
+    if (label) {
+      const old = label.textContent;
+      label.textContent = copy.dataset.copy ?? old;
+      setTimeout(() => (label.textContent = old), 1200);
+    }
+  });
+</script>
+
+<style>
+  .post_cover-image {
+    position: relative;
+    aspect-ratio: 1408 / 760;
+    border-radius: var(--_sizes---radius--main);
+    overflow: hidden;
+    background: var(--_swatches---brand--grey);
+  }
+
+  .post_cover-image img {
+    position: absolute;
+    left: 0;
+    top: -15%;
+    width: 100%;
+    height: 130%;
+    object-fit: cover;
+  }
+
+  .post_share {
+    display: flex;
+    gap: var(--_sizes---grid--gutter);
+    margin-left: calc((100% - 2 * var(--_sizes---grid--gutter)) / 3 + var(--_sizes---grid--gutter));
+  }
+
+  @media (max-width: 991px) {
+    .post_share {
+      margin-left: 0;
+    }
+
+    .post_cover-image {
+      aspect-ratio: 4 / 3;
+    }
+  }
+</style>

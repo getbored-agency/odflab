@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../global/PageHero.astro';
+import Section from '../global/Section.astro';
+import HoverList from '../global/HoverList.astro';
+import HomeReviews from '../sections/HomeReviews.astro';
+import { audiencePage as t } from '../../data/pages';
+import { getReviews } from '../../lib/sanity';
+import { getLocale, localePath } from '../../lib/i18n';
+
+const locale = getLocale(Astro.url);
+const reviews = await getReviews();
+const items = t.items.map((a, i) => ({
+  slug: ['brands', 'communities', 'events'][i],
+  title: a.title[locale],
+  text: a.text[locale],
+  listLabel: t.listLabel[locale],
+  list: a.list.map((l) => l[locale]),
+  image: a.image,
+  cta: { label: t.cta[locale], href: localePath(locale, '/cases') },
+}));
+---
+
+<BaseLayout title={`${t.title[locale]} — ODF Lab`} description={t.description[locale]} headerTheme="on-light">
+  <PageHero title={t.title[locale]} description={t.description[locale]} crumbs={[{ label: t.title[locale] }]} />
+  <Section top="none">
+    <HoverList items={items} ratio="464 / 560" />
+  </Section>
+  <HomeReviews reviews={reviews} />
+</BaseLayout>

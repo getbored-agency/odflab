@@ -27,7 +27,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
               {processSteps.map((step, i) => (
                 <li class="home_process_card" data-process-card>
                   <p class="home_process_card-number heading-style-h2">{pad(i + 1)}</p>
-                  <div class="home_process_card-image">
+                  <div class="home_process_card-image" data-reveal="clip">
                     <img src={step.image} alt="" loading="lazy" decoding="async" />
                   </div>
                   <h3 class="heading-style-h3">{step.title[locale]}</h3>
@@ -172,7 +172,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .home_process_card-image {
     aspect-ratio: 560 / 400;
-    border-radius: var(--_sizes---radius--xsmall);
+    border-radius: var(--_sizes---radius--small);
     overflow: hidden;
     background: var(--_swatches---brand--grey);
   }
@@ -217,6 +217,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
     .home_process_viewport::-webkit-scrollbar {
       display: none;
+    }
+
+    .home_process_card-image {
+      border-radius: var(--_sizes---radius--main);
     }
 
     .home_process_card {

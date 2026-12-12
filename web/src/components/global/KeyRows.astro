@@ -1,0 +1,95 @@
+---
+/*
+ * global_key-rows — list of rows: key (h3, col 1) + one or two values (cols 2, 3)
+ * Optional "actions" per row via the `actions` field (rendered HTML-free: simple links).
+ */
+interface Row {
+  key: string;
+  value: string;
+  note?: string;
+  id?: string;
+  links?: { label: string; href: string; active?: boolean }[];
+}
+
+interface Props {
+  rows: Row[];
+}
+
+const { rows } = Astro.props;
+---
+
+<dl class="global_key-rows">
+  {rows.map((r) => (
+    <div class:list={['global_key-rows_row', (r.note || r.links) && 'is-three']} id={r.id} data-reveal="rule">
+      <dt class="heading-style-h3">{r.key}</dt>
+      <dd class="text-style-body">{r.value}</dd>
+      {r.note && <dd class="text-style-body text-style-muted">{r.note}</dd>}
+      {r.links && (
+        <dd class="global_key-rows_links">
+          {r.links.map((l) => (
+            <a href={l.href} class:list={['g_button', l.active ? 'is-primary' : 'is-secondary']}>
+              <span class="text-style-label">{l.label}</span>
+            </a>
+          ))}
+        </dd>
+      )}
+    </div>
+  ))}
+</dl>
+
+<style>
+  .global_key-rows {
+    margin: 0;
+    border-bottom: 1px solid var(--_theme---base--border);
+  }
+
+  .global_key-rows_row {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    column-gap: var(--_sizes---grid--gutter);
+    align-items: baseline;
+    padding: var(--_sizes---spacing--xsmall) 0;
+    border-top: 1px solid var(--_theme---base--border);
+  }
+
+  .global_key-rows_row.is-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .global_key-rows_row dd {
+    margin: 0;
+  }
+
+  .global_key-rows_links {
+    display: flex;
+    gap: var(--_sizes---grid--gutter);
+    align-self: center;
+  }
+
+  .global_key-rows_links .g_button {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--_sizes---button--height);
+    padding: 0 var(--_sizes---spacing--xxsmall);
+    border-radius: var(--_sizes---radius--xxsmall);
+  }
+
+  .global_key-rows_links .is-primary {
+    background: var(--_theme---button--primary-bg);
+    color: var(--_theme---button--primary-text);
+  }
+
+  .global_key-rows_links .is-secondary {
+    background: var(--_theme---button--secondary-bg);
+    color: var(--_theme---button--secondary-text);
+  }
+
+  @media (max-width: 767px) {
+    .global_key-rows_row,
+    .global_key-rows_row.is-three {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--_sizes---spacing--xtiny);
+      padding: 1.25rem 0;
+    }
+  }
+</style>

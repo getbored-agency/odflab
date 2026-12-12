@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../global/PageHero.astro';
+import Section from '../global/Section.astro';
+import KeyRows from '../global/KeyRows.astro';
+import { docsPage as t } from '../../data/pages';
+import { getLocale, localePath, locales, localeLabels } from '../../lib/i18n';
+
+const locale = getLocale(Astro.url);
+const rows = t.items.map(([id, k, v]) => ({
+  id,
+  key: k[locale],
+  value: v[locale],
+  links: locales.map((l) => ({ label: localeLabels[l], href: `/docs/${id}-${l}.pdf`, active: l === locale })),
+}));
+---
+
+<BaseLayout title={`${t.title[locale]} — ODF Lab`} description={t.description[locale]} headerTheme="on-light">
+  <PageHero title={t.title[locale]} description={t.description[locale]} crumbs={[{ label: t.title[locale] }]} />
+  <Section top="none">
+    <KeyRows rows={rows} />
+  </Section>
+</BaseLayout>

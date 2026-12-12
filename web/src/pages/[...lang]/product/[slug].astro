@@ -1,0 +1,14 @@
+---
+import Page from '../../../components/pages/ProductPage.astro';
+import { langPaths } from '../../../lib/paths';
+import { getProducts } from '../../../lib/sanity';
+
+export async function getStaticPaths() {
+  const products = await getProducts();
+  return langPaths().flatMap(({ params }) => products.map((product) => ({ params: { ...params, slug: product.slug }, props: { product } })));
+}
+
+const { product } = Astro.props;
+---
+
+<Page product={product} />

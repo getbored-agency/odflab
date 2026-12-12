@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../global/PageHero.astro';
+import Section from '../global/Section.astro';
+import Toolbar from '../global/Toolbar.astro';
+import CardGrid from '../global/CardGrid.astro';
+import CategoryCard from '../global/CategoryCard.astro';
+import { casesPage as t, common } from '../../data/pages';
+import { getAllCases } from '../../lib/sanity';
+import { getLocale, localePath } from '../../lib/i18n';
+
+const locale = getLocale(Astro.url);
+const cases = await getAllCases();
+const chips = t.filters.map((f) => ({ value: f.en.toLowerCase(), label: f[locale] }));
+---
+
+<BaseLayout title={`${t.title[locale]} — ODF Lab`} description={t.description[locale]} headerTheme="on-light">
+  <PageHero title={t.title[locale]} description={t.description[locale]} crumbs={[{ label: t.title[locale] }]} />
+  <Section top="none">
+    <div class="cases_list" data-filter-root>
+      <Toolbar search={false} sort={false} view={false} chips={chips} />
+      <CardGrid cols={2}>
+        {cases.map((c, i) => (
+          <CategoryCard
+            href={localePath(locale, `/cases/${c.slug}`)}
+            title={c.project[locale]}
+            meta={`${c.year} · ${c.category[locale].toLowerCase()}`}
+            image={c.image}
+            theme="dark"
+            ratio="700 / 720"
+            data-item
+            data-tags={c.tags.join(' ')}
+            data-order={i}
+          />
+        ))}
+      </CardGrid>
+      <p class="text-style-body text-style-muted" data-filter-empty hidden>{common.nothing[locale]}</p>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .cases_list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--large);
+  }
+</style>

@@ -40,6 +40,13 @@ const canonical = new URL(Astro.url.pathname, site);
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#222e3b" />
+    <script is:inline>
+      // hide type-in targets until motion.ts splits them (failsafe 2s)
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('m-pending');
+        setTimeout(() => document.documentElement.classList.remove('m-pending'), 2000);
+      }
+    </script>
   </head>
   <body>
     <div class="page-wrapper" id="top">
@@ -49,5 +56,8 @@ const canonical = new URL(Astro.url.pathname, site);
       </main>
       <Footer />
     </div>
+    <script>
+      import '../scripts/motion';
+    </script>
   </body>
 </html>

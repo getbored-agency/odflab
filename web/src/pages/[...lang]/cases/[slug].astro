@@ -1,0 +1,14 @@
+---
+import Page from '../../../components/pages/CasePage.astro';
+import { langPaths } from '../../../lib/paths';
+import { getAllCases } from '../../../lib/sanity';
+
+export async function getStaticPaths() {
+  const cases = await getAllCases();
+  return langPaths().flatMap(({ params }) => cases.map((item) => ({ params: { ...params, slug: item.slug }, props: { item } })));
+}
+
+const { item } = Astro.props;
+---
+
+<Page item={item} />

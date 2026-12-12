@@ -27,7 +27,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
           <ul class="home_reviews_track">
             {reviews.map((r, i) => (
               <li class="home_reviews_card" data-slider-slide>
-                <div class="home_reviews_photo">
+                <div class="home_reviews_photo" data-reveal="clip">
                   <img src={r.image} alt="" loading="lazy" decoding="async" />
                 </div>
                 <div class="home_reviews_body">
@@ -134,7 +134,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     display: flex;
     gap: var(--_sizes---spacing--xsmall);
     padding: var(--_sizes---spacing--xsmall);
-    border-radius: var(--_sizes---radius--xsmall);
+    border-radius: var(--_sizes---radius--main);
     background: var(--_swatches---brand--light);
     scroll-snap-align: start;
   }
@@ -143,7 +143,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     flex: none;
     width: 36.957%; /* 340 / 920 */
     aspect-ratio: 340 / 520;
-    border-radius: var(--_sizes---radius--xxsmall);
+    border-radius: var(--_sizes---radius--xsmall);
     overflow: hidden;
     background: var(--_swatches---brand--grey);
   }
@@ -196,6 +196,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
 
     .home_reviews_photo {
+      border-radius: var(--_sizes---radius--small);
       width: 100%;
       aspect-ratio: 420 / 371;
     }

@@ -1,0 +1,55 @@
+---
+/*
+ * global_card-grid
+ * kind "items": product-like cards — 4 / 2 / 2 columns, mobile has a 1|2 column toggle
+ * kind "cards": category / case / collection cards — n / 2 / 1 columns
+ */
+interface Props {
+  cols?: 2 | 3 | 4;
+  kind?: 'items' | 'cards';
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { cols = 4, kind = 'cards', class: className, ...rest } = Astro.props;
+---
+
+<div class:list={['global_card-grid', `is-cols-${cols}`, `is-${kind}`, className]} {...rest}>
+  <slot />
+</div>
+
+<style>
+  .global_card-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: var(--_sizes---spacing--large) var(--_sizes---grid--gutter);
+  }
+
+  .global_card-grid.is-cols-2 { --cols: 2; --card-radius: var(--_sizes---radius--main); row-gap: var(--_sizes---grid--gutter); }
+  .global_card-grid.is-cols-3 { --cols: 3; --card-radius: var(--_sizes---radius--small); }
+  .global_card-grid.is-cols-4 { --cols: 4; --card-radius: var(--_sizes---radius--xsmall); }
+
+  @media (max-width: 991px) {
+    .global_card-grid {
+      --cols: 2 !important;
+      --card-radius: var(--_sizes---radius--main);
+      row-gap: var(--_sizes---spacing--medium);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .global_card-grid.is-cards {
+      --cols: 1 !important;
+      row-gap: var(--_sizes---grid--gutter);
+    }
+
+    .global_card-grid.is-items {
+      row-gap: var(--_sizes---spacing--xsmall);
+    }
+
+    /* view toggle (Toolbar) → one column */
+    :global([data-view='1']) .global_card-grid.is-items {
+      --cols: 1 !important;
+    }
+  }
+</style>

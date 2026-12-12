@@ -10,5 +10,5 @@ export default defineType({
     defineField({ name: 'showOnHome', title: 'Показувати на головній', type: 'boolean', initialValue: true }),
     defineField({ name: 'order', title: 'Порядок', type: 'number' }),
   ],
-  preview: { select: { title: 'question.uk' } },
+  preview: { select: { title: 'question.en' } },
 });

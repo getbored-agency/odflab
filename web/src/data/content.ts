@@ -1,12 +1,12 @@
 /* =========================================================
-   All copy lives here (UI strings + seed content).
-   Collections (categories, products, cases, reviews, FAQ) are
-   fetched from Sanity when it has content; these seeds are the
-   fallback and the source for the initial Sanity import.
+   Global copy + home page + seed collections (EN / UA / RU).
+   Page-specific copy lives in ./pages/*.ts.
+   Collections are fetched from Sanity when it has content;
+   these seeds are the fallback and the source for `npm run seed`.
    ========================================================= */
 import type { Locale } from '../lib/i18n';
 
-type L<T = string> = Record<Locale, T>;
+export type L<T = string> = Record<Locale, T>;
 
 /* ---------- Site settings (replaced by Sanity siteSettings) ---------- */
 export const site = {
@@ -14,143 +14,160 @@ export const site = {
   telegram: 'https://t.me/odflab',
   whatsapp: 'https://wa.me/000000000000',
   email: 'hello@odf-lab.com',
-  address: { uk: 'Злота 44, Варшава', en: 'Zlota 44, Warsaw' } as L,
+  phone: '+48 000 000 000',
+  address: { en: 'Zlota 44, Warsaw', uk: 'Злота 44, Варшава', ru: 'Злота 44, Варшава' } as L,
   since: 2018,
 };
 
 /* ---------- Navigation ---------- */
 export const nav: { href: string; label: L }[] = [
-  { href: '/catalog', label: { uk: 'Каталог', en: 'Catalog' } },
-  { href: '/services', label: { uk: 'Послуги', en: 'Services' } },
-  { href: '/cases', label: { uk: 'Кейси', en: 'Cases' } },
-  { href: '/blog', label: { uk: 'Блог', en: 'Blog' } },
-  { href: '/about', label: { uk: 'Про нас', en: 'About' } },
+  { href: '/catalog', label: { en: 'Catalog', uk: 'Каталог', ru: 'Каталог' } },
+  { href: '/services', label: { en: 'Services', uk: 'Послуги', ru: 'Услуги' } },
+  { href: '/cases', label: { en: 'Cases', uk: 'Кейси', ru: 'Кейсы' } },
+  { href: '/blog', label: { en: 'Blog', uk: 'Блог', ru: 'Блог' } },
+  { href: '/about', label: { en: 'About', uk: 'Про нас', ru: 'О нас' } },
 ];
 
 export const footerNav: { href: string; label: L }[] = [
-  { href: '/catalog', label: { uk: 'Каталог', en: 'Catalog' } },
-  { href: '/collections', label: { uk: 'Колекції', en: 'Collections' } },
-  { href: '/services', label: { uk: 'Послуги', en: 'Services' } },
-  { href: '/cases', label: { uk: 'Кейси', en: 'Cases' } },
-  { href: '/blog', label: { uk: 'Блог', en: 'Blog' } },
-  { href: '/about', label: { uk: 'Про нас', en: 'About' } },
+  { href: '/catalog', label: { en: 'Catalog', uk: 'Каталог', ru: 'Каталог' } },
+  { href: '/collections', label: { en: 'Collections', uk: 'Колекції', ru: 'Коллекции' } },
+  { href: '/services', label: { en: 'Services', uk: 'Послуги', ru: 'Услуги' } },
+  { href: '/cases', label: { en: 'Cases', uk: 'Кейси', ru: 'Кейсы' } },
+  { href: '/blog', label: { en: 'Blog', uk: 'Блог', ru: 'Блог' } },
+  { href: '/about', label: { en: 'About', uk: 'Про нас', ru: 'О нас' } },
+  { href: '/agencies', label: { en: 'For agencies', uk: 'Агенціям', ru: 'Агентствам' } },
+  { href: '/contact', label: { en: 'Contact', uk: 'Контакти', ru: 'Контакты' } },
 ];
 
 export const legalNav: { href: string; label: L }[] = [
-  { href: '/docs/terms', label: { uk: 'Умови та положення', en: 'Terms & conditions' } },
-  { href: '/docs/privacy', label: { uk: 'Політика конфіденційності', en: 'Privacy policy' } },
-  { href: '/docs/cooperation', label: { uk: 'Умови співпраці', en: 'Cooperation terms' } },
-  { href: '/docs/quality', label: { uk: 'Політика якості', en: 'Quality policy' } },
+  { href: '/docs#terms', label: { en: 'Terms & conditions', uk: 'Умови та положення', ru: 'Условия и положения' } },
+  { href: '/docs#privacy', label: { en: 'Privacy policy', uk: 'Політика конфіденційності', ru: 'Политика конфиденциальности' } },
+  { href: '/docs#cooperation', label: { en: 'Cooperation terms', uk: 'Умови співпраці', ru: 'Условия сотрудничества' } },
+  { href: '/docs#quality', label: { en: 'Quality policy', uk: 'Політика якості', ru: 'Политика качества' } },
 ];
 
 /* ---------- Global UI strings ---------- */
 export const ui = {
-  telegram: { uk: 'Telegram', en: 'Telegram' },
-  whatsapp: { uk: 'WhatsApp', en: 'WhatsApp' },
-  menu: { uk: 'Меню', en: 'Menu' },
-  close: { uk: 'Закрити', en: 'Close' },
-  home: { uk: 'Головна', en: 'Home' },
-  prev: { uk: 'Попередній', en: 'Previous' },
-  next: { uk: 'Наступний', en: 'Next' },
-  models: { uk: 'моделей', en: 'models' },
-  language: { uk: 'Мова', en: 'Language' },
+  telegram: { en: 'Telegram', uk: 'Telegram', ru: 'Telegram' },
+  whatsapp: { en: 'WhatsApp', uk: 'WhatsApp', ru: 'WhatsApp' },
+  menu: { en: 'Menu', uk: 'Меню', ru: 'Меню' },
+  close: { en: 'Close', uk: 'Закрити', ru: 'Закрыть' },
+  home: { en: 'Home', uk: 'Головна', ru: 'Главная' },
+  prev: { en: 'Previous', uk: 'Попередній', ru: 'Предыдущий' },
+  next: { en: 'Next', uk: 'Наступний', ru: 'Следующий' },
+  models: { en: 'models', uk: 'моделей', ru: 'моделей' },
+  language: { en: 'Language', uk: 'Мова', ru: 'Язык' },
+  all: { en: 'All', uk: 'Усі', ru: 'Все' },
+  readMore: { en: 'Read more', uk: 'Читати', ru: 'Читать' },
+  viewAll: { en: 'View all', uk: 'Дивитись усі', ru: 'Смотреть все' },
+  back: { en: 'Back', uk: 'Назад', ru: 'Назад' },
+  min: { en: 'min read', uk: 'хв читання', ru: 'мин чтения' },
   footer: {
-    label: { uk: '(12) почати проєкт', en: '(12) start a project' },
-    title: { uk: 'Є ідея?\nЗробімо її', en: 'Have an idea?\nLet’s make it' },
+    label: { en: '(12) start a project', uk: '(12) почати проєкт', ru: '(12) начать проект' },
+    title: { en: 'Have an idea?\nLet’s make it', uk: 'Є ідея?\nЗробімо її', ru: 'Есть идея?\nСделаем её' },
     text: {
-      uk: 'Напишіть нам у Telegram або WhatsApp — відповідаємо швидко й рахуємо вартість протягом дня.',
       en: 'Write us in Telegram or WhatsApp — we answer fast and estimate the cost within a day.',
+      uk: 'Напишіть нам у Telegram або WhatsApp — відповідаємо швидко й рахуємо вартість протягом дня.',
+      ru: 'Напишите нам в Telegram или WhatsApp — отвечаем быстро и считаем стоимость в течение дня.',
     },
-    tagline: { uk: 'Зроблено, щоб вирізнятись.\nЗроблено, щоб носити.', en: 'Made to be distinct.\nMade to be worn.' },
-    navigation: { uk: 'Навігація', en: 'Navigation' },
-    contact: { uk: 'Контакти', en: 'Contact' },
-    legal: { uk: 'Документи', en: 'Legal' },
-    copyright: { uk: 'odf lab — odesa design & factory lab', en: 'odf lab — odesa design & factory lab' },
-    backToTop: { uk: 'нагору ↑', en: 'back to top ↑' },
+    tagline: {
+      en: 'Made to be distinct.\nMade to be worn.',
+      uk: 'Зроблено, щоб вирізнятись.\nЗроблено, щоб носити.',
+      ru: 'Сделано, чтобы выделяться.\nСделано, чтобы носить.',
+    },
+    navigation: { en: 'Navigation', uk: 'Навігація', ru: 'Навигация' },
+    contact: { en: 'Contact', uk: 'Контакти', ru: 'Контакты' },
+    legal: { en: 'Legal', uk: 'Документи', ru: 'Документы' },
+    copyright: { en: 'odf lab — odesa design & factory lab', uk: 'odf lab — odesa design & factory lab', ru: 'odf lab — odesa design & factory lab' },
+    backToTop: { en: 'back to top ↑', uk: 'нагору ↑', ru: 'наверх ↑' },
   },
-} satisfies Record<string, unknown>;
+};
 
 /* ---------- Home page ---------- */
 export const home = {
   meta: {
-    title: { uk: 'ODF Lab — дизайн і виробництво мерчу', en: 'ODF Lab — merch design & production' },
+    title: { en: 'ODF Lab — merch design & production', uk: 'ODF Lab — дизайн і виробництво мерчу', ru: 'ODF Lab — дизайн и производство мерча' },
     description: {
-      uk: 'Проєктуємо й виробляємо одяг і мерч для спільнот, брендів і подій. Від першого ескізу до коробки біля ваших дверей.',
       en: 'We design and produce clothing and merch for communities, brands and events. From the first sketch to the box at your door.',
+      uk: 'Проєктуємо й виробляємо одяг і мерч для спільнот, брендів і подій. Від першого ескізу до коробки біля ваших дверей.',
+      ru: 'Проектируем и производим одежду и мерч для сообществ, брендов и событий. От первого эскиза до коробки у вашей двери.',
     },
   },
   hero: {
     description: {
-      uk: 'Проєктуємо й виробляємо одяг і мерч для спільнот. Речі, що вирізняють людей і роблять їх ближчими до своїх.',
       en: 'Designing and producing clothing and merch for communities. Pieces that set people apart and bring them closer to their own.',
+      uk: 'Проєктуємо й виробляємо одяг і мерч для спільнот. Речі, що вирізняють людей і роблять їх ближчими до своїх.',
+      ru: 'Проектируем и производим одежду и мерч для сообществ. Вещи, которые выделяют людей и делают их ближе к своим.',
     },
-    cta: { uk: 'Дивитись каталог', en: 'Discover catalog' },
-    title: { uk: 'Зроблено, щоб носити', en: 'Made to be worn' },
-    since: { uk: 'з 2018', en: 'since 2018' },
+    cta: { en: 'Discover catalog', uk: 'Дивитись каталог', ru: 'Смотреть каталог' },
+    title: { en: 'Made to be worn', uk: 'Зроблено, щоб носити', ru: 'Сделано, чтобы носить' },
+    since: { en: 'since 2018', uk: 'з 2018', ru: 'с 2018' },
   },
   manifesto: {
-    label: { uk: '(про ODF Lab)', en: '(about ODF Lab)' },
+    label: { en: '(about ODF Lab)', uk: '(про ODF Lab)', ru: '(об ODF Lab)' },
     statement: {
-      uk: 'Ми проєктуємо й виробляємо мерч, який люди справді залишають собі — від першого ескізу до коробки біля дверей, під одним дахом в Одесі.',
       en: 'We design and produce merch people actually keep — from the first sketch to the box at your door, under one roof in Odesa.',
+      uk: 'Ми проєктуємо й виробляємо мерч, який люди справді залишають собі — від першого ескізу до коробки біля дверей, під одним дахом в Одесі.',
+      ru: 'Мы проектируем и производим мерч, который люди действительно оставляют себе — от первого эскиза до коробки у двери, под одной крышей в Одессе.',
     },
-    cta: { uk: 'Про нас', en: 'About us' },
-    note: { uk: 'З 2018 · 300+ проєктів', en: 'Since 2018 · 300+ projects' },
-    clients: { uk: 'Нам довіряють', en: 'Trusted by' },
+    cta: { en: 'About us', uk: 'Про нас', ru: 'О нас' },
+    note: { en: 'Since 2018 · 300+ projects', uk: 'З 2018 · 300+ проєктів', ru: 'С 2018 · 300+ проектов' },
+    clients: { en: 'Trusted by', uk: 'Нам довіряють', ru: 'Нам доверяют' },
   },
   services: {
-    label: { uk: '(що ми робимо)', en: '(what we do)' },
-    title: { uk: 'Послуги', en: 'Services' },
-    includes: { uk: 'Включає', en: 'Includes' },
-    cta: { uk: 'Детальніше', en: 'Learn more' },
+    label: { en: '(what we do)', uk: '(що ми робимо)', ru: '(что мы делаем)' },
+    title: { en: 'Services', uk: 'Послуги', ru: 'Услуги' },
+    includes: { en: 'Includes', uk: 'Включає', ru: 'Включает' },
+    cta: { en: 'Learn more', uk: 'Детальніше', ru: 'Подробнее' },
   },
   pause: {
-    label: { uk: '(IMG. 05) Наш цех, Одеса', en: '(IMG. 05) Our workshop, Odesa' },
+    label: { en: '(IMG. 05) Our workshop, Odesa', uk: '(IMG. 05) Наш цех, Одеса', ru: '(IMG. 05) Наш цех, Одесса' },
     text: {
-      uk: 'Кожна річ проходить через ті самі руки, ті самі столи й ту саму перевірку якості.',
       en: 'Every piece passes through the same hands, the same tables and the same quality check.',
+      uk: 'Кожна річ проходить через ті самі руки, ті самі столи й ту саму перевірку якості.',
+      ru: 'Каждая вещь проходит через те же руки, те же столы и ту же проверку качества.',
     },
   },
   catalog: {
-    label: { uk: '(04) каталог', en: '(04) catalog' },
-    title: { uk: 'Що ми виробляємо', en: 'What we produce' },
-    cta: { uk: 'Весь каталог', en: 'View full catalog' },
+    label: { en: '(04) catalog', uk: '(04) каталог', ru: '(04) каталог' },
+    title: { en: 'What we produce', uk: 'Що ми виробляємо', ru: 'Что мы производим' },
+    cta: { en: 'View full catalog', uk: 'Весь каталог', ru: 'Весь каталог' },
   },
   process: {
-    label: { uk: '(процес)', en: '(process)' },
-    title: { uk: 'Як ми працюємо', en: 'How we work' },
+    label: { en: '(process)', uk: '(процес)', ru: '(процесс)' },
+    title: { en: 'How we work', uk: 'Як ми працюємо', ru: 'Как мы работаем' },
   },
   collection: {
-    label: { uk: '(05) колекції', en: '(05) collections' },
-    title: { uk: 'Готові ідеї', en: 'Ready-made ideas' },
-    cta: { uk: 'Дивитись колекцію', en: 'View collection' },
-    all: { uk: 'Усі колекції', en: 'All collections' },
-    overline: { uk: 'колекція', en: 'collection' },
+    label: { en: '(05) collections', uk: '(05) колекції', ru: '(05) коллекции' },
+    title: { en: 'Ready-made ideas', uk: 'Готові ідеї', ru: 'Готовые идеи' },
+    cta: { en: 'View collection', uk: 'Дивитись колекцію', ru: 'Смотреть коллекцию' },
+    all: { en: 'All collections', uk: 'Усі колекції', ru: 'Все коллекции' },
+    overline: { en: 'collection', uk: 'колекція', ru: 'коллекция' },
   },
   numbers: {
-    label: { uk: '(07) у цифрах', en: '(07) in numbers' },
-    title: { uk: 'Чому команди повертаються', en: 'Why teams come back' },
+    label: { en: '(07) in numbers', uk: '(07) у цифрах', ru: '(07) в цифрах' },
+    title: { en: 'Why teams come back', uk: 'Чому команди повертаються', ru: 'Почему команды возвращаются' },
   },
   cases: {
-    label: { uk: '(06) кейси', en: '(06) cases' },
-    title: { uk: 'Вибрані роботи', en: 'Selected work' },
+    label: { en: '(06) cases', uk: '(06) кейси', ru: '(06) кейсы' },
+    title: { en: 'Selected work', uk: 'Вибрані роботи', ru: 'Избранные работы' },
     head: {
-      client: { uk: 'Клієнт', en: 'Client' },
-      project: { uk: 'Проєкт', en: 'Project' },
-      category: { uk: 'Категорія', en: 'Category' },
-      year: { uk: 'Рік', en: 'Year' },
+      client: { en: 'Client', uk: 'Клієнт', ru: 'Клиент' },
+      project: { en: 'Project', uk: 'Проєкт', ru: 'Проект' },
+      category: { en: 'Category', uk: 'Категорія', ru: 'Категория' },
+      year: { en: 'Year', uk: 'Рік', ru: 'Год' },
     },
-    cta: { uk: 'Усі кейси', en: 'All cases' },
+    cta: { en: 'All cases', uk: 'Усі кейси', ru: 'Все кейсы' },
   },
   reviews: {
-    label: { uk: '(10) відгуки', en: '(10) reviews' },
-    title: { uk: 'Що кажуть клієнти', en: 'What clients say' },
-    cta: { uk: 'Дивитись кейс', en: 'View case' },
+    label: { en: '(10) reviews', uk: '(10) відгуки', ru: '(10) отзывы' },
+    title: { en: 'What clients say', uk: 'Що кажуть клієнти', ru: 'Что говорят клиенты' },
+    cta: { en: 'View case', uk: 'Дивитись кейс', ru: 'Смотреть кейс' },
   },
   faq: {
-    label: { uk: '(11) faq', en: '(11) faq' },
-    title: { uk: 'Питання', en: 'Questions' },
-    cta: { uk: 'Усі питання', en: 'All questions' },
+    label: { en: '(11) faq', uk: '(11) faq', ru: '(11) faq' },
+    title: { en: 'Questions', uk: 'Питання', ru: 'Вопросы' },
+    cta: { en: 'All questions', uk: 'Усі питання', ru: 'Все вопросы' },
   },
 };
 
@@ -170,121 +187,134 @@ export type Service = {
 export const services: Service[] = [
   {
     slug: 'design',
-    title: { uk: 'Дизайн', en: 'Design' },
+    title: { en: 'Design', uk: 'Дизайн', ru: 'Дизайн' },
     text: {
-      uk: 'Перетворюємо ідею на річ, яку хочеться носити: концепт, принти й графіка, лекала і техпак, зрозумілий будь-якому виробництву.',
       en: 'We turn an idea into something people want to wear: concept, prints and graphics, patterns and a tech pack your factory understands.',
+      uk: 'Перетворюємо ідею на річ, яку хочеться носити: концепт, принти й графіка, лекала і техпак, зрозумілий будь-якому виробництву.',
+      ru: 'Превращаем идею в вещь, которую хочется носить: концепт, принты и графика, лекала и техпак, понятный любому производству.',
     },
     includes: {
-      uk: ['Концепт і мудборд', 'Принти й графіка', 'Файли для вишивки', 'Лекала і техпак'],
       en: ['Concept & moodboard', 'Prints & graphics', 'Embroidery files', 'Patterns & tech pack'],
+      uk: ['Концепт і мудборд', 'Принти й графіка', 'Файли для вишивки', 'Лекала і техпак'],
+      ru: ['Концепт и мудборд', 'Принты и графика', 'Файлы для вышивки', 'Лекала и техпак'],
     },
     image: '/images/fig-flat.webp',
     figTitle: 'TECH FLAT',
   },
   {
     slug: 'production',
-    title: { uk: 'Виробництво', en: 'Production' },
+    title: { en: 'Production', uk: 'Виробництво', ru: 'Производство' },
     text: {
-      uk: 'Крій, пошив, нанесення й обробка у власному цеху. Контролюємо кожен етап і тримаємо терміни.',
       en: 'Cutting, sewing, printing and finishing in our own workshop. We control every step and keep the deadlines.',
+      uk: 'Крій, пошив, нанесення й обробка у власному цеху. Контролюємо кожен етап і тримаємо терміни.',
+      ru: 'Крой, пошив, нанесение и обработка в собственном цеху. Контролируем каждый этап и держим сроки.',
     },
     includes: {
-      uk: ['Крій і пошив', 'Шовкографія, DTF, вишивка', 'Бірки й фурнітура', 'Контроль якості'],
       en: ['Cutting & sewing', 'Screen print, DTF, embroidery', 'Labels & trims', 'Quality control'],
+      uk: ['Крій і пошив', 'Шовкографія, DTF, вишивка', 'Бірки й фурнітура', 'Контроль якості'],
+      ru: ['Крой и пошив', 'Шелкография, DTF, вышивка', 'Бирки и фурнитура', 'Контроль качества'],
     },
     image: '/images/fig-sewing.webp',
     figTitle: 'SEWING',
   },
   {
     slug: 'delivery',
-    title: { uk: 'Доставка', en: 'Delivery support' },
+    title: { en: 'Delivery support', uk: 'Доставка', ru: 'Доставка' },
     text: {
-      uk: 'Пакуємо, маркуємо й передаємо перевізнику. Допомагаємо з документами для доставки за кордон.',
       en: 'We pack, label and hand over to the carrier, and help with paperwork for shipping abroad.',
+      uk: 'Пакуємо, маркуємо й передаємо перевізнику. Допомагаємо з документами для доставки за кордон.',
+      ru: 'Упаковываем, маркируем и передаём перевозчику. Помогаем с документами для доставки за границу.',
     },
     includes: {
-      uk: ['Індивідуальне пакування', 'Маркування коробів', 'Документи для експорту', 'Доставка по світу'],
       en: ['Individual packing', 'Box marking', 'Export paperwork', 'Worldwide shipping'],
+      uk: ['Індивідуальне пакування', 'Маркування коробів', 'Документи для експорту', 'Доставка по світу'],
+      ru: ['Индивидуальная упаковка', 'Маркировка коробов', 'Документы для экспорта', 'Доставка по миру'],
     },
     image: '/images/fig-box.webp',
     figTitle: 'PACKING',
   },
   {
     slug: 'express',
-    title: { uk: 'Експрес', en: 'Express' },
+    title: { en: 'Express', uk: 'Експрес', ru: 'Экспресс' },
     text: {
-      uk: 'Термінові тиражі з готових моделей: нанесення на базові речі за кілька днів.',
       en: 'Urgent runs on ready-made blanks: printing on base pieces within a few days.',
+      uk: 'Термінові тиражі з готових моделей: нанесення на базові речі за кілька днів.',
+      ru: 'Срочные тиражи из готовых моделей: нанесение на базовые вещи за несколько дней.',
     },
     includes: {
-      uk: ['Готові базові моделі', 'Нанесення за 3–5 днів', 'Малі тиражі', 'Самовивіз або доставка'],
       en: ['Ready-made blanks', 'Printing in 3–5 days', 'Small runs', 'Pickup or delivery'],
+      uk: ['Готові базові моделі', 'Нанесення за 3–5 днів', 'Малі тиражі', 'Самовивіз або доставка'],
+      ru: ['Готовые базовые модели', 'Нанесение за 3–5 дней', 'Малые тиражи', 'Самовывоз или доставка'],
     },
     image: '/images/fig-press.webp',
     figTitle: 'HEAT PRESS',
   },
 ];
 
-export type Category = { slug: string; title: L; count: number; image: string };
+export type Category = { slug: string; title: L; count: number; image: string; description?: L };
 
 export const categories: Category[] = [
-  { slug: 't-shirts', title: { uk: 'Футболки', en: 'T-shirts' }, count: 12, image: '/images/cat-tshirts.webp' },
-  { slug: 'hoodies', title: { uk: 'Худі', en: 'Hoodies' }, count: 9, image: '/images/cat-hoodies.webp' },
-  { slug: 'sweatshirts', title: { uk: 'Світшоти', en: 'Sweatshirts' }, count: 6, image: '/images/cat-sweatshirts.webp' },
-  { slug: 'outerwear', title: { uk: 'Верхній одяг', en: 'Outerwear' }, count: 5, image: '/images/cat-outerwear.webp' },
-  { slug: 'headwear', title: { uk: 'Головні убори', en: 'Headwear' }, count: 7, image: '/images/cat-headwear.webp' },
-  { slug: 'bags', title: { uk: 'Сумки', en: 'Bags' }, count: 4, image: '/images/cat-bags.webp' },
-  { slug: 'accessories', title: { uk: 'Аксесуари', en: 'Accessories' }, count: 10, image: '/images/cat-accessories.webp' },
-  { slug: 'packaging', title: { uk: 'Пакування', en: 'Packaging' }, count: 6, image: '/images/cat-packaging.webp' },
+  { slug: 't-shirts', title: { en: 'T-shirts', uk: 'Футболки', ru: 'Футболки' }, count: 12, image: '/images/cat-tshirts.webp' },
+  { slug: 'hoodies', title: { en: 'Hoodies', uk: 'Худі', ru: 'Худи' }, count: 9, image: '/images/cat-hoodies.webp' },
+  { slug: 'sweatshirts', title: { en: 'Sweatshirts', uk: 'Світшоти', ru: 'Свитшоты' }, count: 6, image: '/images/cat-sweatshirts.webp' },
+  { slug: 'outerwear', title: { en: 'Outerwear', uk: 'Верхній одяг', ru: 'Верхняя одежда' }, count: 5, image: '/images/cat-outerwear.webp' },
+  { slug: 'headwear', title: { en: 'Headwear', uk: 'Головні убори', ru: 'Головные уборы' }, count: 7, image: '/images/cat-headwear.webp' },
+  { slug: 'bags', title: { en: 'Bags', uk: 'Сумки', ru: 'Сумки' }, count: 4, image: '/images/cat-bags.webp' },
+  { slug: 'accessories', title: { en: 'Accessories', uk: 'Аксесуари', ru: 'Аксессуары' }, count: 10, image: '/images/cat-accessories.webp' },
+  { slug: 'packaging', title: { en: 'Packaging', uk: 'Пакування', ru: 'Упаковка' }, count: 6, image: '/images/cat-packaging.webp' },
 ];
 
 export type Step = { title: L; text: L; image: string };
 
 export const processSteps: Step[] = [
   {
-    title: { uk: 'Бриф та ідея', en: 'Brief & idea' },
+    title: { en: 'Brief & idea', uk: 'Бриф та ідея', ru: 'Бриф и идея' },
     text: {
-      uk: 'Слухаємо, ставимо питання й узгоджуємо цілі, кількість, бюджет і терміни.',
       en: 'We listen, ask questions and agree on goals, quantities, budget and timing.',
+      uk: 'Слухаємо, ставимо питання й узгоджуємо цілі, кількість, бюджет і терміни.',
+      ru: 'Слушаем, задаём вопросы и согласовываем цели, количество, бюджет и сроки.',
     },
     image: '/images/process-01.webp',
   },
   {
-    title: { uk: 'Дизайн і техпак', en: 'Design & tech pack' },
+    title: { en: 'Design & tech pack', uk: 'Дизайн і техпак', ru: 'Дизайн и техпак' },
     text: {
-      uk: 'Концепт, принти, лекала й чітка специфікація для виробництва.',
       en: 'Concept, prints, patterns and a clear specification for production.',
+      uk: 'Концепт, принти, лекала й чітка специфікація для виробництва.',
+      ru: 'Концепт, принты, лекала и чёткая спецификация для производства.',
     },
     image: '/images/process-02.webp',
   },
   {
-    title: { uk: 'Зразок', en: 'Sample' },
+    title: { en: 'Sample', uk: 'Зразок', ru: 'Образец' },
     text: {
-      uk: 'Фізичний зразок, який ви погоджуєте до запуску тиражу.',
       en: 'A physical sample you approve before the batch starts.',
+      uk: 'Фізичний зразок, який ви погоджуєте до запуску тиражу.',
+      ru: 'Физический образец, который вы утверждаете до запуска тиража.',
     },
     image: '/images/process-03.webp',
   },
   {
-    title: { uk: 'Виробництво', en: 'Production' },
+    title: { en: 'Production', uk: 'Виробництво', ru: 'Производство' },
     text: {
-      uk: 'Крій, пошив, нанесення й обробка в нашому цеху.',
       en: 'Cutting, sewing, printing and finishing in our workshop.',
+      uk: 'Крій, пошив, нанесення й обробка в нашому цеху.',
+      ru: 'Крой, пошив, нанесение и обработка в нашем цеху.',
     },
     image: '/images/process-04.webp',
   },
   {
-    title: { uk: 'Якість і доставка', en: 'Quality & delivery' },
+    title: { en: 'Quality & delivery', uk: 'Якість і доставка', ru: 'Качество и доставка' },
     text: {
-      uk: 'Кожну річ перевіряємо, пакуємо й передаємо перевізнику.',
       en: 'Every piece is checked, packed and handed to the carrier.',
+      uk: 'Кожну річ перевіряємо, пакуємо й передаємо перевізнику.',
+      ru: 'Каждую вещь проверяем, упаковываем и передаём перевозчику.',
     },
     image: '/images/process-05.webp',
   },
 ];
 
-export type Product = { slug: string; title: L; meta: L; image: string };
+export type Product = { slug: string; title: L; meta: L; image: string; category?: string };
 
 export type Collection = {
   slug: string;
@@ -294,51 +324,57 @@ export type Collection = {
   products: Product[];
 };
 
+export const products: Product[] = [
+  { slug: 'oversized-tee', category: 't-shirts', title: { en: 'Oversized tee', uk: 'Оверсайз футболка', ru: 'Оверсайз футболка' }, meta: { en: 'cotton · 240 gsm', uk: 'бавовна · 240 г/м²', ru: 'хлопок · 240 г/м²' }, image: '/images/product-tee.webp' },
+  { slug: 'knit-beanie', category: 'headwear', title: { en: 'Knit beanie', uk: 'Вʼязана шапка', ru: 'Вязаная шапка' }, meta: { en: 'acrylic · 1×1 rib', uk: 'акрил · 1×1 рібана', ru: 'акрил · 1×1 рибана' }, image: '/images/product-beanie.webp' },
+  { slug: 'gift-box', category: 'packaging', title: { en: 'Gift box', uk: 'Подарунковий бокс', ru: 'Подарочный бокс' }, meta: { en: 'cardboard · print', uk: 'картон · друк', ru: 'картон · печать' }, image: '/images/product-giftset.webp' },
+  { slug: 'zip-hoodie', category: 'hoodies', title: { en: 'Zip hoodie', uk: 'Худі на блискавці', ru: 'Худи на молнии' }, meta: { en: 'cotton · 480 gsm', uk: 'бавовна · 480 г/м²', ru: 'хлопок · 480 г/м²' }, image: '/images/product-zip.webp' },
+];
+
 export const collections: Collection[] = [
   {
     slug: 'new-year-essentials',
-    title: { uk: 'Новорічна база', en: 'New year essentials' },
+    title: { en: 'New year essentials', uk: 'Новорічна база', ru: 'Новогодняя база' },
     text: {
-      uk: 'Худі, шапки й подарункові бокси, які команда справді носитиме — брендуємо у ваших кольорах.',
       en: 'Hoodies, beanies and gift boxes your team will actually wear — ready to brand in your colours.',
+      uk: 'Худі, шапки й подарункові бокси, які команда справді носитиме — брендуємо у ваших кольорах.',
+      ru: 'Худи, шапки и подарочные боксы, которые команда действительно будет носить — брендируем в ваших цветах.',
     },
     image: '/images/collection-newyear.webp',
-    products: [
-      { slug: 'oversized-tee', title: { uk: 'Оверсайз футболка', en: 'Oversized tee' }, meta: { uk: 'бавовна · 240 г/м²', en: 'cotton · 240 gsm' }, image: '/images/product-tee.webp' },
-      { slug: 'knit-beanie', title: { uk: 'Вʼязана шапка', en: 'Knit beanie' }, meta: { uk: 'акрил · 1×1 рібана', en: 'acrylic · 1×1 rib' }, image: '/images/product-beanie.webp' },
-      { slug: 'gift-box', title: { uk: 'Подарунковий бокс', en: 'Gift box' }, meta: { uk: 'картон · друк', en: 'cardboard · print' }, image: '/images/product-giftset.webp' },
-      { slug: 'zip-hoodie', title: { uk: 'Худі на блискавці', en: 'Zip hoodie' }, meta: { uk: 'бавовна · 480 г/м²', en: 'cotton · 480 gsm' }, image: '/images/product-zip.webp' },
-    ],
+    products,
   },
 ];
 
 export const numbers: { value: string; caption: L }[] = [
-  { value: '2018', caption: { uk: 'рік, коли ми почали в Одесі', en: 'year we started in Odesa' } },
-  { value: '300+', caption: { uk: 'завершених проєктів', en: 'projects delivered' } },
-  { value: '12', caption: { uk: 'технологій виробництва', en: 'production technologies' } },
+  { value: '2018', caption: { en: 'year we started in Odesa', uk: 'рік, коли ми почали в Одесі', ru: 'год, когда мы начали в Одессе' } },
+  { value: '300+', caption: { en: 'projects delivered', uk: 'завершених проєктів', ru: 'завершённых проектов' } },
+  { value: '12', caption: { en: 'production technologies', uk: 'технологій виробництва', ru: 'технологий производства' } },
 ];
 
-export type CaseItem = { slug: string; client: string; project: L; category: L; year: number; image: string };
+export type CaseItem = { slug: string; client: string; project: L; category: L; tags: string[]; year: number; image: string; summary?: L };
 
 export const cases: CaseItem[] = [
-  { slug: 'team-merch-drop', client: 'Client name', project: { uk: 'Командний мерч-дроп', en: 'Team merch drop' }, category: { uk: 'Одяг', en: 'Apparel' }, year: 2026, image: '/images/case-preview-01.webp' },
-  { slug: 'event-kit', client: 'Client name', project: { uk: 'Набір для події', en: 'Event kit' }, category: { uk: 'Аксесуари', en: 'Accessories' }, year: 2025, image: '/images/process-02.webp' },
-  { slug: 'charity-run-tees', client: 'Client name', project: { uk: 'Футболки для благодійного забігу', en: 'Charity run tees' }, category: { uk: 'Одяг', en: 'Apparel' }, year: 2025, image: '/images/cat-tshirts.webp' },
-  { slug: 'affiliate-conference-merch', client: 'Client name', project: { uk: 'Мерч для афілейт-конференції', en: 'Affiliate conference merch' }, category: { uk: 'Одяг, пакування', en: 'Apparel, packaging' }, year: 2024, image: '/images/cat-packaging.webp' },
-  { slug: 'uniform-capsule', client: 'Client name', project: { uk: 'Капсула уніформи', en: 'Uniform capsule' }, category: { uk: 'Верхній одяг', en: 'Outerwear' }, year: 2024, image: '/images/cat-outerwear.webp' },
+  { slug: 'community-drop', client: 'Running community', project: { en: 'Community drop', uk: 'Дроп для спільноти', ru: 'Дроп для сообщества' }, category: { en: 'Apparel', uk: 'Одяг', ru: 'Одежда' }, tags: ['communities'], year: 2026, image: '/images/photo-team.webp', summary: { en: 'Apparel drop for a running community: 600 pieces, 4 models, 3 weeks.', uk: 'Дроп одягу для бігової спільноти: 600 речей, 4 моделі, 3 тижні.', ru: 'Дроп одежды для бегового сообщества: 600 вещей, 4 модели, 3 недели.' } },
+  { slug: 'new-year-boxes', client: 'IT company', project: { en: 'New year boxes', uk: 'Новорічні бокси', ru: 'Новогодние боксы' }, category: { en: 'Gifts', uk: 'Подарунки', ru: 'Подарки' }, tags: ['brands', 'gifts', 'packaging'], year: 2025, image: '/images/photo-gift.webp', summary: { en: 'Gift boxes for 120 employees in five cities, packed per person.', uk: 'Подарункові бокси для 120 співробітників у пʼяти містах, запаковані персонально.', ru: 'Подарочные боксы для 120 сотрудников в пяти городах, упакованные персонально.' } },
+  { slug: 'event-merch', client: 'Tech conference', project: { en: 'Event merch', uk: 'Мерч для події', ru: 'Мерч для события' }, category: { en: 'Print', uk: 'Друк', ru: 'Печать' }, tags: ['events'], year: 2025, image: '/images/photo-print.webp', summary: { en: 'Staff tees, totes and speaker kits for a 3 000-guest conference.', uk: 'Футболки для команди, шопери й набори спікерів для конференції на 3 000 гостей.', ru: 'Футболки для команды, шоперы и наборы спикеров для конференции на 3 000 гостей.' } },
+  { slug: 'team-uniform', client: 'Coffee chain', project: { en: 'Team uniform', uk: 'Уніформа для команди', ru: 'Униформа для команды' }, category: { en: 'Production', uk: 'Виробництво', ru: 'Производство' }, tags: ['brands'], year: 2025, image: '/images/photo-sewing.webp', summary: { en: 'Aprons, overshirts and caps for 14 coffee shops.', uk: 'Фартухи, овершорти й кепки для 14 кавʼярень.', ru: 'Фартуки, овершоты и кепки для 14 кофеен.' } },
+  { slug: 'capsule-design', client: 'Music festival', project: { en: 'Capsule design', uk: 'Дизайн капсули', ru: 'Дизайн капсулы' }, category: { en: 'Design', uk: 'Дизайн', ru: 'Дизайн' }, tags: ['events', 'communities'], year: 2024, image: '/images/photo-design.webp', summary: { en: 'A 6-piece festival capsule from moodboard to tech packs.', uk: 'Фестивальна капсула з 6 речей — від мудборду до техпаків.', ru: 'Фестивальная капсула из 6 вещей — от мудборда до техпаков.' } },
+  { slug: 'onboarding-kit', client: 'Fintech startup', project: { en: 'Onboarding kit', uk: 'Онбординг-набір', ru: 'Онбординг-набор' }, category: { en: 'Packaging', uk: 'Пакування', ru: 'Упаковка' }, tags: ['brands', 'packaging', 'gifts'], year: 2024, image: '/images/coll-onboard.webp', summary: { en: 'Welcome box with hoodie, tee, socks and notebook for every new hire.', uk: 'Welcome-бокс із худі, футболкою, шкарпетками й блокнотом для кожного новачка.', ru: 'Welcome-бокс с худи, футболкой, носками и блокнотом для каждого новичка.' } },
 ];
 
 export type Review = { quote: L; name: string; role: L; company: string; image: string; caseSlug?: string };
 
 const quote: L = {
-  uk: '«Вони перетворили сиру ідею на повноцінний мерч-дроп за пʼять тижнів. Якість здивувала навіть наших найприскіпливіших дизайнерів — команда досі це носить.»',
   en: '“They turned a rough idea into a full merch drop in five weeks. The quality surprised even our most picky designers — the team still wears it.”',
+  uk: '«Вони перетворили сиру ідею на повноцінний мерч-дроп за пʼять тижнів. Якість здивувала навіть наших найприскіпливіших дизайнерів — команда досі це носить.»',
+  ru: '«Они превратили сырую идею в полноценный мерч-дроп за пять недель. Качество удивило даже наших самых придирчивых дизайнеров — команда до сих пор это носит.»',
 };
+const role: L = { en: 'Head of brand, Company', uk: 'Head of brand, Company', ru: 'Head of brand, Company' };
 
 export const reviews: Review[] = [
-  { quote, name: 'Name Surname', role: { uk: 'Head of brand, Company', en: 'Head of brand, Company' }, company: 'Company', image: '/images/review-01.webp', caseSlug: 'team-merch-drop' },
-  { quote, name: 'Name Surname', role: { uk: 'Head of brand, Company', en: 'Head of brand, Company' }, company: 'Company', image: '/images/review-02.webp', caseSlug: 'event-kit' },
-  { quote, name: 'Name Surname', role: { uk: 'Head of brand, Company', en: 'Head of brand, Company' }, company: 'Company', image: '/images/process-01.webp', caseSlug: 'charity-run-tees' },
+  { quote, name: 'Name Surname', role, company: 'Company', image: '/images/review-01.webp', caseSlug: 'community-drop' },
+  { quote, name: 'Name Surname', role, company: 'Company', image: '/images/review-02.webp', caseSlug: 'new-year-boxes' },
+  { quote, name: 'Name Surname', role, company: 'Company', image: '/images/process-01.webp', caseSlug: 'event-merch' },
 ];
 
 export const clients: string[] = ['Client 01', 'Client 02', 'Client 03', 'Client 04', 'Client 05', 'Client 06'];
@@ -347,45 +383,51 @@ export type Faq = { question: L; answer: L };
 
 export const faq: Faq[] = [
   {
-    question: { uk: 'Скільки це коштує?', en: 'How much does it cost?' },
+    question: { en: 'How much does it cost?', uk: 'Скільки це коштує?', ru: 'Сколько это стоит?' },
     answer: {
-      uk: 'Ціна залежить від виробу, тканини, кількості, нанесень і пакування. Надішліть деталі в Telegram або WhatsApp — ми повернемося з розрахунком.',
       en: 'The price depends on the item, fabric, quantity, prints and packaging. Send us the details in Telegram or WhatsApp and we will come back with an estimate.',
+      uk: 'Ціна залежить від виробу, тканини, кількості, нанесень і пакування. Надішліть деталі в Telegram або WhatsApp — ми повернемося з розрахунком.',
+      ru: 'Цена зависит от изделия, ткани, количества, нанесений и упаковки. Пришлите детали в Telegram или WhatsApp — мы вернёмся с расчётом.',
     },
   },
   {
-    question: { uk: 'Які терміни?', en: 'What are the lead times?' },
+    question: { en: 'What are the lead times?', uk: 'Які терміни?', ru: 'Какие сроки?' },
     answer: {
-      uk: 'Зазвичай 3–5 тижнів від погодження зразка. Експрес-нанесення на готові моделі — від 3 днів.',
       en: 'Usually 3–5 weeks from sample approval. Express printing on ready-made blanks starts at 3 days.',
+      uk: 'Зазвичай 3–5 тижнів від погодження зразка. Експрес-нанесення на готові моделі — від 3 днів.',
+      ru: 'Обычно 3–5 недель с момента утверждения образца. Экспресс-нанесение на готовые модели — от 3 дней.',
     },
   },
   {
-    question: { uk: 'Чи можна спершу зробити зразок?', en: 'Can you make a sample first?' },
+    question: { en: 'Can you make a sample first?', uk: 'Чи можна спершу зробити зразок?', ru: 'Можно сначала сделать образец?' },
     answer: {
-      uk: 'Так. Шиємо фізичний зразок, і тираж запускаємо лише після вашого погодження.',
       en: 'Yes. We make a physical sample and start the batch only after you approve it.',
+      uk: 'Так. Шиємо фізичний зразок, і тираж запускаємо лише після вашого погодження.',
+      ru: 'Да. Шьём физический образец и запускаем тираж только после вашего утверждения.',
     },
   },
   {
-    question: { uk: 'Чи працюєте з нашими лекалами?', en: 'Can you work with our patterns?' },
+    question: { en: 'Can you work with our patterns?', uk: 'Чи працюєте з нашими лекалами?', ru: 'Работаете с нашими лекалами?' },
     answer: {
-      uk: 'Так, працюємо з вашими лекалами й техпаками або робимо їх з нуля.',
       en: 'Yes, we work with your patterns and tech packs or create them from scratch.',
+      uk: 'Так, працюємо з вашими лекалами й техпаками або робимо їх з нуля.',
+      ru: 'Да, работаем с вашими лекалами и техпаками или делаем их с нуля.',
     },
   },
   {
-    question: { uk: 'Чи відправляєте за кордон?', en: 'Do you ship abroad?' },
+    question: { en: 'Do you ship abroad?', uk: 'Чи відправляєте за кордон?', ru: 'Отправляете за границу?' },
     answer: {
-      uk: 'Так, відправляємо по всьому світу й допомагаємо з документами.',
       en: 'Yes, we ship worldwide and help with the paperwork.',
+      uk: 'Так, відправляємо по всьому світу й допомагаємо з документами.',
+      ru: 'Да, отправляем по всему миру и помогаем с документами.',
     },
   },
   {
-    question: { uk: 'Який мінімальний тираж?', en: 'What is the minimum order?' },
+    question: { en: 'What is the minimum order?', uk: 'Який мінімальний тираж?', ru: 'Какой минимальный тираж?' },
     answer: {
-      uk: 'Залежить від виробу й технології — зазвичай від 30 одиниць на модель.',
       en: 'It depends on the item and technique — usually from 30 pieces per style.',
+      uk: 'Залежить від виробу й технології — зазвичай від 30 одиниць на модель.',
+      ru: 'Зависит от изделия и технологии — обычно от 30 единиц на модель.',
     },
   },
 ];

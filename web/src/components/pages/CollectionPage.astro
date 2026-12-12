@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PhotoHero from '../global/PhotoHero.astro';
+import Section from '../global/Section.astro';
+import CardGrid from '../global/CardGrid.astro';
+import ProductCard from '../global/ProductCard.astro';
+import CategoryCard from '../global/CategoryCard.astro';
+import { site } from '../../data/content';
+import { crumbs, collectionPage as t, common } from '../../data/pages';
+import type { CatalogCollection } from '../../data/catalog';
+import { getProducts, getAllCases } from '../../lib/sanity';
+import { getLocale, localePath } from '../../lib/i18n';
+
+interface Props {
+  collection: CatalogCollection;
+}
+
+const locale = getLocale(Astro.url);
+const { collection: c } = Astro.props;
+const [products, cases] = await Promise.all([getProducts(), getAllCases()]);
+const items = c.products.map((slug) => products.find((p) => p.slug === slug)).filter(Boolean) as typeof products;
+const lp = (p: string) => localePath(locale, p);
+---
+
+<BaseLayout title={`${c.title[locale]} — ODF Lab`} description={c.text[locale]} image={c.hero ?? c.image}>
+  <PhotoHero
+    layout="title-left"
+    image={c.hero ?? c.image}
+    title={c.title[locale]}
+    crumbs={[{ label: crumbs.collections[locale], href: lp('/collections') }, { label: c.title[locale] }]}
+    subtitle={c.text[locale]}
+    meta={`${c.count} ${common.items[locale]} · ${t.meta[locale]}`}
+    cta={{ label: t.cta[locale], href: site.telegram }}
+  />
+
+  <Section label={t.productsLabel[locale]} title={`${c.count} ${t.productsTitle[locale].toLowerCase()}`}>
+    <CardGrid cols={4} kind="items">
+      {items.map((p) => (
+        <ProductCard href={lp(`/product/${p.slug}`)} title={p.title[locale]} meta={p.meta[locale]} image={p.image} />
+      ))}
+    </CardGrid>
+  </Section>
+
+  <Section theme="grey" label={t.ideasLabel[locale]} title={t.ideasTitle[locale]} bottom="small">
+    <CardGrid cols={3}>
+      {cases.slice(0, 3).map((k) => (
+        <CategoryCard href={lp(`/cases/${k.slug}`)} title={k.project[locale]} meta={`${k.year} · ${k.category[locale].toLowerCase()}`} image={k.image} theme="dark" ratio="464 / 520" />
+      ))}
+    </CardGrid>
+  </Section>
+</BaseLayout>

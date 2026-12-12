@@ -12,5 +12,5 @@ export default defineType({
     defineField({ name: 'order', title: 'Порядок', type: 'number' }),
   ],
   orderings: [{ title: 'Порядок', name: 'order', by: [{ field: 'order', direction: 'asc' }] }],
-  preview: { select: { title: 'title.uk', media: 'image' } },
+  preview: { select: { title: 'title.en', media: 'image' } },
 });

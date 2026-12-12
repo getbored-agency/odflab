@@ -96,11 +96,13 @@
   --_sizes---section-height--screen: 100svh;
   --_sizes---section-height--full: 100dvh;
 
-  /* ---------- Radius ---------- */
+  /* ---------- Radius ----------
+     Chosen by how much of the screen an element takes (Relume rule):
+     xsmall — 4+ per row (≤ 3 cols) · small — 3 per row (4 cols) · main — 2 per row or wider */
   --_sizes---radius--xxsmall: 2px;
   --_sizes---radius--xsmall: 4px;
-  --_sizes---radius--small: 8px;
-  --_sizes---radius--main: 16px;
+  --_sizes---radius--small: 6px;
+  --_sizes---radius--main: 12px;
   --_sizes---radius--round: 99999px;
 
   /* ---------- Component sizes ---------- */
@@ -190,8 +192,8 @@
     --_sizes---section-padding--page-top: 11rem; /* 176 */
 
     --_sizes---radius--xsmall: 3px;
-    --_sizes---radius--small: 6px;
-    --_sizes---radius--main: 12px;
+    --_sizes---radius--small: 5px;
+    --_sizes---radius--main: 10px;
 
     --_sizes---font-size--display: clamp(7.367rem, calc(0rem + 15.348vw), 9.506rem); /* 128px @834 */
     --_sizes---font-size--h1: clamp(4.144rem, calc(0rem + 8.633vw), 5.347rem); /* 72px @834 */

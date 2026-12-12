@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../global/PageHero.astro';
+import Section from '../global/Section.astro';
+import Toolbar from '../global/Toolbar.astro';
+import CardGrid from '../global/CardGrid.astro';
+import ProductCard from '../global/ProductCard.astro';
+import Button from '../global/Button.astro';
+import { ui } from '../../data/content';
+import { blogPage as t, common } from '../../data/pages';
+import { postTags } from '../../data/catalog';
+import { getPosts } from '../../lib/sanity';
+import { getLocale, localePath } from '../../lib/i18n';
+
+const locale = getLocale(Astro.url);
+const posts = await getPosts();
+const featured = posts.find((p) => p.featured) ?? posts[0];
+const rest = posts.filter((p) => p !== featured);
+const chips = Object.entries(postTags).map(([value, label]) => ({ value, label: label[locale] }));
+const meta = (p: (typeof posts)[number]) => `${postTags[p.tag]?.[locale] ?? ''} · ${p.minutes} ${ui.min[locale]}`;
+const lp = (s: string) => localePath(locale, s);
+---
+
+<BaseLayout title={`${t.title[locale]} — ODF Lab`} description={t.description[locale]} headerTheme="on-light">
+  <PageHero title={t.title[locale]} description={t.description[locale]} crumbs={[{ label: t.title[locale] }]} />
+
+  <Section top="none">
+    <div class="blog_list" data-filter-root>
+      <Toolbar search={false} sort={false} view={false} chips={chips} />
+
+      <a href={lp(`/blog/${featured.slug}`)} class="blog_featured">
+        <div class="blog_featured-image" data-reveal="clip">
+          <img src={featured.image} alt="" loading="eager" data-parallax data-parallax-speed="0.15" />
+        </div>
+        <div class="blog_featured-info">
+          <div class="blog_featured-top">
+            <p class="text-style-label text-style-muted">{meta(featured)}</p>
+            <h2 class="heading-style-h2">{featured.title[locale]}</h2>
+            <p class="text-style-body">{featured.excerpt[locale]}</p>
+          </div>
+          <span class="blog_featured-cta text-style-label">{common.readArticle[locale]} →</span>
+        </div>
+      </a>
+
+      <CardGrid cols={3}>
+        {rest.map((p, i) => (
+          <ProductCard href={lp(`/blog/${p.slug}`)} title={p.title[locale]} meta={meta(p)} image={p.image} ratio="464 / 432" data-item data-tags={p.tag} data-order={i} />
+        ))}
+      </CardGrid>
+      <p class="text-style-body text-style-muted" data-filter-empty hidden>{common.nothing[locale]}</p>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .blog_list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--small);
+  }
+
+  .blog_featured {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_sizes---grid--gutter);
+    margin-bottom: var(--_sizes---spacing--large);
+  }
+
+  .blog_featured-image {
+    position: relative;
+    grid-column: span 2;
+    aspect-ratio: 936 / 620;
+    border-radius: var(--_sizes---radius--main);
+    overflow: hidden;
+    background: var(--_swatches---brand--grey);
+  }
+
+  .blog_featured-image img {
+    position: absolute;
+    left: 0;
+    top: -10%;
+    width: 100%;
+    height: 120%;
+    object-fit: cover;
+  }
+
+  .blog_featured-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--_sizes---spacing--xsmall);
+  }
+
+  .blog_featured-top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xsmall);
+    max-width: 36ch;
+  }
+
+  .blog_featured-cta {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--_sizes---button--height);
+    padding: 0 var(--_sizes---spacing--xxsmall);
+    border-radius: var(--_sizes---radius--xxsmall);
+    background: var(--_theme---button--secondary-bg);
+  }
+
+  .blog_featured:hover .blog_featured-cta {
+    background: var(--_theme---button--primary-bg);
+    color: var(--_theme---button--primary-text);
+  }
+
+  @media (max-width: 991px) {
+    .blog_featured {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--_sizes---spacing--xsmall);
+    }
+
+    .blog_featured-image {
+      grid-column: auto;
+    }
+  }
+</style>

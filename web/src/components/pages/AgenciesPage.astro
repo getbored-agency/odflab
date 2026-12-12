@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../global/PageHero.astro';
+import Section from '../global/Section.astro';
+import CardGrid from '../global/CardGrid.astro';
+import CategoryCard from '../global/CategoryCard.astro';
+import KeyRows from '../global/KeyRows.astro';
+import HomeFaq from '../sections/HomeFaq.astro';
+import { faq, site } from '../../data/content';
+import { agenciesPage as t } from '../../data/pages';
+import { getLocale } from '../../lib/i18n';
+
+const locale = getLocale(Astro.url);
+---
+
+<BaseLayout title={`${t.title[locale]} — ODF Lab`} description={t.description[locale]} headerTheme="on-light">
+  <PageHero title={t.title[locale]} description={t.description[locale]} crumbs={[{ label: t.title[locale] }]} />
+  <Section top="none">
+    <CardGrid cols={3}>
+      {t.benefits.map(([title, text, img], i) => (
+        <CategoryCard href={site.telegram} target="_blank" rel="noopener" title={title[locale]} meta={String(i + 1).padStart(2, '0')} description={text[locale]} image={img} theme="dark" ratio="464 / 420" />
+      ))}
+    </CardGrid>
+  </Section>
+  <Section theme="grey" label={t.howLabel[locale]} title={t.howTitle[locale]}>
+    <KeyRows rows={t.how.map(([k, v]) => ({ key: k[locale], value: v[locale] }))} />
+  </Section>
+  <HomeFaq items={faq} />
+</BaseLayout>

@@ -7,8 +7,8 @@ export default defineConfig({
   output: 'static',
   adapter: vercel({ webAnalytics: { enabled: true } }),
   i18n: {
-    locales: ['uk', 'en'],
-    defaultLocale: 'uk',
+    locales: ['en', 'uk', 'ru'],
+    defaultLocale: 'en',
     routing: { prefixDefaultLocale: false },
   },
   prefetch: { prefetchAll: true },

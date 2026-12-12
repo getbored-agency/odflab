@@ -1,0 +1,14 @@
+---
+import Page from '../../../components/pages/CollectionPage.astro';
+import { langPaths } from '../../../lib/paths';
+import { getCollections } from '../../../lib/sanity';
+
+export async function getStaticPaths() {
+  const collections = await getCollections();
+  return langPaths().flatMap(({ params }) => collections.map((collection) => ({ params: { ...params, slug: collection.slug }, props: { collection } })));
+}
+
+const { collection } = Astro.props;
+---
+
+<Page collection={collection} />

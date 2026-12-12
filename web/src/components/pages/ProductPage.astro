@@ -1,0 +1,614 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Section from '../global/Section.astro';
+import CardGrid from '../global/CardGrid.astro';
+import CategoryCard from '../global/CategoryCard.astro';
+import ProductCard from '../global/ProductCard.astro';
+import Button from '../global/Button.astro';
+import { site, cases as seedCases, categories as seedCategories } from '../../data/content';
+import { crumbs, productPage as t, common } from '../../data/pages';
+import type { CatalogProduct } from '../../data/catalog';
+import { getProducts, getAllCases } from '../../lib/sanity';
+import { getLocale, localePath } from '../../lib/i18n';
+
+interface Props {
+  product: CatalogProduct;
+}
+
+const locale = getLocale(Astro.url);
+const { product } = Astro.props;
+const [products, cases] = await Promise.all([getProducts(), getAllCases()]);
+const category = seedCategories.find((c) => c.slug === product.category);
+const similar = products.filter((p) => p.slug !== product.slug).slice(0, 4);
+const gallery = [product.image, ...(product.gallery?.length ? product.gallery : ['/images/p-grey.webp', '/images/photo-label.webp', '/images/photo-sewing.webp'])].slice(0, 4);
+const metaLine = `${product.meta[locale]} · ${locale === 'en' ? 'from 30 pcs' : locale === 'uk' ? 'від 30 шт' : 'от 30 шт'}`;
+const lp = (p: string) => localePath(locale, p);
+---
+
+<BaseLayout title={`${product.title[locale]} — ODF Lab`} description={t.description[locale]} headerTheme="on-light" image={product.image}>
+  <section class="product_main">
+    <div class="padding-global">
+      <div class="container-large">
+        <div class="product_main_content">
+          <!-- gallery -->
+          <div class="product_gallery" data-gallery>
+            <div class="product_gallery_track" data-gallery-track>
+              {gallery.map((src, i) => (
+                <figure class:list={['product_gallery_image', `is-${i}`]} data-reveal="clip">
+                  <img src={src} alt={i === 0 ? product.title[locale] : ''} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+                  <figcaption class:list={['text-style-label', i >= 2 && 'is-light']}>{t.captions[i]?.[locale]}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <div class="product_gallery_thumbs" role="tablist">
+              {gallery.map((src, i) => (
+                <button type="button" class="product_gallery_thumb" data-gallery-thumb={i} aria-selected={i === 0 ? 'true' : 'false'} aria-label={`${i + 1}`}>
+                  <img src={src} alt="" loading="lazy" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <!-- info -->
+          <div class="product_info">
+            <div class="product_info_head">
+              <nav class="text-style-label text-style-muted" aria-label="Breadcrumbs">
+                <a href={lp('/catalog')}>{crumbs.catalog[locale]}</a>
+                {category && <> / <a href={lp(`/catalog/${category.slug}`)}>{category.title[locale]}</a></>}
+              </nav>
+              <div class="product_info_title">
+                <h1 class="heading-style-h2">{product.title[locale]}</h1>
+                <p class="text-style-label text-style-muted">{metaLine}</p>
+              </div>
+            </div>
+
+            <div class="product_info_options">
+              <div class="product_info_option">
+                <p class="text-style-label">{t.stockColours[locale]}</p>
+                <div class="product_info_swatches" aria-hidden="true">
+                  {['#222e3b', '#9a9fa6', '#5d6447', '#ece6d6', '#1f62ad'].map((c) => <span style={`background:${c}`} />)}
+                </div>
+                <p class="text-style-body product_pre">{t.colourNote[locale]}</p>
+              </div>
+              <div class="product_info_option">
+                <p class="text-style-label">{t.sizes[locale]}</p>
+                <p class="text-style-body">{t.sizesValue[locale]}</p>
+                <a href="#size" class="text-style-label text-color-accent">{t.sizeLink[locale]}</a>
+              </div>
+            </div>
+
+            <p class="text-style-body product_info_description">{t.description[locale]}</p>
+
+            <div class="product_info_actions">
+              <Button href={site.telegram} external variant="primary" icon="telegram" label={common.discussTelegram[locale]} class="product_info_cta" />
+              <Button href={site.whatsapp} external variant="secondary" icon="whatsapp" label="WhatsApp" class="product_info_cta" />
+              <p class="text-style-label text-style-muted">{t.note[locale]}</p>
+            </div>
+
+            <dl class="product_info_details">
+              {t.details.map(([k, v]) => (
+                <div>
+                  <dt class="text-style-label text-style-muted">{k[locale]}</dt>
+                  <dd class="text-style-body">{v[locale]}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Section id="size" label={t.size.label[locale]} title={t.size.title[locale]}>
+    <div class="product_size">
+      <div class="product_size_drawing" aria-hidden="true">
+        <span class="product_size_fig text-style-label">FIG.01</span>
+        <span class="product_size_fig is-right text-style-label">[ {product.title.en.toUpperCase()} · FRONT ]</span>
+        <img src="/images/fig-flat.webp" alt="" loading="lazy" />
+        <svg viewBox="0 0 465 560" class="product_size_dims">
+          <g stroke="#222e3b" stroke-width="1.2" fill="none">
+            <path d="M120 278H316M120 272v12M316 272v12" />
+            <path d="M435 202V467M429 202h12M429 467h12" />
+            <path d="M315 211L410 462M310 214l10-5M405 465l10-5" />
+          </g>
+          <g font-family="Sofia Sans, sans-serif" font-size="11" font-weight="500" text-anchor="middle">
+            <circle cx="218" cy="297" r="11" fill="#222e3b" /><text x="218" y="301" fill="#f9fafa">A</text>
+            <circle cx="455" cy="397" r="11" fill="#222e3b" /><text x="455" y="401" fill="#f9fafa">B</text>
+            <circle cx="367" cy="279" r="11" fill="#222e3b" /><text x="367" y="283" fill="#f9fafa">C</text>
+          </g>
+        </svg>
+      </div>
+      <div class="product_size_table-wrap">
+        <table class="product_size_table">
+          <thead>
+            <tr>{t.size.head.map((h) => <th class="text-style-label">{h[locale]}</th>)}</tr>
+          </thead>
+          <tbody>
+            {t.size.rows.map(([s, a, b, c]) => (
+              <tr class="text-style-body">
+                <td>{s}</td><td>{a} {t.size.cm[locale]}</td><td>{b} {t.size.cm[locale]}</td><td>{c} {t.size.cm[locale]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="text-style-body product_size_note">{t.size.note[locale]}</p>
+      </div>
+    </div>
+  </Section>
+
+  <Section label={t.fabric.label[locale]} title={t.fabric.title[locale]}>
+    <div class="product_fabric">
+      {t.fabric.cards.map(([name, meta, img]) => (
+        <ProductCard href="#size" title={name[locale]} meta={meta[locale]} image={img} ratio="464 / 580" />
+      ))}
+      <dl class="product_fabric_specs">
+        {t.fabric.specs.map(([k, v]) => (
+          <div>
+            <dt class="text-style-label">{k[locale]}</dt>
+            <dd class="text-style-body">{v[locale]}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </Section>
+
+  <Section label={t.colours.label[locale]} title={t.colours.title[locale]}>
+    <div class="product_colours">
+      <p class="product_colours_text text-style-body">{t.colours.text[locale]}</p>
+      <div class="product_colours_grid">
+        {t.colours.items.map(([name, img]) => (
+          <ProductCard href={site.telegram} title={name[locale]} meta={t.colours.stock[locale]} image={img} ratio="228 / 432" target="_blank" rel="noopener" />
+        ))}
+        <div class="product_colours_custom">
+          <div class="product_colours_custom-card is-theme-dark">
+            <p class="heading-style-h3 product_pre">{t.colours.customTitle[locale]}</p>
+            <p class="text-style-body">{t.colours.customText[locale]}</p>
+            <Button href={site.telegram} external variant="primary" label={t.colours.customCta[locale]} />
+          </div>
+          <span class="global_product-card_info">
+            <span class="text-style-body">{t.colours.customName[locale]}</span>
+            <span class="text-style-label text-style-muted">{t.colours.customMeta[locale]}</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <Section label={t.cases.label[locale]} title={t.cases.title[locale]}>
+    <CardGrid cols={3}>
+      {cases.slice(0, 3).map((c) => (
+        <CategoryCard href={lp(`/cases/${c.slug}`)} title={c.project[locale]} meta={`${c.year} · ${c.category[locale].toLowerCase()}`} image={c.image} theme="dark" ratio="464 / 520" />
+      ))}
+    </CardGrid>
+  </Section>
+
+  <Section label={t.similar.label[locale]} title={t.similar.title[locale]} bottom="medium">
+    <CardGrid cols={4} kind="items">
+      {similar.map((p) => (
+        <ProductCard href={lp(`/product/${p.slug}`)} title={p.title[locale]} meta={p.meta[locale]} image={p.image} />
+      ))}
+    </CardGrid>
+  </Section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
+    const track = g.querySelector<HTMLElement>('[data-gallery-track]')!;
+    const thumbs = [...g.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]')];
+    const slides = [...track.children] as HTMLElement[];
+    thumbs.forEach((b, i) => b.addEventListener('click', () => track.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: 'smooth' })));
+    track.addEventListener(
+      'scroll',
+      () => {
+        const i = Math.round(track.scrollLeft / track.clientWidth);
+        thumbs.forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
+      },
+      { passive: true },
+    );
+  });
+</script>
+
+<style>
+  .product_main {
+    padding-top: calc(var(--_sizes---section-padding--medium) + 4.75rem);
+    padding-bottom: var(--_sizes---section-padding--large);
+  }
+
+  .product_main_content {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_sizes---grid--gutter);
+    align-items: start;
+  }
+
+  .product_pre {
+    white-space: pre-line;
+  }
+
+  /* ---------- Info (sticky column 1) ---------- */
+  .product_info {
+    grid-column: 1;
+    grid-row: 1;
+    position: sticky;
+    top: var(--_sizes---spacing--xxsmall);
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--large);
+    padding-right: 4.5rem; /* 392 of 464 */
+  }
+
+  .product_info_head,
+  .product_info_options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xsmall);
+  }
+
+  .product_info_title,
+  .product_info_option {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xtiny);
+  }
+
+  .product_info_head a:hover {
+    color: var(--_theme---base--text);
+  }
+
+  .product_info_swatches {
+    display: flex;
+    gap: var(--_sizes---spacing--xtiny);
+  }
+
+  .product_info_swatches span {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--_sizes---radius--xxsmall);
+    box-shadow: inset 0 0 0 1px var(--_swatches---fade--dark--7);
+  }
+
+  .product_info_actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xtiny);
+  }
+
+  .product_info_actions :global(.product_info_cta) {
+    width: 100%;
+  }
+
+  .product_info_details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xsmall);
+    margin: 0;
+  }
+
+  .product_info_details div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xxtiny);
+  }
+
+  .product_info_details dd {
+    margin: 0;
+  }
+
+  /* ---------- Gallery ---------- */
+  .product_gallery {
+    grid-column: 2 / span 2;
+    grid-row: 1;
+  }
+
+  .product_gallery_track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--_sizes---grid--gutter);
+  }
+
+  .product_gallery_image {
+    position: relative;
+    margin: 0;
+    border-radius: var(--_sizes---radius--small);
+    overflow: hidden;
+    background: var(--_swatches---brand--grey);
+    aspect-ratio: 464 / 620;
+  }
+
+  .product_gallery_image.is-0 {
+    border-radius: var(--_sizes---radius--main);
+    grid-column: 1 / -1;
+    aspect-ratio: 936 / 1170;
+  }
+
+  .product_gallery_image.is-3 {
+    border-radius: var(--_sizes---radius--main);
+    grid-column: 1 / -1;
+    aspect-ratio: 936 / 700;
+  }
+
+  .product_gallery_image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .product_gallery_image figcaption {
+    position: absolute;
+    left: var(--_sizes---spacing--xxsmall);
+    bottom: var(--_sizes---spacing--xxsmall);
+  }
+
+  .product_gallery_image figcaption.is-light {
+    color: var(--_swatches---brand--light);
+  }
+
+  .product_gallery_thumbs {
+    display: none;
+  }
+
+  /* ---------- Size ---------- */
+  .product_size {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_sizes---grid--gutter);
+  }
+
+  .product_size_drawing {
+    position: relative;
+    aspect-ratio: 465 / 560;
+    border-radius: var(--_sizes---radius--small);
+    background: var(--_swatches---brand--light) url('/images/grid-tile.png') repeat;
+    background-size: 4rem;
+    box-shadow: inset 0 0 0 1px var(--_swatches---fade--dark--7);
+    overflow: hidden;
+  }
+
+  .product_size_drawing img {
+    position: absolute;
+    left: 7.3%;
+    top: 14%;
+    width: 85%;
+    height: 76%;
+    object-fit: contain;
+  }
+
+  .product_size_dims {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .product_size_fig {
+    position: absolute;
+    top: var(--_sizes---spacing--xxsmall);
+    left: var(--_sizes---spacing--xxsmall);
+    color: var(--_swatches---brand--accent);
+    opacity: 0.7;
+  }
+
+  .product_size_fig.is-right {
+    left: auto;
+    right: var(--_sizes---spacing--xxsmall);
+  }
+
+  .product_size_table-wrap {
+    grid-column: 2 / span 2;
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xsmall);
+  }
+
+  .product_size_table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .product_size_table th,
+  .product_size_table td {
+    text-align: left;
+    font-weight: inherit;
+    border-bottom: 1px solid var(--_theme---base--border);
+  }
+
+  .product_size_table th {
+    padding: 0 var(--_sizes---spacing--xtiny) var(--_sizes---spacing--xxsmall) 0;
+  }
+
+  .product_size_table td {
+    padding: 1.125rem var(--_sizes---spacing--xtiny) 1.125rem 0;
+  }
+
+  .product_size_note {
+    max-width: 48ch;
+  }
+
+  /* ---------- Fabric ---------- */
+  .product_fabric {
+    --card-radius: var(--_sizes---radius--small);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--_sizes---grid--gutter);
+    align-items: start;
+  }
+
+  .product_fabric_specs {
+    margin: 0;
+  }
+
+  .product_fabric_specs div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xxtiny);
+    padding: var(--_sizes---spacing--xxsmall) 0;
+    border-top: 1px solid var(--_theme---base--border);
+  }
+
+  .product_fabric_specs div:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .product_fabric_specs dd {
+    margin: 0;
+  }
+
+  /* ---------- Colours ---------- */
+  .product_colours {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--large);
+  }
+
+  .product_colours_text {
+    margin-left: calc((100% - 2 * var(--_sizes---grid--gutter)) / 3 + var(--_sizes---grid--gutter));
+    max-width: 48ch;
+  }
+
+  .product_colours_grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--_sizes---grid--gutter);
+  }
+
+  .product_colours_custom {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--tiny);
+  }
+
+  .product_colours_custom-card {
+    aspect-ratio: 228 / 432;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--_sizes---spacing--xsmall);
+    padding: var(--_sizes---spacing--xxsmall);
+    border-radius: var(--_sizes---radius--xsmall);
+    background: var(--_swatches---brand--dark);
+    color: var(--_theme---base--text);
+  }
+
+  .product_colours_custom .global_product-card_info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xxtiny);
+  }
+
+  /* ---------- Tablet: one column, gallery slider with thumbs ---------- */
+  @media (max-width: 991px) {
+    .product_main {
+      padding-top: 5.75rem; /* header 76 + 16 */
+    }
+
+    .product_main_content {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--_sizes---spacing--large);
+    }
+
+    .product_info {
+      grid-column: auto;
+      grid-row: 2;
+      position: static;
+      padding-right: 0;
+    }
+
+    .product_gallery {
+      grid-column: auto;
+      grid-row: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--_sizes---grid--gutter);
+    }
+
+    .product_gallery_track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .product_gallery_track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .product_gallery_image,
+    .product_gallery_image.is-0,
+    .product_gallery_image.is-3 {
+      border-radius: var(--_sizes---radius--main);
+      flex: none;
+      width: 100%;
+      aspect-ratio: 936 / 1170;
+      scroll-snap-align: start;
+    }
+
+    .product_gallery_thumbs {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: var(--_sizes---grid--gutter);
+    }
+
+    .product_gallery_thumb {
+      aspect-ratio: 4 / 5;
+      border-radius: var(--_sizes---radius--xsmall);
+      overflow: hidden;
+      opacity: 0.45;
+      transition: opacity var(--_motion---duration--fast) var(--_motion---ease);
+    }
+
+    .product_gallery_thumb[aria-selected='true'] {
+      opacity: 1;
+    }
+
+    .product_gallery_thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .product_size,
+    .product_fabric {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--_sizes---spacing--large);
+    }
+
+    .product_size_table-wrap,
+    .product_fabric_specs {
+      grid-column: 1 / -1;
+    }
+
+    .product_colours_text {
+      margin-left: 0;
+    }
+
+    .product_colours_grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: var(--_sizes---spacing--medium);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .product_gallery_thumbs {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .product_size {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .product_size_table th,
+    .product_size_table td {
+      font-size: var(--_sizes---font-size--label);
+    }
+
+    .product_fabric {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .product_colours_grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,471 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Section from '../global/Section.astro';
+import CardGrid from '../global/CardGrid.astro';
+import ProductCard from '../global/ProductCard.astro';
+import Icon from '../global/Icon.astro';
+import { site } from '../../data/content';
+import { aboutPage as t } from '../../data/pages';
+import { getLocale } from '../../lib/i18n';
+
+const locale = getLocale(Astro.url);
+const pad = (n: number) => String(n).padStart(2, '0');
+const shapes = ['is-circle', 'is-square', 'is-triangle'];
+/* collage positions @1408 wide stage (x, y, w, h) — from Figma */
+const collage = [
+  [0, 0, 464, 600, 480, 554],
+  [944, 240, 464, 560, 944, 816],
+  [236, 880, 346, 440, 598, 1274],
+  [944, 1100, 346, 440, 944, 1556],
+  [0, 1460, 228, 300, 244, 1714],
+];
+const W = 1408;
+const H = 1900;
+---
+
+<BaseLayout title={`${locale === 'en' ? 'About' : locale === 'uk' ? 'Про нас' : 'О нас'} — ODF Lab`} description={t.statementText[locale]} headerTheme="on-light">
+  <section class="about_statement">
+    <div class="padding-global">
+      <div class="about_statement_inner">
+        <h1 class="heading-style-h3 about_pre">{t.statementTitle[locale]}</h1>
+        <div class="about_statement_row">
+          <p class="text-style-label text-style-muted">{t.left[locale]}</p>
+          <p class="text-style-label text-style-muted about_statement_text">{t.statementText[locale]}</p>
+          <p class="text-style-label text-style-muted">{t.right[locale]}</p>
+        </div>
+        <span class="about_statement_logo"><Icon name="logo" /></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="about_intro">
+    <div class="padding-global">
+      <div class="about_intro_image" data-reveal="clip">
+        <img src="/images/photo-workshop.webp" alt="" data-parallax data-parallax-speed="0.3" />
+      </div>
+      <div class="about_intro_grid">
+        <p class="text-style-label text-style-muted">{t.storyLabel[locale]}</p>
+        <h2 class="heading-style-h1 about_pre about_intro_title">{t.storyTitle[locale]}</h2>
+        <p class="text-style-body about_intro_p">{t.story1[locale]}</p>
+        <p class="text-style-body about_intro_p">{t.story2[locale]}</p>
+      </div>
+    </div>
+  </section>
+
+  <Section class="about_pillars" data-pillars>
+    <div class="about_pillars_stage">
+      <div class="about_pillars_words">
+        {t.pillars.map(([w], i) => (
+          <button type="button" class:list={['about_pillars_word', i === 0 && 'is-active']} data-pillar={i} data-no-reveal>
+            <span class="text-style-label">{pad(i + 1)}</span>
+            <span class="heading-style-h2">{w[locale]}</span>
+          </button>
+        ))}
+      </div>
+      <div class="about_pillars_shapes" aria-hidden="true">
+        {shapes.map((s, i) => <span class:list={['about_pillars_shape', s, i === 0 && 'is-active']} data-pillar-shape={i} />)}
+      </div>
+      <div class="about_pillars_info">
+        {t.pillars.map(([w, title, text], i) => (
+          <div class:list={['about_pillars_panel', i === 0 && 'is-active']} data-pillar-panel={i}>
+            <p class="text-style-label text-style-muted">({pad(i + 1)} / 03) {w[locale]}</p>
+            <h3 class="heading-style-h3">{title[locale]}</h3>
+            <p class="text-style-body">{text[locale]}</p>
+          </div>
+        ))}
+        <div class="about_pillars_progress" aria-hidden="true">
+          {t.pillars.map((_, i) => <span class:list={[i === 0 && 'is-active']} data-pillar-step={i} />)}
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <Section label={t.principlesLabel[locale]} title={t.principlesTitle[locale]}>
+    <div class="about_collage" style={`--h: ${H / W}`}>
+      {t.principles.map(([title, text, img], i) => {
+        const [x, y, w, h, cx, cy] = collage[i];
+        return (
+          <>
+            <div class="about_collage_image" style={`left:${(x / W) * 100}%;top:${(y / H) * 100}%;width:${(w / W) * 100}%;height:${(h / H) * 100}%`} data-reveal="clip">
+              <img src={img} alt="" loading="lazy" data-parallax data-parallax-speed={String(0.1 + (i % 3) * 0.08)} />
+            </div>
+            <div class="about_collage_caption" style={`left:${(cx / W) * 100}%;top:${(cy / H) * 100}%`}>
+              <p class="text-style-label">{title[locale]}</p>
+              <p class="text-style-label text-style-muted">{text[locale]}</p>
+            </div>
+          </>
+        );
+      })}
+    </div>
+  </Section>
+
+  <Section label={t.teamLabel[locale]} title={t.teamTitle[locale]}>
+    <CardGrid cols={4} kind="items">
+      {t.team.map(([name, role, img]) => (
+        <ProductCard href={site.telegram} title={name} meta={role[locale]} image={img} target="_blank" rel="noopener" />
+      ))}
+    </CardGrid>
+  </Section>
+
+  <section class="about_community">
+    <div class="padding-global">
+      <div class="about_community_inner">
+        <p class="about_community_mark heading-style-h1">
+          <span>{t.community1[locale]}</span>
+          <span class="about_community_logo"><Icon name="logo" /></span>
+          <span>{t.community2[locale]}</span>
+        </p>
+        <p class="text-style-label text-style-muted about_community_text">{t.communityText[locale]}</p>
+        <div class="about_community_links text-style-label">
+          <a href={site.telegram} target="_blank" rel="noopener">[ Telegram ]</a>
+          <a href="https://instagram.com/" target="_blank" rel="noopener">[ Instagram ]</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pillars]').forEach((root) => {
+    const words = [...root.querySelectorAll<HTMLElement>('[data-pillar]')];
+    const set = (i: number) => {
+      root.querySelectorAll<HTMLElement>('[data-pillar],[data-pillar-shape],[data-pillar-panel],[data-pillar-step]').forEach((el) => {
+        const idx = Number(el.dataset.pillar ?? el.dataset.pillarShape ?? el.dataset.pillarPanel ?? el.dataset.pillarStep);
+        el.classList.toggle('is-active', idx === i);
+      });
+    };
+    words.forEach((w, i) => {
+      w.addEventListener('mouseenter', () => set(i));
+      w.addEventListener('click', () => set(i));
+    });
+    // auto-advance while in view
+    let i = 0;
+    let timer = 0;
+    new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e.isIntersecting) timer = window.setInterval(() => set((i = (i + 1) % words.length)), 3500);
+    }).observe(root);
+  });
+</script>
+
+<style>
+  .about_pre {
+    white-space: pre-line;
+  }
+
+  /* ---------- Statement (first screen) ---------- */
+  .about_statement_inner {
+    min-height: var(--_sizes---section-height--screen);
+    padding: var(--_sizes---section-padding--large) 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--_sizes---spacing--large);
+    text-align: center;
+  }
+
+  .about_statement_row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_sizes---grid--gutter);
+    align-items: start;
+  }
+
+  .about_statement_row > :first-child { text-align: left; }
+  .about_statement_row > :last-child { text-align: right; }
+
+  .about_statement_text {
+    max-width: 36ch;
+    margin: 0 auto;
+  }
+
+  .about_statement_logo {
+    color: var(--_swatches---brand--accent);
+  }
+
+  .about_statement_logo :global(.g_icon) {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  /* ---------- Intro ---------- */
+  .about_intro {
+    padding-top: var(--_sizes---section-padding--small);
+    padding-bottom: var(--_sizes---section-padding--medium);
+  }
+
+  .about_intro_image {
+    position: relative;
+    height: calc(var(--_sizes---section-height--screen) - 2rem);
+    border-radius: var(--_sizes---radius--main);
+    overflow: hidden;
+  }
+
+  .about_intro_image img {
+    position: absolute;
+    left: 0;
+    top: -15%;
+    width: 100%;
+    height: 130%;
+    object-fit: cover;
+  }
+
+  .about_intro_grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--_sizes---spacing--xsmall) var(--_sizes---grid--gutter);
+    padding-top: var(--_sizes---spacing--small);
+  }
+
+  .about_intro_title {
+    grid-column: 2 / span 2;
+  }
+
+  .about_intro_p {
+    max-width: 40ch;
+  }
+
+  .about_intro_p:nth-of-type(2) {
+    grid-column: 2;
+  }
+
+  /* ---------- Pillars ---------- */
+  .about_pillars_stage {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_sizes---grid--gutter);
+    align-items: center;
+  }
+
+  .about_pillars_words {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--_sizes---spacing--tiny);
+  }
+
+  .about_pillars_word {
+    display: flex;
+    gap: var(--_sizes---spacing--xxsmall);
+    color: var(--_swatches---fade--dark--15);
+    transition: color var(--_motion---duration--base) var(--_motion---ease);
+  }
+
+  .about_pillars_word.is-active,
+  .about_pillars_word:hover {
+    color: var(--_theme---base--text);
+  }
+
+  .about_pillars_shapes {
+    display: flex;
+    justify-content: center;
+    gap: 0.78rem;
+  }
+
+  .about_pillars_shape {
+    width: 7.5rem;
+    height: 7.5rem;
+    background: var(--_swatches---fade--dark--7);
+    transition: background-color var(--_motion---duration--slow) var(--_motion---ease-out), transform var(--_motion---duration--slow) var(--_motion---ease-out);
+  }
+
+  .about_pillars_shape.is-circle { border-radius: 50%; }
+  .about_pillars_shape.is-square { border-radius: var(--_sizes---radius--small); }
+  .about_pillars_shape.is-triangle { clip-path: polygon(0 0, 100% 0, 0 100%); }
+
+  .about_pillars_shape.is-active {
+    background: var(--_swatches---brand--accent);
+    transform: scale(1.04);
+  }
+
+  .about_pillars_info {
+    position: relative;
+    display: grid;
+    padding-left: 7.375rem;
+    min-height: 12rem;
+  }
+
+  .about_pillars_panel {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xsmall);
+    opacity: 0;
+    transition: opacity var(--_motion---duration--base) var(--_motion---ease);
+    pointer-events: none;
+  }
+
+  .about_pillars_panel.is-active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .about_pillars_progress {
+    display: flex;
+    gap: var(--_sizes---spacing--xxtiny);
+    padding-top: var(--_sizes---spacing--xxsmall);
+    align-self: end;
+  }
+
+  .about_pillars_progress span {
+    width: 3rem;
+    height: 2px;
+    background: var(--_swatches---fade--dark--15);
+  }
+
+  .about_pillars_progress span.is-active {
+    background: var(--_theme---base--text);
+  }
+
+  /* ---------- Collage ---------- */
+  .about_collage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1408 / 1900;
+  }
+
+  .about_collage_image {
+    position: absolute;
+    border-radius: var(--_sizes---radius--small);
+    overflow: hidden;
+  }
+
+  .about_collage_image img {
+    position: absolute;
+    left: 0;
+    top: -10%;
+    width: 100%;
+    height: 120%;
+    object-fit: cover;
+  }
+
+  .about_collage_caption {
+    position: absolute;
+    max-width: 15.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xxtiny);
+  }
+
+  /* ---------- Community ---------- */
+  .about_community_inner {
+    padding: var(--_sizes---section-padding--large) 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--_sizes---spacing--large);
+    text-align: center;
+  }
+
+  .about_community_mark {
+    display: flex;
+    align-items: center;
+    gap: var(--_sizes---spacing--small);
+  }
+
+  .about_community_logo :global(.g_icon) {
+    width: 0.9em;
+    height: 0.9em;
+    display: block;
+  }
+
+  .about_community_text {
+    max-width: 40ch;
+  }
+
+  .about_community_links {
+    display: flex;
+    gap: var(--_sizes---spacing--small);
+  }
+
+  .about_community_links a:hover {
+    color: var(--_theme---accent);
+  }
+
+  @media (max-width: 991px) {
+    .about_statement_row {
+      grid-template-columns: 1fr 1fr;
+      row-gap: var(--_sizes---spacing--xsmall);
+    }
+
+    .about_statement_text {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+
+    .about_intro_grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .about_intro_grid > :first-child,
+    .about_intro_title {
+      grid-column: 1 / -1;
+    }
+
+    .about_intro_p:nth-of-type(2) {
+      grid-column: auto;
+    }
+
+    .about_pillars_stage {
+      grid-template-columns: 1fr 1fr;
+      row-gap: var(--_sizes---spacing--large);
+    }
+
+    .about_pillars_info {
+      grid-column: 1 / -1;
+      padding-left: 0;
+    }
+
+    .about_pillars_shape {
+      width: 5rem;
+      height: 5rem;
+    }
+
+    /* collage → simple 2-column grid */
+    .about_collage {
+      aspect-ratio: auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--_sizes---spacing--xsmall) var(--_sizes---grid--gutter);
+    }
+
+    .about_collage_image,
+    .about_collage_caption {
+      position: relative;
+      inset: auto !important;
+      width: auto !important;
+      height: auto !important;
+    }
+
+    .about_collage_image {
+      aspect-ratio: 4 / 5;
+      border-radius: var(--_sizes---radius--main);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .about_intro_grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .about_pillars_stage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .about_pillars_shapes {
+      justify-content: flex-start;
+    }
+
+    .about_collage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .about_community_mark {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--_sizes---spacing--xtiny);
+    }
+  }
+</style>

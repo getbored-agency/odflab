@@ -1,0 +1,57 @@
+---
+/*
+ * global_section — standard section: padding-global → container → header + content
+ */
+import SectionHeader from './SectionHeader.astro';
+
+interface Props {
+  label?: string;
+  title?: string;
+  theme?: 'light' | 'grey' | 'accent';
+  top?: 'none' | 'medium' | 'large';
+  bottom?: 'small' | 'medium' | 'large';
+  id?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { label, title, theme = 'light', top = 'large', bottom = 'large', id, class: className, ...rest } = Astro.props;
+---
+
+<section id={id} class:list={['global_section', theme === 'grey' && 'is-theme-grey', theme === 'accent' && 'is-theme-accent', `is-top-${top}`, `is-bottom-${bottom}`, className]} {...rest}>
+  <div class="padding-global">
+    <div class="container-large">
+      <div class="global_section_component">
+        {title && (
+          <SectionHeader label={label ?? ''} title={title}>
+            {Astro.slots.has('aside') && <Fragment slot="aside"><slot name="aside" /></Fragment>}
+          </SectionHeader>
+        )}
+        <slot />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .global_section {
+    position: relative;
+    background: var(--_theme---base--background);
+    color: var(--_theme---base--text);
+  }
+
+  .global_section.is-top-large { padding-top: var(--_sizes---section-padding--large); }
+  .global_section.is-top-medium { padding-top: var(--_sizes---section-padding--medium); }
+  .global_section.is-top-none { padding-top: 0; }
+  .global_section.is-bottom-large { padding-bottom: var(--_sizes---section-padding--large); }
+  .global_section.is-bottom-medium { padding-bottom: var(--_sizes---section-padding--medium); }
+  .global_section.is-bottom-small { padding-bottom: var(--_sizes---section-padding--small); }
+
+  .global_section_component {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---section-gap);
+  }
+</style>

@@ -1,0 +1,123 @@
+---
+/*
+ * global_photo-hero — full-screen photo hero with deep parallax
+ * layout "aside-left": crumbs + subtitle in col 1, title cols 2–3 (case, print)
+ * layout "title-left": title cols 1–2, info in col 3 (collection)
+ */
+import Button from './Button.astro';
+import { getLocale, localePath } from '../../lib/i18n';
+import { crumbs as C } from '../../data/pages';
+
+interface Props {
+  image: string;
+  title: string;
+  crumbs?: { label: string; href?: string }[];
+  subtitle?: string;
+  meta?: string;
+  cta?: { label: string; href: string };
+  layout?: 'aside-left' | 'title-left';
+}
+
+const locale = getLocale(Astro.url);
+const { image, title, crumbs = [], subtitle, meta, cta, layout = 'aside-left' } = Astro.props;
+const trail = [{ label: C.home[locale], href: localePath(locale, '/') }, ...crumbs];
+---
+
+<section class:list={['global_photo-hero is-theme-dark', `is-${layout}`]}>
+  <img class="global_bg-image" data-parallax data-parallax-speed="0.4" src={image} alt="" fetchpriority="high" decoding="async" />
+  <div class="global_photo-hero_overlay" aria-hidden="true"></div>
+  <div class="global_photo-hero_content">
+    <div class="global_photo-hero_aside">
+      <nav class="global_photo-hero_crumbs text-style-label" aria-label="Breadcrumbs">
+        {trail.map((c, i) => (
+          <>
+            {i > 0 && <span aria-hidden="true"> / </span>}
+            {c.href && i < trail.length - 1 ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}
+          </>
+        ))}
+      </nav>
+      {subtitle && <p class="global_photo-hero_subtitle text-style-body">{subtitle}</p>}
+      {meta && <p class="text-style-label">{meta}</p>}
+      {cta && <Button href={cta.href} external={cta.href.startsWith('http')} variant="primary" label={cta.label} fullMobile />}
+    </div>
+    <h1 class="global_photo-hero_title heading-style-h1">{title}</h1>
+  </div>
+</section>
+
+<style>
+  .global_photo-hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: var(--_sizes---section-height--screen);
+    padding: var(--_sizes---spacing--xxhuge) var(--_sizes---grid--global-padding) var(--_sizes---grid--global-padding);
+    color: var(--_theme---base--text);
+    background: var(--_swatches---brand--dark);
+    overflow: hidden;
+  }
+
+  .global_photo-hero_overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(20 26 33 / 0.55) 0%, rgb(20 26 33 / 0) 25%, rgb(20 26 33 / 0) 50%, rgb(20 26 33 / 0.78) 100%);
+  }
+
+  .global_photo-hero_content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_sizes---grid--gutter);
+    align-items: end;
+  }
+
+  .global_photo-hero_aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--_sizes---spacing--xtiny);
+  }
+
+  .global_photo-hero_crumbs {
+    opacity: 0.75;
+  }
+
+  .global_photo-hero_subtitle {
+    max-width: 36ch;
+  }
+
+  .global_photo-hero_title {
+    grid-column: 2 / span 2;
+  }
+
+  .is-title-left .global_photo-hero_aside {
+    grid-column: 3;
+    grid-row: 1;
+    gap: var(--_sizes---spacing--tiny);
+  }
+
+  .is-title-left .global_photo-hero_title {
+    grid-column: 1 / span 2;
+    grid-row: 1;
+  }
+
+  @media (max-width: 991px) {
+    .global_photo-hero_content {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--_sizes---spacing--xsmall);
+    }
+
+    .global_photo-hero_title,
+    .is-title-left .global_photo-hero_title {
+      grid-column: auto;
+      grid-row: 1;
+    }
+
+    .global_photo-hero_aside,
+    .is-title-left .global_photo-hero_aside {
+      grid-column: auto;
+      grid-row: 2;
+    }
+  }
+</style>

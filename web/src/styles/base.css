@@ -24,6 +24,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  text-wrap: balance;
 }
 
 h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, ul, ol {
@@ -63,6 +64,24 @@ input, textarea, select {
   color: inherit;
 }
 
+[hidden] {
+  display: none !important;
+}
+
+/* Lenis smooth scroll */
+html.is-smooth {
+  scroll-behavior: auto;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
 summary {
   list-style: none;
   cursor: pointer;
@@ -93,5 +112,113 @@ summary::-webkit-details-marker {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================================
+   Reveal (see scripts/motion.ts)
+   ========================================================= */
+html.m-pending :is(.text-style-display, .heading-style-h1, .heading-style-h2, .heading-style-h3, .text-style-label, [data-type]) {
+  visibility: hidden;
+}
+
+.m-type .m-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.m-type:not(.is-in) .m-char {
+  visibility: hidden;
+}
+
+.m-type .m-char.is-on {
+  visibility: visible;
+}
+
+.m-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.8em;
+  margin-right: -0.55em;
+  vertical-align: baseline;
+  background: var(--_swatches---brand--accent);
+  animation: m-blink 0.42s steps(1) infinite;
+}
+
+.is-theme-accent .m-caret {
+  background: var(--_swatches---base--white);
+}
+
+@keyframes m-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.m-fade {
+  opacity: 0;
+  translate: 0 0.75rem;
+  transition:
+    opacity 0.7s var(--_motion---ease-out),
+    translate 0.7s var(--_motion---ease-out);
+}
+
+.m-fade.is-in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.m-clip {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.1s cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+.m-clip.is-in {
+  clip-path: inset(0 0 0 0);
+}
+
+.m-rule {
+  position: relative;
+}
+
+.m-rule::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--_theme---base--background);
+  transform-origin: right;
+  transition: transform 1s cubic-bezier(0.77, 0, 0.18, 1);
+  pointer-events: none;
+}
+
+.m-rule.is-in::after {
+  transform: scaleX(0);
+}
+
+/* Page change: scan line wipe (cross-document view transitions) */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: m-scan 0.7s cubic-bezier(0.77, 0, 0.18, 1) both;
+}
+
+@keyframes m-scan {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root) {
+    animation: none;
   }
 }

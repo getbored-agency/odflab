@@ -1,0 +1,170 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PhotoHero from '../global/PhotoHero.astro';
+import Section from '../global/Section.astro';
+import Prose from '../global/Prose.astro';
+import CardGrid from '../global/CardGrid.astro';
+import CategoryCard from '../global/CategoryCard.astro';
+import Button from '../global/Button.astro';
+import { site, type CaseItem } from '../../data/content';
+import { crumbs, casePage as t, common } from '../../data/pages';
+import { caseStories } from '../../data/catalog';
+import { getAllCases } from '../../lib/sanity';
+import { getLocale, localePath } from '../../lib/i18n';
+
+interface Props {
+  item: CaseItem;
+}
+
+const locale = getLocale(Astro.url);
+const { item } = Astro.props;
+const cases = await getAllCases();
+const story = caseStories[item.slug];
+const next = cases.filter((c) => c.slug !== item.slug).slice(0, 3);
+const lp = (p: string) => localePath(locale, p);
+const details = story?.details ?? [
+  [t.client, { en: item.client, uk: item.client, ru: item.client }],
+  [{ en: 'Category', uk: 'Категорія', ru: 'Категория' }, item.category],
+];
+---
+
+<BaseLayout title={`${item.project[locale]} — ODF Lab`} description={item.summary?.[locale]} image={item.image}>
+  <PhotoHero
+    image={item.image}
+    title={item.project[locale]}
+    subtitle={item.summary?.[locale]}
+    crumbs={[{ label: crumbs.cases[locale], href: lp('/cases') }, { label: item.project[locale] }]}
+  />
+
+  {story && (
+    <Section bottom="medium">
+      <div class="case_intro-meta">
+        {story.meta.map(([k, v]) => (
+          <div>
+            <p class="text-style-label text-style-muted">{k[locale]}</p>
+            <p class="text-style-label">{v[locale]}</p>
+          </div>
+        ))}
+      </div>
+      <Prose groups={story.blocks} />
+    </Section>
+  )}
+
+  <Section top={story ? 'large' : 'large'}>
+    <div class="case_details">
+      <div class="case_details_content">
+        <h2 class="heading-style-h3">{t.detailsTitle[locale]}</h2>
+        <dl class="case_details_table">
+          {details.map(([k, v]) => (
+            <div>
+              <dt class="text-style-label text-style-muted">{k[locale]}</dt>
+              <dd class="text-style-label">{v[locale]}</dd>
+            </div>
+          ))}
+          <div>
+            <dt class="text-style-label text-style-muted">{t.year[locale]}</dt>
+            <dd class="text-style-label">{item.year}</dd>
+          </div>
+        </dl>
+        <p class="text-style-label text-style-muted case_details_note">{t.detailsNote[locale]}</p>
+        <div class="case_details_actions">
+          <Button href={site.telegram} external variant="primary" icon="telegram" label={common.discussTelegram[locale]} fullMobile />
+          <Button href={site.whatsapp} external variant="secondary" icon="whatsapp" label="WhatsApp" fullMobile />
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <Section label={t.nextLabel[locale]} title={t.nextTitle[locale]} bottom="small">
+    <CardGrid cols={3}>
+      {next.map((c) => (
+        <CategoryCard href={lp(`/cases/${c.slug}`)} title={c.project[locale]} meta={`${c.year} · ${c.category[locale].toLowerCase()}`} image={c.image} theme="dark" ratio="464 / 520" />
+      ))}
+    </CardGrid>
+  </Section>
+</BaseLayout>
+
+<style>
+  .case_intro-meta {
+    display: flex;
+    gap: var(--_sizes---spacing--xsmall);
+    margin-bottom: calc(var(--_sizes---section-gap) * -1 + var(--_sizes---spacing--xsmall));
+  }
+
+  .case_intro-meta div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xxtiny);
+  }
+
+  .case_details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_sizes---grid--gutter);
+  }
+
+  .case_details_content {
+    grid-column: 2 / span 2;
+    max-width: 37.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xsmall);
+  }
+
+  .case_details_table {
+    margin: 0;
+    border-radius: var(--_sizes---radius--small);
+    overflow: hidden;
+    background: var(--_swatches---fade--dark--2);
+  }
+
+  .case_details_table div {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: var(--_sizes---grid--gutter);
+    padding: var(--_sizes---spacing--tiny) var(--_sizes---spacing--xxsmall);
+  }
+
+  .case_details_table div:nth-child(odd) {
+    background: var(--_swatches---fade--dark--2);
+  }
+
+  .case_details_table dd {
+    margin: 0;
+  }
+
+  .case_details_note {
+    max-width: 50ch;
+  }
+
+  .case_details_actions {
+    display: flex;
+    gap: var(--_sizes---grid--gutter);
+  }
+
+  @media (max-width: 991px) {
+    .case_intro-meta {
+      margin-bottom: 0;
+      flex-wrap: wrap;
+    }
+
+    .case_details {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .case_details_content {
+      grid-column: auto;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .case_details_actions {
+      flex-direction: column;
+    }
+
+    .case_details_table div {
+      grid-template-columns: 1fr;
+      gap: var(--_sizes---spacing--xxtiny);
+    }
+  }
+</style>

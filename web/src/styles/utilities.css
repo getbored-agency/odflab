@@ -10,6 +10,8 @@
 
 .main-wrapper {
   position: relative;
+  z-index: 1;
+  background: var(--_theme---base--background);
 }
 
 .padding-global {
@@ -175,4 +177,11 @@
   height: 100%;
   object-fit: cover;
   z-index: 0;
+}
+
+/* oversized so the parallax shift never shows an edge */
+.global_bg-image[data-parallax] {
+  top: -20%;
+  height: 140%;
+  will-change: transform;
 }

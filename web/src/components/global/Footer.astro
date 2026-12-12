@@ -11,7 +11,8 @@ const t = ui.footer;
 const year = new Date().getFullYear();
 ---
 
-<footer class="global_footer is-theme-dark" id="contact">
+<footer class="global_footer is-theme-dark" id="contact" data-footer-reveal>
+  <div class="global_footer_inner" data-footer-reveal-inner>
   <img class="global_bg-image" src="/images/footer-bg.webp" alt="" loading="lazy" decoding="async" />
   <div class="global_footer_overlay" aria-hidden="true"></div>
 
@@ -60,18 +61,26 @@ const year = new Date().getFullYear();
       <p class="global_footer_wordmark text-style-display" aria-hidden="true">ODF LAB</p>
     </div>
   </div>
+  </div>
 </footer>
 
 <style>
   .global_footer {
     position: relative;
+    z-index: 0;
+    color: var(--_theme---base--text);
+    background: var(--_swatches---brand--shade);
+    overflow: hidden;
+  }
+
+  /* slides out from under <main> (see scripts/motion.ts) */
+  .global_footer_inner {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--_sizes---section-padding--large);
     padding: var(--_sizes---section-padding--large) var(--_sizes---grid--global-padding) var(--_sizes---grid--global-padding);
-    color: var(--_theme---base--text);
-    background: var(--_swatches---brand--dark);
-    overflow: hidden;
+    will-change: transform;
   }
 
   .global_footer_overlay {
@@ -116,7 +125,7 @@ const year = new Date().getFullYear();
     flex-direction: column;
     gap: 10rem; /* 160 */
     padding: var(--_sizes---spacing--xxsmall);
-    border-radius: var(--_sizes---radius--small);
+    border-radius: var(--_sizes---radius--main);
     background: var(--_swatches---brand--light);
     color: var(--_theme---base--text);
   }
@@ -177,7 +186,7 @@ const year = new Date().getFullYear();
   }
 
   @media (max-width: 767px) {
-    .global_footer {
+    .global_footer_inner {
       gap: var(--_sizes---spacing--xxlarge);
     }
 

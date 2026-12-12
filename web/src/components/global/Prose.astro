@@ -1,0 +1,179 @@
+---
+/*
+ * global_prose — long-form rows (case story, blog article).
+ * Each group: label in col 1 (optional), content in cols 2–3 with a 600px measure.
+ */
+import type { Block } from '../../data/catalog';
+import { getLocale } from '../../lib/i18n';
+
+interface Props {
+  groups: Block[][];
+  aside?: string;
+}
+
+const locale = getLocale(Astro.url);
+const { groups } = Astro.props;
+---
+
+<div class="global_prose">
+  {groups.map((group) => {
+    const head = group.find((b) => b.type === 'h2' && b.label) as Extract<Block, { type: 'h2' }> | undefined;
+    const wide = group.length === 1 && group[0].type === 'figure' && group[0].wide;
+    const quote = group.length === 1 && group[0].type === 'quote';
+    return (
+      <div class:list={['global_prose_row', wide && 'is-wide', quote && 'is-quote']}>
+        <div class="global_prose_aside">
+          {head && <p class="text-style-label">{head.label === 'intro' ? head.text[locale] : `(${head.label})`}</p>}
+          {quote && <p class="text-style-label">(tip)</p>}
+        </div>
+        <div class="global_prose_content">
+          {group.map((b) => {
+            if (b.type === 'h2') return b.label === 'intro' ? null : <h2 class="heading-style-h2">{b.text[locale]}</h2>;
+            if (b.type === 'lead') return <p class="heading-style-h3 global_prose_lead">{b.text[locale]}</p>;
+            if (b.type === 'p') return <p class:list={['text-style-body', b.muted && 'text-style-muted']}>{b.text[locale]}</p>;
+            if (b.type === 'quote') return <blockquote class="global_prose_quote heading-style-h2">{b.text[locale]}</blockquote>;
+            if (b.type === 'list')
+              return (
+                <ul class="global_prose_list">
+                  <li class="text-style-label text-style-muted">{b.label[locale]}</li>
+                  {b.items.map((i) => <li class="text-style-body">— {i[locale]}</li>)}
+                </ul>
+              );
+            if (b.type === 'figure')
+              return (
+                <figure class="global_prose_figure">
+                  <div class="global_prose_figure-image" data-reveal="clip">
+                    <img src={b.image} alt="" loading="lazy" decoding="async" data-parallax data-parallax-speed="0.15" />
+                  </div>
+                  <figcaption class="text-style-label text-style-muted">{b.caption[locale]}</figcaption>
+                </figure>
+              );
+            if (b.type === 'table')
+              return (
+                <table class="global_prose_table text-style-label">
+                  <thead>
+                    <tr>{b.head.map((h) => <th class="text-style-muted">{h[locale]}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {b.rows.map((r) => (
+                      <tr>{r.map((c, i) => (i === 0 ? <th class="text-style-muted">{c[locale]}</th> : <td>{c[locale]}</td>))}</tr>
+                    ))}
+                  </tbody>
+                </table>
+              );
+            return null;
+          })}
+        </div>
+      </div>
+    );
+  })}
+</div>
+
+<style>
+  .global_prose {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---section-gap);
+  }
+
+  .global_prose_row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_sizes---grid--gutter);
+  }
+
+  .global_prose_aside {
+    padding-top: 0.25rem;
+  }
+
+  .global_prose_content {
+    grid-column: 2 / span 2;
+    max-width: 37.5rem; /* 600 */
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xsmall);
+  }
+
+  .global_prose_row.is-wide .global_prose_content,
+  .global_prose_row.is-quote .global_prose_content {
+    max-width: none;
+  }
+
+  .global_prose_list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xtiny);
+  }
+
+  .global_prose_quote {
+    margin: 0;
+    color: var(--_theme---accent);
+    max-width: 28ch;
+  }
+
+  .global_prose_figure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--tiny);
+  }
+
+  .global_prose_figure-image {
+    position: relative;
+    aspect-ratio: 936 / 560;
+    border-radius: var(--_sizes---radius--main);
+    overflow: hidden;
+    background: var(--_swatches---brand--grey);
+  }
+
+  .global_prose_row:not(.is-wide) .global_prose_figure-image {
+    aspect-ratio: 600 / 420;
+    border-radius: var(--_sizes---radius--small);
+  }
+
+  .global_prose_figure-image img {
+    position: absolute;
+    left: 0;
+    top: -10%;
+    width: 100%;
+    height: 120%;
+    object-fit: cover;
+  }
+
+  .global_prose_table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: var(--_sizes---radius--xsmall);
+    overflow: hidden;
+    background: var(--_swatches---fade--dark--2);
+  }
+
+  .global_prose_table th,
+  .global_prose_table td {
+    padding: var(--_sizes---spacing--tiny) var(--_sizes---spacing--xxsmall);
+    text-align: left;
+    font-weight: inherit;
+  }
+
+  .global_prose_table tr:nth-child(odd) {
+    background: var(--_swatches---fade--dark--2);
+  }
+
+  .global_prose_table thead tr {
+    background: var(--_swatches---fade--dark--7);
+  }
+
+  @media (max-width: 991px) {
+    .global_prose_row {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--_sizes---spacing--xsmall);
+    }
+
+    .global_prose_content {
+      grid-column: auto;
+    }
+
+    .global_prose_aside:empty {
+      display: none;
+    }
+  }
+</style>
