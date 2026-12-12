@@ -123,6 +123,23 @@ const { items } = Astro.props;
     content: '−';
   }
 
+  /* the answer fades with the height: gone before the row has finished collapsing,
+     so no sliver of text is left under the question */
+  .home_faq_item.is-closing .home_faq_answer {
+    opacity: 0;
+    transition: opacity 0.18s linear;
+  }
+
+  .home_faq_item[open]:not(.is-closing) .home_faq_answer {
+    animation: home_faq_answer-in 0.4s var(--_motion---ease-out) 0.08s both;
+  }
+
+  @keyframes home_faq_answer-in {
+    from {
+      opacity: 0;
+    }
+  }
+
   .home_faq_answer {
     max-width: 56ch;
     padding-bottom: var(--_sizes---spacing--xsmall);
