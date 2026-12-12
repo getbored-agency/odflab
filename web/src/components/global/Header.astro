@@ -132,7 +132,7 @@ const current = Astro.url.pathname;
     position: fixed;
     inset: 0 0 auto 0;
     z-index: 50;
-    padding: var(--_sizes---spacing--xxsmall) var(--_sizes---grid--global-padding);
+    padding: var(--_sizes---spacing--tiny) var(--_sizes---grid--global-padding); /* 12 + 38 + 12 = 62 */
     color: var(--_theme---base--text);
     border-bottom: 1px solid transparent;
     transition:
@@ -165,8 +165,8 @@ const current = Astro.url.pathname;
   }
 
   .global_navbar_logo :global(.g_icon) {
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 2.375rem; /* 38 — same height as the buttons */
+    height: 2.375rem;
   }
 
   .global_navbar_nav {
