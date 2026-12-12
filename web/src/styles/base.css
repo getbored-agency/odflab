@@ -152,31 +152,3 @@ html.m-pending :is(.text-style-display, .heading-style-h1, .heading-style-h2, .h
 .m-rule.is-in::after {
   transform: scaleX(0);
 }
-
-/* Page change: scan line wipe (cross-document view transitions) */
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition-old(root) {
-  animation: none;
-}
-
-::view-transition-new(root) {
-  animation: m-scan 0.7s cubic-bezier(0.77, 0, 0.18, 1) both;
-}
-
-@keyframes m-scan {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-new(root) {
-    animation: none;
-  }
-}

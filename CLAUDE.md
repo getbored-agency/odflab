@@ -23,7 +23,7 @@ Sanity fetch in `lib/sanity.ts` falls back to these seeds when the dataset is em
 - Inner spacing must be smaller than outer spacing. Mobile: sliders ≈1.25 cards, otherwise 1 card per row; item grids 2 cols with 1/2 toggle; buttons full width. Hover sections → accordions on tablet/mobile.
 
 ## Motion (`scripts/motion.ts`)
-Lenis smooth scroll; `[data-parallax]` + `data-parallax-speed`; footer reveal (`[data-footer-reveal]`); type-in reveal for headings/labels with block caret, fade for body, `[data-reveal="clip"]` image wipe, `[data-reveal="rule"]`; cross-document view-transition scan. All off with prefers-reduced-motion.
+Lenis smooth scroll; `[data-parallax]` + `data-parallax-speed`; footer reveal (`[data-footer-reveal]`); type-in reveal for headings/labels with block caret, fade for body, `[data-reveal="clip"]` image wipe, `[data-reveal="rule"]`; All off with prefers-reduced-motion.
 
 ## Components
 `components/global/`: Button, Icon, Header (burger dialog on ≤991), Footer, Section, SectionHeader, PageHero, PhotoHero, CardGrid, CategoryCard, ProductCard, Toolbar (search/chips/sort/view, filters `[data-item]` inside `[data-filter-root]`), HoverList, KeyRows, Prose, Pagination, SliderNav.
