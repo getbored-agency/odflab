@@ -1,0 +1,42 @@
+---
+/* Home page body — shared by / (uk) and /en/ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HomeHero from './HomeHero.astro';
+import HomeManifesto from './HomeManifesto.astro';
+import HomeServices from './HomeServices.astro';
+import HomePause from './HomePause.astro';
+import HomeCatalog from './HomeCatalog.astro';
+import HomeProcess from './HomeProcess.astro';
+import HomeCollection from './HomeCollection.astro';
+import HomeNumbers from './HomeNumbers.astro';
+import HomeCases from './HomeCases.astro';
+import HomeReviews from './HomeReviews.astro';
+import HomeFaq from './HomeFaq.astro';
+import { home } from '../../data/content';
+import { getLocale } from '../../lib/i18n';
+import { getCategories, getFeaturedCollection, getCases, getReviews, getFaq, getClients } from '../../lib/sanity';
+
+const locale = getLocale(Astro.url);
+const [categories, collection, cases, reviews, faq, clients] = await Promise.all([
+  getCategories(),
+  getFeaturedCollection(),
+  getCases(),
+  getReviews(),
+  getFaq(),
+  getClients(),
+]);
+---
+
+<BaseLayout title={home.meta.title[locale]} description={home.meta.description[locale]}>
+  <HomeHero />
+  <HomeManifesto clientLogos={clients} />
+  <HomeServices />
+  <HomePause />
+  <HomeCatalog categories={categories} />
+  <HomeProcess />
+  <HomeCollection collection={collection} />
+  <HomeNumbers />
+  <HomeCases cases={cases} />
+  <HomeReviews reviews={reviews} />
+  <HomeFaq items={faq} />
+</BaseLayout>

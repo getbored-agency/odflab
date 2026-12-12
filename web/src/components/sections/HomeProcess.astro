@@ -1,0 +1,237 @@
+---
+/*
+ * Desktop: the section pins and the track moves sideways while scrolling.
+ * Tablet / mobile: native horizontal scroll with snap (≈1.25 cards on mobile).
+ */
+import SectionHeader from '../global/SectionHeader.astro';
+import SliderNav from '../global/SliderNav.astro';
+import { home, processSteps } from '../../data/content';
+import { getLocale } from '../../lib/i18n';
+
+const locale = getLocale(Astro.url);
+const t = home.process;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="home_process_section" data-process>
+  <div class="home_process_sticky">
+    <div class="padding-global">
+      <div class="container-large">
+        <div class="home_process_component">
+          <SectionHeader label={t.label[locale]} title={t.title[locale]}>
+            <SliderNav slot="aside" total={processSteps.length} />
+          </SectionHeader>
+
+          <div class="home_process_viewport" data-process-viewport>
+            <ol class="home_process_track" data-process-track>
+              {processSteps.map((step, i) => (
+                <li class="home_process_card" data-process-card>
+                  <p class="home_process_card-number heading-style-h2">{pad(i + 1)}</p>
+                  <div class="home_process_card-image">
+                    <img src={step.image} alt="" loading="lazy" decoding="async" />
+                  </div>
+                  <h3 class="heading-style-h3">{step.title[locale]}</h3>
+                  <p class="home_process_card-text text-style-body">{step.text[locale]}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div class="home_process_progress" aria-hidden="true">
+            <div class="home_process_progress-fill" data-process-progress></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const desktop = window.matchMedia('(min-width: 992px)');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-process]').forEach((section) => {
+    const viewport = section.querySelector<HTMLElement>('[data-process-viewport]')!;
+    const track = section.querySelector<HTMLElement>('[data-process-track]')!;
+    const cards = [...section.querySelectorAll<HTMLElement>('[data-process-card]')];
+    const counter = section.querySelector<HTMLElement>('[data-slider-counter]');
+    const fill = section.querySelector<HTMLElement>('[data-process-progress]');
+    const prev = section.querySelector<HTMLButtonElement>('[data-slider-prev]');
+    const next = section.querySelector<HTMLButtonElement>('[data-slider-next]');
+    let distance = 0;
+
+    const pinned = () => desktop.matches && !reduced.matches;
+    const pad = (n: number) => String(n).padStart(2, '0');
+
+    const render = (progress: number) => {
+      const p = Math.min(1, Math.max(0, progress));
+      const index = Math.min(cards.length - 1, Math.round(p * (cards.length - 1)));
+      if (counter) counter.textContent = pad(index + 1);
+      if (fill) fill.style.transform = `scaleX(${Math.max(1 / cards.length, p)})`;
+      if (prev) prev.disabled = p <= 0.001;
+      if (next) next.disabled = p >= 0.999;
+    };
+
+    const measure = () => {
+      if (pinned()) {
+        distance = Math.max(0, track.scrollWidth - viewport.clientWidth);
+        section.style.height = `${window.innerHeight + distance}px`;
+        section.classList.add('is-pinned');
+      } else {
+        section.style.height = '';
+        section.classList.remove('is-pinned');
+        track.style.transform = '';
+      }
+      update();
+    };
+
+    const update = () => {
+      if (pinned()) {
+        const top = section.getBoundingClientRect().top;
+        const p = distance ? -top / distance : 0;
+        const clamped = Math.min(1, Math.max(0, p));
+        track.style.transform = `translate3d(${-clamped * distance}px, 0, 0)`;
+        render(clamped);
+      } else {
+        const max = viewport.scrollWidth - viewport.clientWidth;
+        render(max ? viewport.scrollLeft / max : 0);
+      }
+    };
+
+    const step = (dir: 1 | -1) => {
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      const w = cards[0].offsetWidth + gap;
+      if (pinned()) {
+        const top = window.scrollY + section.getBoundingClientRect().top;
+        const current = Math.min(distance, Math.max(0, window.scrollY - top));
+        const target = Math.min(distance, Math.max(0, current + dir * w));
+        window.scrollTo({ top: top + target, behavior: 'smooth' });
+      } else {
+        viewport.scrollBy({ left: dir * w, behavior: 'smooth' });
+      }
+    };
+
+    prev?.addEventListener('click', () => step(-1));
+    next?.addEventListener('click', () => step(1));
+    window.addEventListener('scroll', () => pinned() && update(), { passive: true });
+    viewport.addEventListener('scroll', () => !pinned() && update(), { passive: true });
+    window.addEventListener('resize', measure);
+    desktop.addEventListener('change', measure);
+    window.addEventListener('load', measure);
+    measure();
+  });
+</script>
+
+<style>
+  .home_process_section {
+    position: relative;
+  }
+
+  .home_process_sticky {
+    padding-top: var(--_sizes---section-padding--large);
+    padding-bottom: var(--_sizes---section-padding--large);
+  }
+
+  .home_process_section.is-pinned .home_process_sticky {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .home_process_component {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--large);
+  }
+
+  .home_process_viewport {
+    overflow: visible;
+  }
+
+  .home_process_track {
+    display: flex;
+    gap: var(--_sizes---grid--gutter);
+    will-change: transform;
+  }
+
+  .home_process_card {
+    flex: none;
+    width: 38.889vw; /* 560px @1440 */
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xsmall);
+  }
+
+  .home_process_card-number {
+    color: var(--_theme---accent);
+  }
+
+  .home_process_card-image {
+    aspect-ratio: 560 / 400;
+    border-radius: var(--_sizes---radius--xsmall);
+    overflow: hidden;
+    background: var(--_swatches---brand--grey);
+  }
+
+  .home_process_card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .home_process_card-text {
+    max-width: 32ch;
+  }
+
+  .home_process_progress {
+    height: 2px;
+    background: var(--_theme---decor);
+    overflow: hidden;
+  }
+
+  .home_process_progress-fill {
+    height: 100%;
+    background: var(--_theme---base--text);
+    transform-origin: left;
+    transform: scaleX(0.2);
+    transition: transform var(--_motion---duration--fast) linear;
+  }
+
+  @media (max-width: 991px) {
+    .home_process_component {
+      gap: var(--_sizes---spacing--medium);
+    }
+
+    .home_process_viewport {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      margin: 0 calc(var(--_sizes---grid--global-padding) * -1);
+      padding: 0 var(--_sizes---grid--global-padding);
+      scroll-padding: 0 var(--_sizes---grid--global-padding);
+    }
+
+    .home_process_viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    .home_process_card {
+      width: 53.717vw; /* 448px @834 */
+      scroll-snap-align: start;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .home_process_component {
+      gap: var(--_sizes---spacing--small);
+    }
+
+    .home_process_card {
+      width: 73.632vw; /* 296px @402 */
+    }
+  }
+</style>

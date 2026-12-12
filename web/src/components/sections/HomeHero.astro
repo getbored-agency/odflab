@@ -1,0 +1,125 @@
+---
+import Button from '../global/Button.astro';
+import { home } from '../../data/content';
+import { getLocale, localePath } from '../../lib/i18n';
+
+const locale = getLocale(Astro.url);
+const t = home.hero;
+---
+
+<section class="home_hero_section is-theme-dark">
+  <img class="global_bg-image" src="/images/home-hero.webp" alt="" fetchpriority="high" decoding="async" />
+  <div class="home_hero_overlay" aria-hidden="true"></div>
+
+  <div class="home_hero_component">
+    <div class="home_hero_top" aria-hidden="true"></div>
+    <div class="home_hero_info">
+      <p class="home_hero_description heading-style-h3">{t.description[locale]}</p>
+      <Button href={localePath(locale, '/catalog')} variant="primary" label={t.cta[locale]} fullMobile class="home_hero_cta" />
+    </div>
+
+    <div class="home_hero_bottom">
+      <h1 class="home_hero_title text-style-display">{t.title[locale]}</h1>
+      <p class="home_hero_since text-style-label">{t.since[locale]}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .home_hero_section {
+    position: relative;
+    display: flex;
+    min-height: var(--_sizes---section-height--screen);
+    padding: var(--_sizes---spacing--xxhuge) var(--_sizes---grid--global-padding) var(--_sizes---grid--global-padding);
+    color: var(--_theme---base--text);
+    background: var(--_swatches---brand--dark);
+    overflow: hidden;
+  }
+
+  .home_hero_overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgb(20 26 33 / 0.5) 0%,
+      rgb(20 26 33 / 0) 22%,
+      rgb(20 26 33 / 0) 50%,
+      rgb(20 26 33 / 0.4) 78%,
+      rgb(20 26 33 / 0.78) 100%
+    );
+  }
+
+  .home_hero_component {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--_sizes---spacing--large);
+  }
+
+  .home_hero_top {
+    height: 6.25rem; /* 100 — keeps the info row in the middle band, as in Figma */
+  }
+
+  .home_hero_info {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--_sizes---grid--gutter);
+  }
+
+  .home_hero_description {
+    max-width: 36ch;
+    text-wrap: balance;
+  }
+
+  .home_hero_bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--_sizes---grid--gutter);
+  }
+
+  .home_hero_title {
+    max-width: 12ch;
+  }
+
+  .home_hero_since {
+    flex: none;
+    padding-bottom: 0.625rem;
+  }
+
+  @media (max-width: 991px) {
+    .home_hero_title {
+      max-width: 8ch;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .home_hero_component {
+      justify-content: flex-end;
+      gap: var(--_sizes---spacing--small);
+    }
+
+    .home_hero_top {
+      display: none;
+    }
+
+    .home_hero_info {
+      order: 2;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--_sizes---spacing--xsmall);
+    }
+
+    .home_hero_bottom {
+      order: 1;
+    }
+
+    .home_hero_since {
+      padding-bottom: 0.375rem;
+    }
+  }
+</style>

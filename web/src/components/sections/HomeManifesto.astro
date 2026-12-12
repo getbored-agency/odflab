@@ -1,0 +1,169 @@
+---
+import Button from '../global/Button.astro';
+import { home, clients } from '../../data/content';
+import { getLocale, localePath } from '../../lib/i18n';
+
+interface Props {
+  clientLogos?: { name: string; logo?: string }[];
+}
+
+const locale = getLocale(Astro.url);
+const t = home.manifesto;
+const logos = Astro.props.clientLogos?.length ? Astro.props.clientLogos : clients.map((name) => ({ name }));
+const loop = [...logos, ...logos];
+---
+
+<section class="home_manifesto_section">
+  <div class="padding-global">
+    <div class="container-large">
+      <div class="home_manifesto_component">
+        <div class="home_manifesto_content">
+          <div class="home_manifesto_label-wrap">
+            <p class="text-style-label">{t.label[locale]}</p>
+          </div>
+          <div class="home_manifesto_text">
+            <h2 class="home_manifesto_statement heading-style-h2">{t.statement[locale]}</h2>
+            <div class="home_manifesto_actions">
+              <Button href={localePath(locale, '/about')} variant="secondary" label={t.cta[locale]} />
+              <p class="text-style-label text-style-muted">{t.note[locale]}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="home_clients">
+          <p class="text-style-label">{t.clients[locale]}</p>
+          <div class="home_clients_marquee">
+            <div class="home_clients_track">
+              {loop.map((c, i) => (
+                <div class="home_clients_logo" aria-hidden={i >= logos.length ? 'true' : undefined}>
+                  {c.logo ? <img src={c.logo} alt={c.name} loading="lazy" /> : <span class="home_clients_name heading-style-h4">{c.name}</span>}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .home_manifesto_section {
+    padding-top: var(--_sizes---section-padding--large);
+    padding-bottom: var(--_sizes---section-padding--large);
+  }
+
+  .home_manifesto_component {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---section-gap);
+  }
+
+  .home_manifesto_content {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_sizes---grid--gutter);
+  }
+
+  .home_manifesto_label-wrap {
+    padding-top: 0.25rem;
+  }
+
+  .home_manifesto_text {
+    grid-column: 2 / span 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--_sizes---spacing--xlarge);
+  }
+
+  .home_manifesto_statement {
+    max-width: 34ch;
+    text-wrap: pretty;
+  }
+
+  .home_manifesto_actions {
+    display: flex;
+    align-items: center;
+    gap: var(--_sizes---spacing--xsmall);
+  }
+
+  .home_clients {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xsmall);
+  }
+
+  .home_clients_marquee {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .home_clients_track {
+    display: flex;
+    gap: var(--_sizes---spacing--large);
+    width: max-content;
+    animation: home-clients-marquee 40s linear infinite;
+  }
+
+  .home_clients_marquee:hover .home_clients_track {
+    animation-play-state: paused;
+  }
+
+  .home_clients_logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* 228px @1440 */
+    width: 15.833vw;
+    height: 3rem;
+    color: var(--_swatches---fade--dark--60);
+  }
+
+  .home_clients_logo img {
+    max-height: 1.75rem;
+    width: auto;
+    opacity: 0.6;
+  }
+
+  @keyframes home-clients-marquee {
+    to {
+      transform: translateX(calc(-50% - var(--_sizes---spacing--large) / 2));
+    }
+  }
+
+  @media (max-width: 991px) {
+    .home_manifesto_content {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--_sizes---spacing--xsmall);
+    }
+
+    .home_manifesto_label-wrap {
+      padding-top: 0;
+    }
+
+    .home_manifesto_text {
+      grid-column: auto;
+    }
+
+    .home_manifesto_statement {
+      max-width: 26ch;
+    }
+
+    .home_clients_logo {
+      /* 171px @834 */
+      width: 20.504vw;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .home_manifesto_statement {
+      max-width: none;
+    }
+
+    .home_clients_logo {
+      /* 137px @402 */
+      width: 34.08vw;
+    }
+  }
+</style>

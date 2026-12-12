@@ -1,0 +1,125 @@
+---
+/*
+ * g_button — Figma component "button"
+ * type: primary | secondary · surface comes from the theme (is-theme-dark etc.)
+ * content: text | icon (42×42, icon only)
+ */
+import Icon from './Icon.astro';
+import type { IconName } from '../../data/icons';
+
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary';
+  icon?: IconName;
+  iconOnly?: boolean;
+  label?: string;
+  type?: 'button' | 'submit';
+  external?: boolean;
+  fullMobile?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  href,
+  variant = 'primary',
+  icon,
+  iconOnly = false,
+  label,
+  type = 'button',
+  external = false,
+  fullMobile = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const Tag = href ? 'a' : 'button';
+const classes = [
+  'g_button',
+  `is-${variant}`,
+  iconOnly && 'is-icon',
+  fullMobile && 'is-full-mobile',
+  className,
+];
+const linkProps = href
+  ? { href, ...(external ? { target: '_blank', rel: 'noopener' } : {}) }
+  : { type };
+---
+
+<Tag class:list={classes} aria-label={iconOnly ? label : undefined} {...linkProps} {...rest}>
+  {icon && <Icon name={icon} />}
+  {!iconOnly && (
+    <span class="g_button_label">
+      <slot>{label}</slot>
+    </span>
+  )}
+</Tag>
+
+<style>
+  .g_button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--_sizes---spacing--xtiny);
+    min-height: var(--_sizes---button--height);
+    padding: var(--_sizes---spacing--tiny) var(--_sizes---spacing--xxsmall);
+    border-radius: var(--_sizes---radius--xxsmall);
+    font-family: var(--_typography---label--font-family);
+    font-size: var(--_typography---label--font-size);
+    font-weight: var(--_typography---label--font-weight);
+    line-height: var(--_typography---label--line-height);
+    letter-spacing: var(--_typography---label--letter-spacing);
+    text-transform: uppercase;
+    white-space: nowrap;
+    isolation: isolate;
+    overflow: hidden;
+    transition: background-color var(--_motion---duration--fast) var(--_motion---ease);
+  }
+
+  .g_button::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity var(--_motion---duration--fast) var(--_motion---ease);
+  }
+
+  .g_button:hover::before {
+    opacity: 0.08;
+  }
+
+  .g_button:active::before {
+    opacity: 0.16;
+  }
+
+  .g_button[disabled],
+  .g_button[aria-disabled='true'] {
+    opacity: 0.38;
+    pointer-events: none;
+  }
+
+  .g_button.is-primary {
+    background: var(--_theme---button--primary-bg);
+    color: var(--_theme---button--primary-text);
+  }
+
+  .g_button.is-secondary {
+    background: var(--_theme---button--secondary-bg);
+    color: var(--_theme---button--secondary-text);
+  }
+
+  .g_button.is-icon {
+    width: var(--_sizes---button--icon);
+    height: var(--_sizes---button--icon);
+    padding: 0;
+  }
+
+  @media (max-width: 767px) {
+    .g_button.is-full-mobile {
+      width: 100%;
+    }
+  }
+</style>

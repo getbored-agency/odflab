@@ -1,0 +1,282 @@
+---
+/*
+ * global_navbar — Figma component "header"
+ * device: desktop (links + text buttons) / tablet & mobile (icon buttons + burger)
+ * theme: on-photo (white, over hero) / on-light
+ */
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { nav, site, ui } from '../../data/content';
+import { getLocale, localePath, switchLocalePath, locales, localeLabels } from '../../lib/i18n';
+
+interface Props {
+  theme?: 'on-photo' | 'on-light';
+}
+
+const { theme = 'on-photo' } = Astro.props;
+const locale = getLocale(Astro.url);
+const current = Astro.url.pathname;
+---
+
+<header class:list={['global_navbar', theme === 'on-photo' ? 'is-on-photo is-theme-dark' : 'is-on-light']} data-navbar>
+  <div class="global_navbar_inner">
+    <div class="global_navbar_logo-wrap">
+      <a href={localePath(locale, '/')} class="global_navbar_logo" aria-label={`${site.name} — ${ui.home[locale]}`}>
+        <Icon name="logo" />
+      </a>
+    </div>
+
+    <nav class="global_navbar_nav hide-tablet" aria-label="Main">
+      {nav.map((item) => {
+        const href = localePath(locale, item.href);
+        return (
+          <a href={href} class="global_navbar_link text-style-label" aria-current={current.startsWith(href) ? 'page' : undefined}>
+            {item.label[locale]}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="global_navbar_actions">
+      <details class="global_navbar_lang">
+        <summary class="global_navbar_lang-toggle text-style-label" aria-label={ui.language[locale]}>
+          {localeLabels[locale]} <span aria-hidden="true">▾</span>
+        </summary>
+        <ul class="global_navbar_lang-list">
+          {locales.map((l) => (
+            <li>
+              <a href={switchLocalePath(Astro.url, l)} hreflang={l} lang={l} class="text-style-label" aria-current={l === locale ? 'true' : undefined}>
+                {localeLabels[l]}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+
+      <Button href={site.whatsapp} external variant="secondary" class="hide-tablet" label={ui.whatsapp[locale]} />
+      <Button href={site.telegram} external variant="primary" class="hide-tablet" label={ui.telegram[locale]} />
+
+      <Button href={site.whatsapp} external variant="secondary" iconOnly icon="whatsapp" label={ui.whatsapp[locale]} class="show-tablet" />
+      <Button href={site.telegram} external variant="primary" iconOnly icon="telegram" label={ui.telegram[locale]} class="show-tablet" />
+      <Button variant="secondary" iconOnly icon="menu" label={ui.menu[locale]} class="show-tablet" data-menu-open aria-controls="global-menu" aria-expanded="false" />
+    </div>
+  </div>
+</header>
+
+<dialog class="global_menu is-theme-dark" id="global-menu" data-menu>
+  <div class="global_menu_inner">
+    <div class="global_menu_top">
+      <a href={localePath(locale, '/')} class="global_navbar_logo" aria-label={site.name}>
+        <Icon name="logo" />
+      </a>
+      <Button variant="secondary" iconOnly icon="close" label={ui.close[locale]} data-menu-close />
+    </div>
+    <nav class="global_menu_nav" aria-label="Mobile">
+      {nav.map((item) => (
+        <a href={localePath(locale, item.href)} class="global_menu_link heading-style-h1">{item.label[locale]}</a>
+      ))}
+    </nav>
+    <div class="global_menu_bottom">
+      <div class="global_menu_langs">
+        {locales.map((l) => (
+          <a href={switchLocalePath(Astro.url, l)} hreflang={l} class="text-style-label" aria-current={l === locale ? 'true' : undefined}>
+            {localeLabels[l]}
+          </a>
+        ))}
+      </div>
+      <div class="global_menu_actions">
+        <Button href={site.telegram} external variant="primary" icon="telegram" label={ui.telegram[locale]} fullMobile />
+        <Button href={site.whatsapp} external variant="secondary" icon="whatsapp" label={ui.whatsapp[locale]} fullMobile />
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  openBtn?.addEventListener('click', () => {
+    menu?.showModal();
+    openBtn.setAttribute('aria-expanded', 'true');
+  });
+  menu?.querySelector('[data-menu-close]')?.addEventListener('click', () => menu.close());
+  menu?.addEventListener('close', () => openBtn?.setAttribute('aria-expanded', 'false'));
+
+  // close the language dropdown on outside click
+  document.addEventListener('click', (e) => {
+    document.querySelectorAll<HTMLDetailsElement>('.global_navbar_lang[open]').forEach((d) => {
+      if (!d.contains(e.target as Node)) d.removeAttribute('open');
+    });
+  });
+</script>
+
+<style>
+  .global_navbar {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    padding: var(--_sizes---spacing--xxsmall) var(--_sizes---grid--global-padding);
+    color: var(--_theme---base--text);
+  }
+
+  .global_navbar.is-on-light {
+    position: relative;
+  }
+
+  .global_navbar_inner {
+    display: flex;
+    align-items: center;
+    gap: var(--_sizes---grid--gutter);
+  }
+
+  .global_navbar_logo-wrap,
+  .global_navbar_actions {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .global_navbar_logo {
+    display: inline-flex;
+    color: var(--_theme---base--text);
+  }
+
+  .global_navbar_logo :global(.g_icon) {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .global_navbar_nav {
+    display: flex;
+    align-items: center;
+    gap: var(--_sizes---spacing--xsmall);
+  }
+
+  .global_navbar_link {
+    position: relative;
+    padding: var(--_sizes---spacing--xxtiny) 0;
+  }
+
+  .global_navbar_link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--_motion---duration--base) var(--_motion---ease-out);
+  }
+
+  .global_navbar_link:hover::after,
+  .global_navbar_link[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  .global_navbar_actions {
+    justify-content: flex-end;
+  }
+
+  .global_navbar_lang {
+    position: relative;
+    margin-right: var(--_sizes---spacing--xtiny);
+  }
+
+  .global_navbar_lang-toggle {
+    padding: var(--_sizes---spacing--xtiny) var(--_sizes---spacing--xxtiny);
+  }
+
+  .global_navbar_lang-list {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    min-width: 4rem;
+    padding: var(--_sizes---spacing--xxtiny);
+    border-radius: var(--_sizes---radius--xsmall);
+    background: var(--_swatches---brand--light);
+    color: var(--_swatches---brand--dark);
+    box-shadow: 0 0.5rem 1.5rem rgb(20 26 33 / 0.12);
+  }
+
+  .global_navbar_lang-list a {
+    display: block;
+    padding: var(--_sizes---spacing--xtiny);
+    border-radius: var(--_sizes---radius--xxsmall);
+  }
+
+  .global_navbar_lang-list a:hover,
+  .global_navbar_lang-list a[aria-current='true'] {
+    background: var(--_swatches---fade--dark--7);
+  }
+
+  /* ---------- Menu ---------- */
+  .global_menu {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--_theme---base--background);
+    color: var(--_theme---base--text);
+  }
+
+  .global_menu::backdrop {
+    background: rgb(20 26 33 / 0.6);
+  }
+
+  .global_menu_inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--_sizes---spacing--xxlarge);
+    min-height: 100%;
+    padding: var(--_sizes---spacing--xxsmall) var(--_sizes---grid--global-padding);
+  }
+
+  .global_menu_top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .global_menu_nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xtiny);
+  }
+
+  .global_menu_bottom {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xsmall);
+  }
+
+  .global_menu_langs {
+    display: flex;
+    gap: var(--_sizes---spacing--xsmall);
+  }
+
+  .global_menu_langs a[aria-current='true'] {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .global_menu_actions {
+    display: flex;
+    gap: var(--_sizes---grid--gutter);
+  }
+
+  @media (max-width: 767px) {
+    .global_navbar_lang {
+      display: none;
+    }
+
+    .global_menu_actions {
+      flex-direction: column;
+    }
+  }
+</style>

@@ -1,0 +1,259 @@
+/* =========================================================
+   ODF Lab — design tokens
+   Source: Figma file cAysrCGwYlU2jUtYGNrypD, collections
+   "swatches", "sizes" (Desktop / Tablet / Mobile), "typography".
+   Breakpoints: desktop > 991px · tablet ≤ 991px · mobile ≤ 767px
+   Artboards: 1440 / 834 / 402
+   ========================================================= */
+
+:root {
+  /* ---------- Primitives ---------- */
+  --font-family--display: "Sofia Sans Condensed", "Arial Narrow", sans-serif;
+  --font-family--normal: "Sofia Sans", "Helvetica Neue", Arial, sans-serif;
+
+  --font-weight--medium: 500;
+  --font-weight--semibold: 600;
+
+  --font-height--display: 0.8;
+  --font-height--xsmall: 0.85;
+  --font-height--small: 1;
+  --font-height--medium: 1.2;
+  --font-height--large: 1.3;
+
+  --letter-spacing--tightest: -0.04em;
+  --letter-spacing--tighter: -0.02em;
+  --letter-spacing--tight: -0.01em;
+  --letter-spacing--default: 0em;
+  --letter-spacing--wide: 0.01em;
+  --letter-spacing--wider: 0.02em;
+
+  /* ---------- Swatches ---------- */
+  --_swatches---brand--dark: #222e3b;
+  --_swatches---brand--light: #f9fafa;
+  --_swatches---brand--grey: #ebedf0;
+  --_swatches---brand--accent: #1f62ad;
+  --_swatches---brand--shade: #141a21; /* gradients over photos */
+  --_swatches---base--white: #ffffff;
+  --_swatches---base--black: #000000;
+  --_swatches---base--transparent: transparent;
+
+  --_swatches---fade--dark--2: rgb(34 46 59 / 0.02);
+  --_swatches---fade--dark--7: rgb(34 46 59 / 0.07);
+  --_swatches---fade--dark--15: rgb(34 46 59 / 0.15);
+  --_swatches---fade--dark--20: rgb(34 46 59 / 0.2);
+  --_swatches---fade--dark--38: rgb(34 46 59 / 0.38);
+  --_swatches---fade--dark--50: rgb(34 46 59 / 0.5);
+  --_swatches---fade--dark--60: rgb(34 46 59 / 0.6);
+  --_swatches---fade--light--2: rgb(249 250 250 / 0.02);
+  --_swatches---fade--light--7: rgb(249 250 250 / 0.07);
+  --_swatches---fade--light--15: rgb(249 250 250 / 0.15);
+  --_swatches---fade--light--38: rgb(249 250 250 / 0.38);
+  --_swatches---fade--light--60: rgb(249 250 250 / 0.6);
+
+  /* ---------- Theme (default = light surface) ---------- */
+  --_theme---base--background: var(--_swatches---brand--light);
+  --_theme---base--surface: var(--_swatches---brand--grey);
+  --_theme---base--text: var(--_swatches---brand--dark);
+  --_theme---base--text-muted: var(--_swatches---fade--dark--50);
+  --_theme---base--text-disabled: var(--_swatches---fade--dark--20);
+  --_theme---base--border: var(--_swatches---fade--dark--15);
+  --_theme---decor: var(--_swatches---fade--dark--7);
+  --_theme---accent: var(--_swatches---brand--accent);
+  --_theme---button--primary-bg: var(--_swatches---brand--dark);
+  --_theme---button--primary-text: var(--_swatches---brand--light);
+  --_theme---button--secondary-bg: var(--_swatches---fade--dark--7);
+  --_theme---button--secondary-text: var(--_swatches---brand--dark);
+
+  /* ---------- Grid ---------- */
+  --_sizes---grid--global-padding: 1rem; /* 16 */
+  --_sizes---grid--gutter: 0.5rem; /* 8 */
+  --_sizes---grid--columns: 12;
+  /* containers are fluid — no max-width cap, like the Figma artboard */
+  --_sizes---container--large: 100%;
+
+  /* ---------- Spacing (desktop values) ---------- */
+  --_sizes---spacing--none: 0rem;
+  --_sizes---spacing--xxtiny: 0.25rem; /* 4 */
+  --_sizes---spacing--xtiny: 0.5rem; /* 8 */
+  --_sizes---spacing--tiny: 0.75rem; /* 12 */
+  --_sizes---spacing--xxsmall: 1rem; /* 16 */
+  --_sizes---spacing--xsmall: 1.5rem; /* 24 */
+  --_sizes---spacing--small: 2rem; /* 32 */
+  --_sizes---spacing--medium: 2.5rem; /* 40 */
+  --_sizes---spacing--large: 3rem; /* 48 */
+  --_sizes---spacing--xlarge: 3.5rem; /* 56 */
+  --_sizes---spacing--xxlarge: 4rem; /* 64 */
+  --_sizes---spacing--huge: 4.5rem; /* 72 */
+  --_sizes---spacing--xhuge: 5rem; /* 80 */
+  --_sizes---spacing--xxhuge: 6rem; /* 96 */
+
+  /* ---------- Section rhythm ---------- */
+  --_sizes---section-padding--small: 2rem; /* 32 */
+  --_sizes---section-padding--medium: 3.5rem; /* 56 */
+  --_sizes---section-padding--large: 7rem; /* 112 */
+  --_sizes---section-padding--page-top: 14rem; /* 224 */
+  --_sizes---section-gap: var(--_sizes---spacing--xxhuge); /* header → content, 96 */
+  --_sizes---section-height--screen: 100svh;
+  --_sizes---section-height--full: 100dvh;
+
+  /* ---------- Radius ---------- */
+  --_sizes---radius--xxsmall: 2px;
+  --_sizes---radius--xsmall: 4px;
+  --_sizes---radius--small: 8px;
+  --_sizes---radius--main: 16px;
+  --_sizes---radius--round: 99999px;
+
+  /* ---------- Component sizes ---------- */
+  --_sizes---button--height: 2.375rem; /* 38 */
+  --_sizes---button--icon: 2.625rem; /* 42 */
+  --_sizes---icon--small: 1rem; /* 16 */
+
+  /* ---------- Font sizes ---------- */
+  --_sizes---font-size--display: clamp(10.667rem, calc(0rem + 13.333vw), 16rem); /* 192px @1440 */
+  --_sizes---font-size--h1: clamp(5.333rem, calc(0rem + 6.667vw), 8rem); /* 96px @1440 */
+  --_sizes---font-size--h2: clamp(2.667rem, calc(0rem + 3.333vw), 4rem); /* 48px @1440 */
+  --_sizes---font-size--h3: clamp(1.556rem, calc(0rem + 1.944vw), 2.333rem); /* 28px @1440 */
+  --_sizes---font-size--h4: clamp(1.111rem, calc(0rem + 1.389vw), 1.667rem); /* 20px @1440 */
+  --_sizes---font-size--body: 1rem; /* 16 */
+  --_sizes---font-size--emph: 0.9375rem; /* 15 */
+  --_sizes---font-size--label: 0.75rem; /* 12 */
+
+  /* ---------- Typography groups ---------- */
+  --_typography---display--font-family: var(--font-family--display);
+  --_typography---display--font-size: var(--_sizes---font-size--display);
+  --_typography---display--font-weight: var(--font-weight--medium);
+  --_typography---display--line-height: var(--font-height--display);
+  --_typography---display--letter-spacing: var(--letter-spacing--tightest);
+
+  --_typography---h1--font-family: var(--font-family--display);
+  --_typography---h1--font-size: var(--_sizes---font-size--h1);
+  --_typography---h1--font-weight: var(--font-weight--semibold);
+  --_typography---h1--line-height: var(--font-height--display);
+  --_typography---h1--letter-spacing: var(--letter-spacing--tighter);
+
+  --_typography---h2--font-family: var(--font-family--display);
+  --_typography---h2--font-size: var(--_sizes---font-size--h2);
+  --_typography---h2--font-weight: var(--font-weight--semibold);
+  --_typography---h2--line-height: var(--font-height--xsmall);
+  --_typography---h2--letter-spacing: var(--letter-spacing--tight);
+
+  --_typography---h3--font-family: var(--font-family--display);
+  --_typography---h3--font-size: var(--_sizes---font-size--h3);
+  --_typography---h3--font-weight: var(--font-weight--semibold);
+  --_typography---h3--line-height: var(--font-height--small);
+  --_typography---h3--letter-spacing: var(--letter-spacing--default);
+
+  --_typography---h4--font-family: var(--font-family--display);
+  --_typography---h4--font-size: var(--_sizes---font-size--h4);
+  --_typography---h4--font-weight: var(--font-weight--semibold);
+  --_typography---h4--line-height: var(--font-height--small);
+  --_typography---h4--letter-spacing: var(--letter-spacing--default);
+
+  --_typography---body--font-family: var(--font-family--normal);
+  --_typography---body--font-size: var(--_sizes---font-size--body);
+  --_typography---body--font-weight: var(--font-weight--medium);
+  --_typography---body--line-height: var(--font-height--large);
+  --_typography---body--letter-spacing: var(--letter-spacing--tight);
+
+  --_typography---emph--font-family: var(--font-family--normal);
+  --_typography---emph--font-size: var(--_sizes---font-size--emph);
+  --_typography---emph--font-weight: var(--font-weight--medium);
+  --_typography---emph--line-height: var(--font-height--medium);
+  --_typography---emph--letter-spacing: var(--letter-spacing--wider);
+
+  --_typography---label--font-family: var(--font-family--normal);
+  --_typography---label--font-size: var(--_sizes---font-size--label);
+  --_typography---label--font-weight: var(--font-weight--medium);
+  --_typography---label--line-height: var(--font-height--medium);
+  --_typography---label--letter-spacing: var(--letter-spacing--wide);
+
+  /* ---------- Motion ---------- */
+  --_motion---duration--fast: 200ms;
+  --_motion---duration--base: 300ms;
+  --_motion---duration--slow: 600ms;
+  --_motion---ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --_motion---ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Tablet ≤ 991px (artboard 834) ---------- */
+@media (max-width: 991px) {
+  :root {
+    --_sizes---spacing--large: 2.5rem; /* 40 */
+    --_sizes---spacing--xlarge: 3rem; /* 48 */
+    --_sizes---spacing--xxlarge: 3.5rem; /* 56 */
+    --_sizes---spacing--huge: 3.5rem; /* 56 */
+    --_sizes---spacing--xhuge: 4rem; /* 64 */
+    --_sizes---spacing--xxhuge: 5rem; /* 80 */
+
+    --_sizes---section-padding--medium: 3rem; /* 48 */
+    --_sizes---section-padding--large: 6rem; /* 96 */
+    --_sizes---section-padding--page-top: 11rem; /* 176 */
+
+    --_sizes---radius--xsmall: 3px;
+    --_sizes---radius--small: 6px;
+    --_sizes---radius--main: 12px;
+
+    --_sizes---font-size--display: clamp(7.367rem, calc(0rem + 15.348vw), 9.506rem); /* 128px @834 */
+    --_sizes---font-size--h1: clamp(4.144rem, calc(0rem + 8.633vw), 5.347rem); /* 72px @834 */
+    --_sizes---font-size--h2: clamp(2.302rem, calc(0rem + 4.796vw), 2.971rem); /* 40px @834 */
+    --_sizes---font-size--h3: clamp(1.381rem, calc(0rem + 2.878vw), 1.782rem); /* 24px @834 */
+    --_sizes---font-size--h4: clamp(1.151rem, calc(0rem + 2.398vw), 1.485rem); /* 20px @834 */
+  }
+}
+
+/* ---------- Mobile ≤ 767px (artboard 402) ---------- */
+@media (max-width: 767px) {
+  :root {
+    --_sizes---spacing--large: 2rem; /* 32 */
+    --_sizes---spacing--xlarge: 2rem; /* 32 */
+    --_sizes---spacing--xxlarge: 2.5rem; /* 40 */
+    --_sizes---spacing--huge: 2.5rem; /* 40 */
+    --_sizes---spacing--xhuge: 3rem; /* 48 */
+    --_sizes---spacing--xxhuge: 3.5rem; /* 56 */
+
+    --_sizes---section-padding--small: 1.5rem; /* 24 */
+    --_sizes---section-padding--medium: 2.5rem; /* 40 */
+    --_sizes---section-padding--large: 4rem; /* 64 */
+    --_sizes---section-padding--page-top: 7.5rem; /* 120 */
+
+    --_sizes---radius--xsmall: 2px;
+    --_sizes---radius--small: 4px;
+    --_sizes---radius--main: 8px;
+
+    --_sizes---font-size--display: clamp(3.98rem, calc(0rem + 19.9vw), 9.54rem); /* 80px @402 */
+    --_sizes---font-size--h1: clamp(2.388rem, calc(0rem + 11.94vw), 5.724rem); /* 48px @402 */
+    --_sizes---font-size--h2: clamp(1.592rem, calc(0rem + 7.96vw), 3.816rem); /* 32px @402 */
+    --_sizes---font-size--h3: clamp(1.194rem, calc(0rem + 5.97vw), 2.862rem); /* 24px @402 */
+    --_sizes---font-size--h4: clamp(0.896rem, calc(0rem + 4.478vw), 2.146rem); /* 18px @402 */
+    --_sizes---font-size--emph: 0.875rem; /* 14 */
+  }
+}
+
+/* ---------- Theme combos ---------- */
+.is-theme-dark {
+  --_theme---base--background: var(--_swatches---brand--dark);
+  --_theme---base--text: var(--_swatches---brand--light);
+  --_theme---base--text-muted: var(--_swatches---fade--light--60);
+  --_theme---base--text-disabled: var(--_swatches---fade--light--38);
+  --_theme---base--border: var(--_swatches---fade--light--38);
+  --_theme---decor: var(--_swatches---fade--light--15);
+  --_theme---button--primary-bg: var(--_swatches---brand--light);
+  --_theme---button--primary-text: var(--_swatches---brand--dark);
+  --_theme---button--secondary-bg: var(--_swatches---fade--light--15);
+  --_theme---button--secondary-text: var(--_swatches---brand--light);
+}
+
+.is-theme-accent {
+  --_theme---base--background: var(--_swatches---brand--accent);
+  --_theme---base--text: var(--_swatches---base--white);
+  --_theme---base--text-muted: var(--_swatches---fade--light--60);
+  --_theme---base--border: var(--_swatches---base--white);
+  --_theme---button--primary-bg: var(--_swatches---brand--light);
+  --_theme---button--primary-text: var(--_swatches---brand--dark);
+  --_theme---button--secondary-bg: var(--_swatches---fade--light--15);
+  --_theme---button--secondary-text: var(--_swatches---brand--light);
+}
+
+.is-theme-grey {
+  --_theme---base--background: var(--_swatches---brand--grey);
+}

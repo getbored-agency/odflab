@@ -1,0 +1,71 @@
+---
+/*
+ * global_category-card — Figma component "card/category"
+ * theme light (packshots on light background) / dark (photo + gradient)
+ */
+interface Props {
+  href: string;
+  title: string;
+  meta?: string;
+  image: string;
+  theme?: 'light' | 'dark';
+}
+
+const { href, title, meta, image, theme = 'light' } = Astro.props;
+---
+
+<a href={href} class:list={['global_category-card', theme === 'dark' && 'is-dark']}>
+  <img class="global_category-card_image" src={image} alt="" loading="lazy" decoding="async" />
+  <span class="global_category-card_head">
+    <span class="global_category-card_title heading-style-h3">{title}</span>
+    {meta && <span class="global_category-card_meta text-style-label">{meta}</span>}
+  </span>
+</a>
+
+<style>
+  .global_category-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 346 / 464;
+    padding: var(--_sizes---spacing--xxsmall);
+    border-radius: var(--_sizes---radius--main);
+    background: var(--_swatches---brand--grey);
+    color: var(--_swatches---brand--dark);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .global_category-card_image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+    transition: transform var(--_motion---duration--slow) var(--_motion---ease-out);
+  }
+
+  .global_category-card:hover .global_category-card_image {
+    transform: scale(1.04);
+  }
+
+  .global_category-card_head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--_sizes---spacing--xtiny);
+  }
+
+  .global_category-card.is-dark {
+    color: var(--_swatches---brand--light);
+  }
+
+  .global_category-card.is-dark::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgb(20 26 33 / 0.72) 0%, rgb(20 26 33 / 0.45) 30%, rgb(20 26 33 / 0) 60%);
+  }
+</style>

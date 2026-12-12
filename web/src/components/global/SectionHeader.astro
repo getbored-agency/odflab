@@ -1,0 +1,85 @@
+---
+/*
+ * global_section-header — Figma component "section-header"
+ * layout row (desktop): label in column 1, title spanning columns 2–3,
+ * optional slot "aside" (slider nav) at the end of the title row.
+ * Stacks on tablet/mobile (layout=stack).
+ */
+interface Props {
+  label: string;
+  title: string;
+  as?: 'h1' | 'h2';
+  class?: string;
+}
+
+const { label, title, as: Heading = 'h2', class: className } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+
+<div class:list={['global_section-header', className]}>
+  <div class="global_section-header_label-wrap">
+    <p class="text-style-label">{label}</p>
+  </div>
+  <div class="global_section-header_content">
+    <Heading class="global_section-header_title heading-style-h1">{title}</Heading>
+    {hasAside && (
+      <div class="global_section-header_aside">
+        <slot name="aside" />
+      </div>
+    )}
+  </div>
+</div>
+
+<style>
+  .global_section-header {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_sizes---grid--gutter);
+    align-items: end;
+  }
+
+  .global_section-header_label-wrap {
+    /* label sits on the title baseline (7px bottom pad in Figma) */
+    padding-bottom: 0.4375rem;
+  }
+
+  .global_section-header_content {
+    grid-column: 2 / span 2;
+    display: flex;
+    align-items: flex-end;
+    gap: var(--_sizes---grid--gutter);
+  }
+
+  .global_section-header_title {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-wrap: balance;
+  }
+
+  .global_section-header_aside {
+    flex: none;
+    padding-bottom: 0.625rem;
+  }
+
+  @media (max-width: 991px) {
+    .global_section-header {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--_sizes---spacing--xsmall);
+    }
+
+    .global_section-header_label-wrap {
+      padding-bottom: 0;
+    }
+
+    .global_section-header_content {
+      grid-column: auto;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--_sizes---spacing--xsmall);
+    }
+
+    .global_section-header_aside {
+      padding-bottom: 0;
+    }
+  }
+</style>

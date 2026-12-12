@@ -1,0 +1,209 @@
+---
+/*
+ * global_footer — Figma component "footer" (CTA merged into the footer)
+ */
+import Button from './Button.astro';
+import { footerNav, legalNav, site, ui } from '../../data/content';
+import { getLocale, localePath } from '../../lib/i18n';
+
+const locale = getLocale(Astro.url);
+const t = ui.footer;
+const year = new Date().getFullYear();
+---
+
+<footer class="global_footer is-theme-dark" id="contact">
+  <img class="global_bg-image" src="/images/footer-bg.webp" alt="" loading="lazy" decoding="async" />
+  <div class="global_footer_overlay" aria-hidden="true"></div>
+
+  <div class="global_footer_cta">
+    <p class="text-style-label">{t.label[locale]}</p>
+    <h2 class="global_footer_cta-title heading-style-h1">{t.title[locale]}</h2>
+    <p class="global_footer_cta-text text-style-body">{t.text[locale]}</p>
+    <div class="global_footer_cta-actions">
+      <Button href={site.telegram} external variant="primary" label={ui.telegram[locale]} fullMobile />
+      <Button href={site.whatsapp} external variant="secondary" label={ui.whatsapp[locale]} fullMobile />
+    </div>
+  </div>
+
+  <div class="global_footer_container">
+    <div class="global_footer_top">
+      <p class="global_footer_tagline heading-style-h3">{t.tagline[locale]}</p>
+
+      <div class="global_footer_group">
+        <p class="text-style-label text-style-muted">{t.navigation[locale]}</p>
+        {footerNav.map((item) => (
+          <a href={localePath(locale, item.href)} class="global_footer_link text-style-label">{item.label[locale]}</a>
+        ))}
+      </div>
+
+      <div class="global_footer_group">
+        <p class="text-style-label text-style-muted">{t.contact[locale]}</p>
+        <a href={site.telegram} target="_blank" rel="noopener" class="global_footer_link text-style-label">Telegram</a>
+        <a href={site.whatsapp} target="_blank" rel="noopener" class="global_footer_link text-style-label">WhatsApp</a>
+        <a href={`mailto:${site.email}`} class="global_footer_link text-style-label">{site.email}</a>
+        <p class="text-style-label">{site.address[locale]}</p>
+      </div>
+
+      <div class="global_footer_group">
+        <p class="text-style-label text-style-muted">{t.legal[locale]}</p>
+        {legalNav.map((item) => (
+          <a href={localePath(locale, item.href)} class="global_footer_link text-style-label">{item.label[locale]}</a>
+        ))}
+      </div>
+    </div>
+
+    <div class="global_footer_bottom">
+      <div class="global_footer_meta">
+        <p class="text-style-label">© {year} {t.copyright[locale]}</p>
+        <a href="#top" class="global_footer_link text-style-label">{t.backToTop[locale]}</a>
+      </div>
+      <p class="global_footer_wordmark text-style-display" aria-hidden="true">ODF LAB</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .global_footer {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---section-padding--large);
+    padding: var(--_sizes---section-padding--large) var(--_sizes---grid--global-padding) var(--_sizes---grid--global-padding);
+    color: var(--_theme---base--text);
+    background: var(--_swatches---brand--dark);
+    overflow: hidden;
+  }
+
+  .global_footer_overlay {
+    position: absolute;
+    inset: 0;
+    background: rgb(20 28 38 / 0.35);
+  }
+
+  .global_footer_cta,
+  .global_footer_container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .global_footer_cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--_sizes---spacing--xsmall);
+    text-align: center;
+  }
+
+  .global_footer_cta-title {
+    white-space: pre-line;
+    max-width: 14ch;
+  }
+
+  .global_footer_cta-text {
+    max-width: 36ch;
+  }
+
+  .global_footer_cta-actions {
+    display: flex;
+    gap: var(--_sizes---grid--gutter);
+  }
+
+  /* light card */
+  .global_footer_container {
+    --_theme---base--text: var(--_swatches---brand--dark);
+    --_theme---base--text-muted: var(--_swatches---fade--dark--50);
+    display: flex;
+    flex-direction: column;
+    gap: 10rem; /* 160 */
+    padding: var(--_sizes---spacing--xxsmall);
+    border-radius: var(--_sizes---radius--small);
+    background: var(--_swatches---brand--light);
+    color: var(--_theme---base--text);
+  }
+
+  .global_footer_top {
+    display: grid;
+    /* 440 / 304 / 304 / 304 @1376 */
+    grid-template-columns: 1.447fr 1fr 1fr 1fr;
+    column-gap: var(--_sizes---grid--gutter);
+    align-items: start;
+  }
+
+  .global_footer_tagline {
+    white-space: pre-line;
+  }
+
+  .global_footer_group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--_sizes---spacing--tiny);
+  }
+
+  .global_footer_link {
+    transition: opacity var(--_motion---duration--fast) var(--_motion---ease);
+  }
+
+  .global_footer_link:hover {
+    opacity: 0.6;
+  }
+
+  .global_footer_bottom {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xxsmall);
+  }
+
+  .global_footer_meta {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--_sizes---grid--gutter);
+  }
+
+  .global_footer_wordmark {
+    white-space: nowrap;
+    margin-bottom: -0.06em;
+  }
+
+  @media (max-width: 991px) {
+    .global_footer_top {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: var(--_sizes---spacing--large);
+    }
+
+    .global_footer_tagline {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .global_footer {
+      gap: var(--_sizes---spacing--xxlarge);
+    }
+
+    .global_footer_cta {
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .global_footer_cta-actions {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .global_footer_container {
+      padding: var(--_sizes---spacing--tiny);
+      gap: var(--_sizes---spacing--xxhuge);
+    }
+
+    .global_footer_top {
+      display: flex;
+      flex-direction: column;
+      gap: var(--_sizes---spacing--xsmall);
+    }
+
+    .global_footer_meta {
+      flex-direction: column;
+    }
+  }
+</style>

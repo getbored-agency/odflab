@@ -1,0 +1,58 @@
+---
+/*
+ * global_slider-nav — counter + prev / next (used by process & reviews)
+ * JS hooks: [data-slider-counter], [data-slider-prev], [data-slider-next]
+ */
+import Button from './Button.astro';
+import { ui } from '../../data/content';
+import { getLocale } from '../../lib/i18n';
+
+interface Props {
+  total: number;
+  nextVariant?: 'primary' | 'secondary';
+}
+
+const locale = getLocale(Astro.url);
+const { total, nextVariant = 'primary' } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<div class="global_slider-nav">
+  <p class="global_slider-nav_counter text-style-label" aria-live="polite">
+    <span data-slider-counter>01</span> / {pad(total)}
+  </p>
+  <div class="global_slider-nav_buttons">
+    <Button variant="secondary" label={ui.prev[locale]} iconOnly icon="arrowLeft" class="global_slider-nav_button" data-slider-prev />
+    <Button variant={nextVariant} label={ui.next[locale]} iconOnly icon="arrowRight" class="global_slider-nav_button" data-slider-next />
+  </div>
+</div>
+
+<style>
+  .global_slider-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--_sizes---grid--gutter);
+  }
+
+  .global_slider-nav_counter {
+    margin-right: var(--_sizes---spacing--xtiny);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .global_slider-nav_buttons {
+    display: flex;
+    gap: var(--_sizes---grid--gutter);
+  }
+
+  /* 43×38 in Figma */
+  .global_slider-nav :global(.global_slider-nav_button) {
+    width: 2.6875rem;
+    height: var(--_sizes---button--height);
+  }
+
+  @media (max-width: 991px) {
+    .global_slider-nav_counter {
+      flex: 1;
+    }
+  }
+</style>

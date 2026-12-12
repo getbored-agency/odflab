@@ -1,0 +1,77 @@
+---
+import Button from '../global/Button.astro';
+import SectionHeader from '../global/SectionHeader.astro';
+import CategoryCard from '../global/CategoryCard.astro';
+import { home, ui, type Category } from '../../data/content';
+import { getLocale, localePath } from '../../lib/i18n';
+
+interface Props {
+  categories: Category[];
+}
+
+const locale = getLocale(Astro.url);
+const t = home.catalog;
+const { categories } = Astro.props;
+---
+
+<section class="home_catalog_section">
+  <div class="padding-global">
+    <div class="container-large">
+      <div class="home_catalog_component">
+        <SectionHeader label={t.label[locale]} title={t.title[locale]} />
+        <div class="home_catalog_grid">
+          {categories.map((c) => (
+            <CategoryCard
+              href={localePath(locale, `/catalog/${c.slug}`)}
+              title={c.title[locale]}
+              meta={`${String(c.count).padStart(2, '0')} ${ui.models[locale]}`}
+              image={c.image}
+            />
+          ))}
+        </div>
+        <div class="home_catalog_actions">
+          <Button href={localePath(locale, '/catalog')} variant="primary" label={t.cta[locale]} fullMobile />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .home_catalog_section {
+    padding-top: var(--_sizes---section-padding--large);
+    padding-bottom: var(--_sizes---section-padding--large);
+  }
+
+  .home_catalog_component {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---section-gap);
+  }
+
+  .home_catalog_grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--_sizes---spacing--large) var(--_sizes---grid--gutter);
+  }
+
+  .home_catalog_actions {
+    display: flex;
+    justify-content: center;
+  }
+
+  @media (max-width: 991px) {
+    .home_catalog_grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--_sizes---spacing--medium);
+    }
+
+  }
+
+  @media (max-width: 767px) {
+    .home_catalog_grid {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--_sizes---grid--gutter);
+    }
+  }
+</style>

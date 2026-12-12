@@ -1,0 +1,78 @@
+---
+import { home } from '../../data/content';
+import { getLocale } from '../../lib/i18n';
+
+const locale = getLocale(Astro.url);
+const t = home.pause;
+---
+
+<section class="home_pause_section is-theme-dark">
+  <img class="global_bg-image" src="/images/home-pause.webp" alt="" loading="lazy" decoding="async" />
+  <div class="home_pause_overlay" aria-hidden="true"></div>
+  <div class="home_pause_content">
+    <div class="home_pause_label-wrap">
+      <p class="text-style-label">{t.label[locale]}</p>
+    </div>
+    <p class="home_pause_text heading-style-h2">{t.text[locale]}</p>
+  </div>
+</section>
+
+<style>
+  .home_pause_section {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: 62.5vw; /* 900px @1440 */
+    padding: 0 var(--_sizes---grid--global-padding) var(--_sizes---grid--global-padding);
+    color: var(--_theme---base--text);
+    background: var(--_swatches---brand--dark);
+    overflow: hidden;
+  }
+
+  .home_pause_overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(0 0 0 / 0) 50%, rgb(0 0 0 / 0.45) 100%);
+  }
+
+  .home_pause_content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_sizes---grid--gutter);
+    align-items: end;
+  }
+
+  .home_pause_label-wrap {
+    padding-bottom: 0.1875rem;
+  }
+
+  .home_pause_text {
+    grid-column: 2 / span 2;
+    max-width: 34ch;
+    text-wrap: balance;
+  }
+
+  @media (max-width: 991px) {
+    .home_pause_section {
+      height: 115.108vw; /* 960px @834 */
+    }
+
+    .home_pause_content {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--_sizes---spacing--xsmall);
+    }
+
+    .home_pause_text {
+      grid-column: auto;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .home_pause_section {
+      height: 179.104vw; /* 720px @402 */
+    }
+  }
+</style>

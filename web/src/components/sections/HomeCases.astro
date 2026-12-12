@@ -1,0 +1,221 @@
+---
+import Button from '../global/Button.astro';
+import SectionHeader from '../global/SectionHeader.astro';
+import { home, type CaseItem } from '../../data/content';
+import { getLocale, localePath } from '../../lib/i18n';
+
+interface Props {
+  cases: CaseItem[];
+}
+
+const locale = getLocale(Astro.url);
+const t = home.cases;
+const { cases } = Astro.props;
+---
+
+<section class="home_cases_section">
+  <div class="padding-global">
+    <div class="container-large">
+      <div class="home_cases_component">
+        <SectionHeader label={t.label[locale]} title={t.title[locale]} />
+
+        <div class="home_cases_table" data-cases>
+          <div class="home_cases_row-head" aria-hidden="true">
+            <span class="text-style-label">{t.head.client[locale]}</span>
+            <span class="text-style-label">{t.head.project[locale]}</span>
+            <span class="text-style-label">{t.head.category[locale]}</span>
+            <span class="text-style-label">{t.head.year[locale]}</span>
+          </div>
+          <ul class="home_cases_list">
+            {cases.map((c) => (
+              <li>
+                <a href={localePath(locale, `/cases/${c.slug}`)} class="home_cases_row" data-case-row data-preview={c.image}>
+                  <span class="home_cases_client heading-style-h3">{c.client}</span>
+                  <span class="home_cases_project heading-style-h3">{c.project[locale]}</span>
+                  <span class="home_cases_category text-style-body">{c.category[locale]}</span>
+                  <span class="home_cases_year text-style-body">{c.year}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div class="home_cases_preview" aria-hidden="true" data-case-preview>
+            <img alt="" data-case-preview-img />
+          </div>
+        </div>
+
+        <div class="home_cases_actions">
+          <Button href={localePath(locale, '/cases')} variant="primary" label={t.cta[locale]} fullMobile />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const hover = window.matchMedia('(hover: hover) and (min-width: 992px)');
+
+  document.querySelectorAll<HTMLElement>('[data-cases]').forEach((table) => {
+    const preview = table.querySelector<HTMLElement>('[data-case-preview]')!;
+    const img = table.querySelector<HTMLImageElement>('[data-case-preview-img]')!;
+    const rows = table.querySelectorAll<HTMLElement>('[data-case-row]');
+
+    // preload previews
+    rows.forEach((row) => {
+      const src = row.dataset.preview;
+      if (src) new Image().src = src;
+    });
+
+    rows.forEach((row) => {
+      row.addEventListener('mouseenter', () => {
+        if (!hover.matches || !row.dataset.preview) return;
+        img.src = row.dataset.preview;
+        preview.classList.add('is-visible');
+      });
+      row.addEventListener('mouseleave', () => preview.classList.remove('is-visible'));
+    });
+
+    table.addEventListener('mousemove', (e) => {
+      if (!hover.matches) return;
+      const box = table.getBoundingClientRect();
+      preview.style.transform = `translate3d(${e.clientX - box.left}px, ${e.clientY - box.top}px, 0) translate(-50%, -50%)`;
+    });
+  });
+</script>
+
+<style>
+  .home_cases_section {
+    padding-top: var(--_sizes---section-padding--large);
+    padding-bottom: var(--_sizes---section-padding--large);
+  }
+
+  .home_cases_component {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---section-gap);
+  }
+
+  .home_cases_table {
+    position: relative;
+  }
+
+  .home_cases_row-head,
+  .home_cases_row {
+    display: grid;
+    /* 464 / 464 / 346 / 78 @1376 */
+    grid-template-columns: 464fr 464fr 346fr 78fr;
+    column-gap: var(--_sizes---grid--gutter);
+    padding: 0 var(--_sizes---spacing--xxsmall);
+  }
+
+  .home_cases_row-head {
+    padding-bottom: var(--_sizes---spacing--xxsmall);
+    color: var(--_swatches---fade--dark--38);
+  }
+
+  .home_cases_list > li {
+    border-top: 1px solid var(--_theme---base--border);
+  }
+
+  .home_cases_list > li:last-child {
+    border-bottom: 1px solid var(--_theme---base--border);
+  }
+
+  .home_cases_row {
+    align-items: baseline;
+    padding-top: var(--_sizes---spacing--xsmall);
+    padding-bottom: var(--_sizes---spacing--xsmall);
+    border-radius: var(--_sizes---radius--xsmall);
+    transition:
+      background-color var(--_motion---duration--fast) var(--_motion---ease),
+      color var(--_motion---duration--fast) var(--_motion---ease);
+  }
+
+  .home_cases_row:hover,
+  .home_cases_row:focus-visible {
+    background: var(--_swatches---brand--accent);
+    color: var(--_swatches---base--white);
+  }
+
+  .home_cases_preview {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    /* 220×148 @1440 */
+    width: 15.278vw;
+    aspect-ratio: 220 / 148;
+    border-radius: var(--_sizes---radius--xsmall);
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.9;
+    transition:
+      opacity var(--_motion---duration--fast) var(--_motion---ease),
+      scale var(--_motion---duration--base) var(--_motion---ease-out);
+  }
+
+  .home_cases_preview.is-visible {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .home_cases_preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .home_cases_actions {
+    display: flex;
+  }
+
+  @media (max-width: 991px) {
+    .home_cases_row-head,
+    .home_cases_row {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: var(--_sizes---spacing--xxsmall);
+    }
+
+    .home_cases_preview {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .home_cases_row-head {
+      display: none;
+    }
+
+    .home_cases_row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'client client'
+        'project project'
+        'category year';
+      row-gap: 0.375rem;
+      padding: 1.25rem var(--_sizes---spacing--xxsmall);
+    }
+
+    .home_cases_client {
+      grid-area: client;
+      font-family: var(--_typography---label--font-family);
+      font-size: var(--_typography---label--font-size);
+      font-weight: var(--_typography---label--font-weight);
+      line-height: var(--_typography---label--line-height);
+      letter-spacing: var(--_typography---label--letter-spacing);
+      opacity: 0.6;
+    }
+
+    .home_cases_project {
+      grid-area: project;
+    }
+
+    .home_cases_category {
+      grid-area: category;
+    }
+
+    .home_cases_year {
+      grid-area: year;
+    }
+  }
+</style>

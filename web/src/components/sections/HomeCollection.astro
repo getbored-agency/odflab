@@ -1,0 +1,142 @@
+---
+import Button from '../global/Button.astro';
+import SectionHeader from '../global/SectionHeader.astro';
+import ProductCard from '../global/ProductCard.astro';
+import { home, type Collection } from '../../data/content';
+import { getLocale, localePath } from '../../lib/i18n';
+
+interface Props {
+  collection: Collection;
+  index?: number;
+  total?: number;
+}
+
+const locale = getLocale(Astro.url);
+const t = home.collection;
+const { collection: c, index = 1, total = 3 } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="home_collection_section">
+  <div class="padding-global">
+    <div class="container-large">
+      <div class="home_collection_component">
+        <SectionHeader label={t.label[locale]} title={t.title[locale]} />
+
+        <div class="home_collection_content">
+          <div class="home_collection_info">
+            <p class="text-style-label">{t.overline[locale]} {pad(index)} / {pad(total)}</p>
+            <h3 class="home_collection_title heading-style-h2">{c.title[locale]}</h3>
+            <p class="home_collection_text text-style-body">{c.text[locale]}</p>
+            <div class="home_collection_actions">
+              <Button href={localePath(locale, `/collections/${c.slug}`)} variant="primary" label={t.cta[locale]} fullMobile />
+              <Button href={localePath(locale, '/collections')} variant="secondary" label={t.all[locale]} fullMobile />
+            </div>
+          </div>
+
+          <div class="home_collection_products">
+            {c.products.slice(0, 4).map((p) => (
+              <ProductCard href={localePath(locale, `/catalog/item/${p.slug}`)} title={p.title[locale]} meta={p.meta[locale]} image={p.image} />
+            ))}
+          </div>
+
+          <div class="home_collection_image">
+            <img src={c.image} alt="" loading="lazy" decoding="async" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .home_collection_section {
+    padding-top: var(--_sizes---section-padding--large);
+    padding-bottom: var(--_sizes---section-padding--large);
+  }
+
+  .home_collection_component {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---section-gap);
+  }
+
+  .home_collection_content {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_sizes---grid--gutter);
+  }
+
+  .home_collection_info {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: var(--_sizes---spacing--xsmall);
+  }
+
+  .home_collection_text {
+    max-width: 36ch;
+  }
+
+  .home_collection_actions {
+    display: flex;
+    gap: var(--_sizes---grid--gutter);
+  }
+
+  .home_collection_products {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--_sizes---spacing--xsmall) var(--_sizes---grid--gutter);
+    align-content: start;
+  }
+
+  .home_collection_image {
+    border-radius: var(--_sizes---radius--small);
+    overflow: hidden;
+    background: var(--_swatches---brand--grey);
+  }
+
+  .home_collection_image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-width: 991px) {
+    .home_collection_content {
+      /* 264 / 264 / 257 @802 */
+      grid-template-columns: 264fr 264fr 257fr;
+    }
+
+    .home_collection_actions {
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .home_collection_image {
+      align-self: start;
+      aspect-ratio: 257 / 403;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .home_collection_content {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--_sizes---spacing--xsmall);
+    }
+
+    .home_collection_info {
+      justify-content: flex-start;
+    }
+
+    .home_collection_products {
+      row-gap: var(--_sizes---spacing--small);
+    }
+
+    .home_collection_image {
+      display: none;
+    }
+  }
+</style>

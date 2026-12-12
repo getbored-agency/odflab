@@ -1,0 +1,170 @@
+---
+import { home, numbers } from '../../data/content';
+import { logoDecor } from '../../data/icons';
+import { getLocale } from '../../lib/i18n';
+
+const locale = getLocale(Astro.url);
+const t = home.numbers;
+const markers = ['is-square', 'is-circle', 'is-triangle'];
+---
+
+<section class="home_numbers_section is-theme-accent">
+  <div class="home_numbers_bg" aria-hidden="true"></div>
+  <div class="home_numbers_decor" aria-hidden="true" set:html={logoDecor} />
+
+  <div class="padding-global">
+    <div class="container-large">
+      <div class="home_numbers_component">
+        <div class="home_numbers_header">
+          <div class="home_numbers_label-wrap">
+            <p class="text-style-label">{t.label[locale]}</p>
+          </div>
+          <h2 class="home_numbers_title heading-style-h1">{t.title[locale]}</h2>
+        </div>
+
+        <dl class="home_numbers_row">
+          {numbers.map((n, i) => (
+            <div class="home_numbers_item">
+              <span class:list={['home_numbers_marker', markers[i % markers.length]]} aria-hidden="true"></span>
+              <dt class="home_numbers_value text-style-display">{n.value}</dt>
+              <dd class="text-style-label">{n.caption[locale]}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .home_numbers_section {
+    position: relative;
+    padding-top: var(--_sizes---section-padding--large);
+    padding-bottom: var(--_sizes---section-padding--large);
+    background: var(--_theme---base--background);
+    color: var(--_theme---base--text);
+    overflow: hidden;
+  }
+
+  /* blueprint grid (Figma pattern fill, 7%) */
+  .home_numbers_bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.07;
+    background-image:
+      linear-gradient(var(--_swatches---base--white) 1px, transparent 1px),
+      linear-gradient(90deg, var(--_swatches---base--white) 1px, transparent 1px);
+    background-size: 4.444vw 4.444vw; /* 64px @1440 */
+  }
+
+  .home_numbers_decor {
+    position: absolute;
+    /* 760×760 at x 880, y −160 @1440 */
+    left: 61.111vw;
+    top: -11.111vw;
+    width: 52.778vw;
+    height: 52.778vw;
+    color: var(--_swatches---brand--light);
+    opacity: 0.15;
+    pointer-events: none;
+  }
+
+  .home_numbers_decor :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .home_numbers_component {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---section-gap);
+  }
+
+  .home_numbers_header {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_sizes---grid--gutter);
+    align-items: end;
+  }
+
+  .home_numbers_label-wrap {
+    padding-bottom: 0.4375rem;
+  }
+
+  .home_numbers_title {
+    grid-column: 2 / span 2;
+  }
+
+  .home_numbers_row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_sizes---grid--gutter);
+    margin: 0;
+  }
+
+  .home_numbers_item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xxsmall);
+    padding-top: var(--_sizes---spacing--xxsmall);
+    border-top: 1px solid var(--_theme---base--border);
+  }
+
+  .home_numbers_item dd {
+    margin: 0;
+  }
+
+  .home_numbers_marker {
+    width: 0.75rem;
+    height: 0.75rem;
+    background: var(--_swatches---base--white);
+  }
+
+  .home_numbers_marker.is-circle {
+    border-radius: 50%;
+  }
+
+  .home_numbers_marker.is-triangle {
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+
+  .home_numbers_value {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 991px) {
+    .home_numbers_header {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--_sizes---spacing--xsmall);
+    }
+
+    .home_numbers_label-wrap {
+      padding-bottom: 0;
+    }
+
+    .home_numbers_title {
+      grid-column: auto;
+      max-width: 12ch;
+    }
+
+    .home_numbers_item {
+      gap: var(--_sizes---spacing--tiny);
+    }
+
+    .home_numbers_decor {
+      left: 50vw;
+      top: -20vw;
+      width: 80vw;
+      height: 80vw;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .home_numbers_row {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--_sizes---spacing--small);
+    }
+  }
+</style>

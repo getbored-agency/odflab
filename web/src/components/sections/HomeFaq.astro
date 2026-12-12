@@ -1,0 +1,112 @@
+---
+import Button from '../global/Button.astro';
+import { home, type Faq } from '../../data/content';
+import { getLocale, localePath } from '../../lib/i18n';
+
+interface Props {
+  items: Faq[];
+}
+
+const locale = getLocale(Astro.url);
+const t = home.faq;
+const { items } = Astro.props;
+---
+
+<section class="home_faq_section">
+  <div class="padding-global">
+    <div class="container-large">
+      <div class="home_faq_component">
+        <div class="home_faq_header">
+          <p class="text-style-label">{t.label[locale]}</p>
+          <h2 class="heading-style-h2">{t.title[locale]}</h2>
+          <Button href={localePath(locale, '/faq')} variant="secondary" label={t.cta[locale]} fullMobile />
+        </div>
+
+        <div class="home_faq_list">
+          {items.map((item, i) => (
+            <details class="home_faq_item" name="home-faq" open={i === 0}>
+              <summary class="home_faq_head">
+                <span class="heading-style-h3">{item.question[locale]}</span>
+                <span class="home_faq_icon heading-style-h3" aria-hidden="true"></span>
+              </summary>
+              <p class="home_faq_answer text-style-body">{item.answer[locale]}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .home_faq_section {
+    padding-top: var(--_sizes---section-padding--large);
+    padding-bottom: var(--_sizes---section-padding--large);
+  }
+
+  .home_faq_component {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_sizes---grid--gutter);
+  }
+
+  .home_faq_header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--_sizes---spacing--xsmall);
+    padding-top: 1.625rem;
+  }
+
+  .home_faq_list {
+    grid-column: 2 / span 2;
+    border-bottom: 1px solid var(--_theme---base--border);
+  }
+
+  .home_faq_item {
+    border-top: 1px solid var(--_theme---base--border);
+  }
+
+  .home_faq_head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--_sizes---grid--gutter);
+    padding: var(--_sizes---spacing--xsmall) 0;
+  }
+
+  .home_faq_icon::before {
+    content: '+';
+  }
+
+  .home_faq_item[open] .home_faq_icon::before {
+    content: '−';
+  }
+
+  .home_faq_answer {
+    max-width: 56ch;
+    padding-bottom: var(--_sizes---spacing--xsmall);
+    margin-top: calc(var(--_sizes---spacing--xtiny) * -1);
+  }
+
+  @media (max-width: 991px) {
+    .home_faq_component {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--_sizes---spacing--medium);
+    }
+
+    .home_faq_header {
+      padding-top: 0;
+    }
+
+    .home_faq_list {
+      grid-column: auto;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .home_faq_component {
+      row-gap: var(--_sizes---spacing--small);
+    }
+  }
+</style>

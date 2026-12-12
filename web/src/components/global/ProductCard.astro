@@ -1,0 +1,56 @@
+---
+/*
+ * global_product-card — Figma component "card/item": image + shop-style caption
+ */
+interface Props {
+  href: string;
+  title: string;
+  meta?: string;
+  image: string;
+  ratio?: string;
+}
+
+const { href, title, meta, image, ratio = '228 / 300' } = Astro.props;
+---
+
+<a href={href} class="global_product-card">
+  <span class="global_product-card_image" style={`aspect-ratio: ${ratio}`}>
+    <img src={image} alt="" loading="lazy" decoding="async" />
+  </span>
+  <span class="global_product-card_info">
+    <span class="text-style-body">{title}</span>
+    {meta && <span class="text-style-label text-style-muted">{meta}</span>}
+  </span>
+</a>
+
+<style>
+  .global_product-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--tiny);
+  }
+
+  .global_product-card_image {
+    display: block;
+    border-radius: var(--_sizes---radius--xsmall);
+    background: var(--_swatches---brand--grey);
+    overflow: hidden;
+  }
+
+  .global_product-card_image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--_motion---duration--slow) var(--_motion---ease-out);
+  }
+
+  .global_product-card:hover .global_product-card_image img {
+    transform: scale(1.04);
+  }
+
+  .global_product-card_info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xxtiny);
+  }
+</style>
