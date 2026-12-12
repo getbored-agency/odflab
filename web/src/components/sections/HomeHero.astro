@@ -71,8 +71,7 @@ const t = home.hero;
   }
 
   .home_hero_description {
-    max-width: 36ch;
-    text-wrap: balance;
+    max-width: 35vw; /* 504px @1440 → three lines, as in Figma */
   }
 
   .home_hero_bottom {
@@ -82,8 +81,9 @@ const t = home.hero;
     gap: var(--_sizes---grid--gutter);
   }
 
+  /* one line on desktop: "MADE TO BE WORN" */
   .home_hero_title {
-    max-width: 12ch;
+    white-space: nowrap;
   }
 
   .home_hero_since {
@@ -93,7 +93,12 @@ const t = home.hero;
 
   @media (max-width: 991px) {
     .home_hero_title {
+      white-space: normal;
       max-width: 11ch; /* "MADE TO BE / WORN" @834 */
+    }
+
+    .home_hero_description {
+      max-width: 53vw; /* 440px @834 */
     }
   }
 
@@ -120,6 +125,10 @@ const t = home.hero;
 
     .home_hero_since {
       padding-bottom: 0.375rem;
+    }
+
+    .home_hero_description {
+      max-width: none;
     }
   }
 </style>

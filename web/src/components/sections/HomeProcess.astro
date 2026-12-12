@@ -135,14 +135,23 @@ const pad = (n: number) => String(n).padStart(2, '0');
     padding-bottom: var(--_sizes---section-padding--large);
   }
 
+  /* pinned: the whole block (header, cards, progress bar) must fit one screen,
+     so the card width follows the viewport height on short / wide screens */
   .home_process_section.is-pinned .home_process_sticky {
     position: sticky;
     top: 0;
-    min-height: 100svh;
+    height: 100svh;
+    padding-top: var(--_sizes---section-padding--medium);
+    padding-bottom: var(--_sizes---section-padding--medium);
     display: flex;
     flex-direction: column;
     justify-content: center;
     overflow: hidden;
+  }
+
+  .home_process_section.is-pinned .home_process_card {
+    /* 27rem ≈ everything except the photo: paddings, header, number, title, text, gaps, bar */
+    width: min(38.889vw, max(16rem, (100svh - 27rem) * 1.4));
   }
 
   .home_process_component {
