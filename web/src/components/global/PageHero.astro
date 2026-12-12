@@ -69,6 +69,14 @@ const trail = [{ label: C.home[locale], href: localePath(locale, '/') }, ...crum
     max-width: 40ch;
   }
 
+  /* mobile: hero bottom + next section top read as one outer gap (40 + 24 = 64) */
+  @media (max-width: 767px) {
+    .global_page-hero + :global(.global_section.is-top-large),
+    .global_page-hero + :global(.global_hover-list_section) {
+      padding-top: var(--_sizes---section-padding--small);
+    }
+  }
+
   @media (max-width: 991px) {
     .global_page-hero_content {
       grid-template-columns: minmax(0, 1fr);

@@ -218,6 +218,7 @@
     --_sizes---section-padding--medium: 2.5rem; /* 40 */
     --_sizes---section-padding--large: 4rem; /* 64 */
     --_sizes---section-padding--page-top: 7.5rem; /* 120 */
+    --_sizes---section-gap: var(--_sizes---spacing--small); /* header → content, 32: tighter than the 64 section padding */
 
     --_sizes---radius--xsmall: 2px;
     --_sizes---radius--small: 4px;

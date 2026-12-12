@@ -586,8 +586,15 @@ const H = 1900;
       justify-content: flex-start;
     }
 
+    /* caption belongs to its photo: 12 inside a pair, 36 between pairs */
     .about_collage {
-      grid-template-columns: minmax(0, 1fr);
+      display: flex;
+      flex-direction: column;
+      gap: var(--_sizes---spacing--tiny);
+    }
+
+    .about_collage_caption:not(:last-child) {
+      margin-bottom: var(--_sizes---spacing--xsmall);
     }
 
     .about_community_mark {

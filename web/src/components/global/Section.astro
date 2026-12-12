@@ -22,11 +22,13 @@ const { label, title, theme = 'light', top = 'large', bottom = 'large', id, clas
   <div class="padding-global">
     <div class="container-large">
       <div class="global_section_component">
-        {title && (
+        {title && (Astro.slots.has('aside') ? (
           <SectionHeader label={label ?? ''} title={title}>
-            {Astro.slots.has('aside') && <Fragment slot="aside"><slot name="aside" /></Fragment>}
+            <Fragment slot="aside"><slot name="aside" /></Fragment>
           </SectionHeader>
-        )}
+        ) : (
+          <SectionHeader label={label ?? ''} title={title} />
+        ))}
         <slot />
       </div>
     </div>
