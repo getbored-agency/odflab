@@ -203,7 +203,7 @@ const { cases } = Astro.props;
       font-weight: var(--_typography---label--font-weight);
       line-height: var(--_typography---label--line-height);
       letter-spacing: var(--_typography---label--letter-spacing);
-      opacity: 0.6;
+      color: color-mix(in srgb, currentColor 60%, transparent);
     }
 
     .home_cases_project {
@@ -212,10 +212,12 @@ const { cases } = Astro.props;
 
     .home_cases_category {
       grid-area: category;
+      color: color-mix(in srgb, currentColor 70%, transparent);
     }
 
     .home_cases_year {
       grid-area: year;
+      color: color-mix(in srgb, currentColor 70%, transparent);
     }
   }
 </style>

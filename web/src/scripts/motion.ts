@@ -10,7 +10,7 @@
  *     each frame only reads scrollY and writes transforms → no forced layout
  *   - frame work runs only when the scroll position changed, and only for items near the viewport
  *   - touch devices keep native scroll (no Lenis)
- *   - reveals are plain CSS transitions toggled by one IntersectionObserver
+ *   - text scramble writes three text nodes per element on one shared rAF ticker (no per-letter spans)
  *
  * Everything is off with prefers-reduced-motion.
  */
@@ -181,14 +181,70 @@ if (!reduced) {
 }
 
 /* =========================================================
-   Reveal: one quiet fade for everything
-   - headings, labels, body copy and images fade in (with a small rise) as they enter the viewport
+   Reveal
+   - headings and labels: "scramble" — letters cycle through random glyphs and settle left → right
+   - body copy and images: quiet fade with a small rise
    - rules (dividers) draw left → right
    ========================================================= */
-const FADE_SEL =
-  '.text-style-display, .heading-style-h1, .heading-style-h2, .heading-style-h3, .text-style-label, [data-type], .text-style-body, .text-style-emph, blockquote, [data-fade], [data-reveal="clip"]';
+const SCRAMBLE_SEL = '.text-style-display, .heading-style-h1, .heading-style-h2, .heading-style-h3, .text-style-label, [data-type]';
+const FADE_SEL = '.text-style-body, .text-style-emph, blockquote, [data-fade], [data-reveal="clip"]';
 const RULE_SEL = '[data-reveal="rule"]';
 const SKIP = 'button, .g_button, nav, .global_navbar, dialog, [data-no-reveal], summary *';
+
+const GLYPHS = 'ABCDEFGHJKLMNPRSTUVXYZ0123456789/+=-_';
+const WINDOW = 4; // how many letters are scrambling at the front
+const glyph = (ch: string) => (/\s/.test(ch) ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0]);
+
+/* One shared ticker for every text that is scrambling right now. */
+type Job = { el: HTMLElement; text: string; done: Text; front: HTMLElement; rest: HTMLElement; start: number; duration: number; frame: number };
+const jobs = new Set<Job>();
+
+function tick(now: number) {
+  for (const job of jobs) {
+    const { text } = job;
+    const p = Math.min(1, (now - job.start) / job.duration);
+    if (p >= 1) {
+      // back to the original single text node
+      job.el.textContent = text;
+      job.el.removeAttribute('aria-label');
+      job.el.classList.remove('is-run');
+      job.el.classList.add('is-in');
+      jobs.delete(job);
+      continue;
+    }
+    const pos = Math.floor(p * text.length);
+    const end = Math.min(text.length, pos + WINDOW);
+    job.done.nodeValue = text.slice(0, pos);
+    // new random glyphs every other frame (~30 fps) — reads as a flicker, not as noise
+    if (job.frame++ % 2 === 0) job.front.textContent = [...text.slice(pos, end)].map(glyph).join('');
+    job.rest.textContent = text.slice(end);
+  }
+  if (jobs.size) requestAnimationFrame(tick);
+}
+
+function scramble(el: HTMLElement) {
+  const text = el.textContent ?? '';
+  if (!text.trim()) {
+    el.classList.add('is-in');
+    return;
+  }
+  // resolved letters · scrambling window · the rest (kept in the flow, invisible → no reflow while it runs)
+  const done = document.createTextNode('');
+  const front = document.createElement('span');
+  front.className = 'm-scramble_front';
+  const rest = document.createElement('span');
+  rest.className = 'm-scramble_rest';
+  rest.textContent = text;
+  el.setAttribute('aria-label', text.trim());
+  front.setAttribute('aria-hidden', 'true');
+  rest.setAttribute('aria-hidden', 'true');
+  el.replaceChildren(done, front, rest);
+  el.classList.add('is-run');
+  // short labels resolve fast, long headings take a little longer
+  const duration = Math.max(350, Math.min(900, text.length * 22));
+  if (!jobs.size) requestAnimationFrame(tick);
+  jobs.add({ el, text, done, front, rest, start: performance.now(), duration, frame: 0 });
+}
 
 function initReveal() {
   const root = document.documentElement;
@@ -197,10 +253,16 @@ function initReveal() {
     return;
   }
 
+  // scramble only plain-text elements (a single text node); anything with markup inside just fades
+  const candidates = [...document.querySelectorAll<HTMLElement>(SCRAMBLE_SEL)].filter((el) => !el.closest(SKIP));
+  const scrambled = candidates.filter((el) => el.childNodes.length === 1 && el.firstChild!.nodeType === Node.TEXT_NODE && !el.closest('[data-reveal="clip"]'));
+  const plain = new Set(scrambled);
   // outermost matches only, so nested text doesn't fade twice
-  const faded = [...document.querySelectorAll<HTMLElement>(FADE_SEL)].filter((el) => !el.closest(SKIP) && !el.parentElement?.closest(FADE_SEL));
+  const fadeSel = `${FADE_SEL}, ${SCRAMBLE_SEL}`;
+  const faded = [...document.querySelectorAll<HTMLElement>(fadeSel)].filter((el) => !plain.has(el) && !el.closest(SKIP) && !el.parentElement?.closest(fadeSel));
   const rules = [...document.querySelectorAll<HTMLElement>(RULE_SEL)];
 
+  scrambled.forEach((el) => el.classList.add('m-scramble'));
   faded.forEach((el) => el.classList.add('m-fade'));
   rules.forEach((el) => el.classList.add('m-rule'));
   root.classList.remove('m-pending');
@@ -209,13 +271,20 @@ function initReveal() {
     (entries) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
-        io.unobserve(e.target);
-        e.target.classList.add('is-in');
+        const el = e.target as HTMLElement;
+        io.unobserve(el);
+        if (plain.has(el)) scramble(el);
+        else el.classList.add('is-in');
       }
     },
     { rootMargin: '0px 0px -8% 0px', threshold: 0 },
   );
-  [...faded, ...rules].forEach((el) => io.observe(el));
+  [...scrambled, ...faded, ...rules].forEach((el) => io.observe(el));
 }
 
-initReveal();
+// with the intro loader on screen, start the reveals when it opens
+if (document.documentElement.classList.contains('is-loading') && !document.documentElement.classList.contains('is-loaded')) {
+  document.addEventListener('odf:loaded', () => setTimeout(initReveal, 350), { once: true });
+} else {
+  initReveal();
+}

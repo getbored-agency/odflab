@@ -45,10 +45,45 @@ const canonical = new URL(Astro.url.pathname, site);
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         document.documentElement.classList.add('m-pending');
         setTimeout(() => document.documentElement.classList.remove('m-pending'), 2000);
+        // first visit in this tab → intro loader (see global_loader below); failsafe after 5s
+        try {
+          if (!sessionStorage.getItem('odf-loaded')) {
+            document.documentElement.classList.add('is-loading');
+            setTimeout(() => document.documentElement.classList.remove('is-loading'), 5000);
+          }
+        } catch (e) {}
       }
     </script>
   </head>
   <body>
+    <div class="global_loader" aria-hidden="true" data-loader>
+      <div class="global_loader_curtain is-top"></div>
+      <div class="global_loader_curtain is-bottom"></div>
+      <div class="global_loader_line">
+        <span class="global_loader_text">ODF Lab — loading…</span>
+      </div>
+    </div>
+    <script is:inline>
+      // Loader: the line fills (CSS), then — once the page has loaded — the two curtains open.
+      (function () {
+        var root = document.documentElement;
+        if (!root.classList.contains('is-loading')) return;
+        var loader = document.querySelector('[data-loader]');
+        var line = loader.querySelector('.global_loader_line');
+        var filled = new Promise(function (r) { line.addEventListener('animationend', r, { once: true }); });
+        var loaded = new Promise(function (r) {
+          if (document.readyState === 'complete') r();
+          else window.addEventListener('load', r, { once: true });
+          setTimeout(r, 2500); // never wait longer than this for slow assets
+        });
+        Promise.all([filled, loaded]).then(function () {
+          try { sessionStorage.setItem('odf-loaded', '1'); } catch (e) {}
+          root.classList.add('is-loaded');
+          document.dispatchEvent(new Event('odf:loaded'));
+          setTimeout(function () { root.classList.remove('is-loading', 'is-loaded'); }, 1000);
+        });
+      })();
+    </script>
     <div class="page-wrapper" id="top">
       <Header theme={headerTheme} />
       <main class="main-wrapper">

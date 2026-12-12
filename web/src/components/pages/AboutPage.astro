@@ -84,7 +84,7 @@ const H = 1900;
       {t.pillars.map(([w, title, text], i) => (
         <details class="about_pillars_item" name="about-pillars" open={i === 0}>
           <summary class="about_pillars_summary">
-            <span class="text-style-label">{pad(i + 1)}</span>
+            <span class="text-style-label text-style-muted">{pad(i + 1)}</span>
             <span class="heading-style-h2">{w[locale]}</span>
             <span class="about_pillars_toggle" aria-hidden="true"></span>
           </summary>
@@ -92,7 +92,7 @@ const H = 1900;
             <span class:list={['about_pillars_shape', 'is-active', shapes[i]]} aria-hidden="true"></span>
             <div class="about_pillars_body-text">
               <h3 class="heading-style-h3">{title[locale]}</h3>
-              <p class="text-style-body">{text[locale]}</p>
+              <p class="text-style-body text-style-secondary">{text[locale]}</p>
             </div>
           </div>
         </details>
