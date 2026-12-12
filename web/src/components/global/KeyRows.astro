@@ -22,7 +22,7 @@ const { rows } = Astro.props;
 
 <dl class="global_key-rows">
   {rows.map((r) => (
-    <div class:list={['global_key-rows_row', (r.note || r.links || r.title) && 'is-three']} id={r.id} data-reveal="rule">
+    <div class:list={['global_key-rows_row', (r.note || r.links || r.title) && 'is-three', r.title && 'is-numbered']} id={r.id} data-reveal="rule">
       <dt class="heading-style-h3">{r.key}</dt>
       {r.title && <dd class="heading-style-h3">{r.title}</dd>}
       <dd class="text-style-body">{r.value}</dd>
@@ -87,12 +87,32 @@ const { rows } = Astro.props;
     color: var(--_theme---button--secondary-text);
   }
 
+  /* tablet, numbered rows (process): number sits right next to the title, text gets the other half */
+  @media (min-width: 768px) and (max-width: 991px) {
+    .global_key-rows_row.is-numbered {
+      grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
   @media (max-width: 767px) {
     .global_key-rows_row,
     .global_key-rows_row.is-three {
       grid-template-columns: minmax(0, 1fr);
       row-gap: var(--_sizes---spacing--xtiny);
       padding: 1.25rem 0;
+    }
+
+    /* numbered rows (process): number and title on one line, text under the title.
+       Inner gap (8) stays smaller than the row padding (24). */
+    .global_key-rows_row.is-numbered {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      column-gap: 0;
+      row-gap: var(--_sizes---spacing--xtiny);
+      padding: var(--_sizes---spacing--xsmall) 0;
+    }
+
+    .global_key-rows_row.is-numbered dd:last-child {
+      grid-column: 2;
     }
 
     /* link buttons share the row equally (docs: EN / UA / RU) */
