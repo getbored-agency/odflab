@@ -39,13 +39,13 @@ const lp = (s: string) => localePath(locale, s);
   <Section>
     <Prose groups={groups as never} />
     <div class="post_share">
-      <Button variant="secondary" label={common.share[locale]} data-share />
-      <Button variant="secondary" label={common.copyLink[locale]} data-copy={common.copied[locale]} />
+      <Button variant="secondary" label={common.share[locale]} data-share fullMobile />
+      <Button variant="secondary" label={common.copyLink[locale]} data-copy={common.copied[locale]} fullMobile />
     </div>
   </Section>
 
   <Section theme="grey" label={t.relatedLabel[locale]} title={t.relatedTitle[locale]} bottom="small">
-    <CardGrid cols={3}>
+    <CardGrid cols={3} mobile="slider" tablet={3}>
       {related.map((p) => (
         <ProductCard href={lp(`/blog/${p.slug}`)} title={p.title[locale]} meta={`${postTags[p.tag]?.[locale] ?? ''} · ${p.minutes} ${ui.min[locale]}`} image={p.image} ratio="464 / 432" />
       ))}
@@ -99,7 +99,33 @@ const lp = (s: string) => localePath(locale, s);
     }
 
     .post_cover-image {
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 802 / 435;
+    }
+
+    .post_share {
+      flex-direction: column;
+    }
+
+    .post_share :global(.g_button) {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .post_share {
+      flex-direction: column;
+    }
+
+    .post_cover-image {
+      aspect-ratio: 370 / 200;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 991px) {
+    .post_share {
+      width: 100%;
+      max-width: 40.375rem;
+      margin-inline: auto;
     }
   }
 </style>

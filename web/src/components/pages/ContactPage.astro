@@ -39,7 +39,7 @@ const locale = getLocale(Astro.url);
           <span class="heading-style-h2">Email</span>
           <span class="text-style-body contact_card_text">{t.email[locale]}</span>
         </span>
-        <span class="contact_card_btn is-secondary is-lowercase text-style-label">{site.email}</span>
+        <span class="contact_card_btn is-secondary text-style-label">{site.email}</span>
         <span class="contact_card_deco is-mail" aria-hidden="true">
           <svg viewBox="0 0 240 240" fill="currentColor"><path d="M210 45H30a7.5 7.5 0 0 0-7.5 7.5V180A15 15 0 0 0 37.5 195h165a15 15 0 0 0 15-15V52.5A7.5 7.5 0 0 0 210 45Zm-19.3 15L120 124.8 49.3 60h141.4ZM202.5 180h-165V69.6l77.4 71a7.5 7.5 0 0 0 10.2 0l77.4-71V180Z"/></svg>
         </span>
@@ -145,12 +145,13 @@ const locale = getLocale(Astro.url);
     }
 
     .contact_card {
+      aspect-ratio: 397 / 280;
       border-radius: var(--_sizes---radius--main);
     }
 
     .contact_card:first-child {
       grid-column: 1 / -1;
-      aspect-ratio: 802 / 360;
+      aspect-ratio: 802 / 280;
     }
   }
 
@@ -162,8 +163,14 @@ const locale = getLocale(Astro.url);
     .contact_card,
     .contact_card:first-child {
       aspect-ratio: auto;
-      min-height: 18rem;
+      min-height: 0;
       gap: var(--_sizes---spacing--xxlarge);
+    }
+
+    .contact_card_btn {
+      align-self: stretch;
+      justify-content: center;
+      text-align: center;
     }
   }
 </style>

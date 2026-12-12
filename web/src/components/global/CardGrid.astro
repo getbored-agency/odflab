@@ -3,18 +3,22 @@
  * global_card-grid
  * kind "items": product-like cards — 4 / 2 / 2 columns, mobile has a 1|2 column toggle
  * kind "cards": category / case / collection cards — n / 2 / 1 columns
+ * mobile "slider": on ≤767 the row becomes a swipe slider showing ≈1.25 cards (related rows)
  */
 interface Props {
   cols?: 2 | 3 | 4;
   kind?: 'items' | 'cards';
+  mobile?: 'stack' | 'slider';
+  /** columns on tablet (≤991): 2 by default, 3 for compact related rows */
+  tablet?: 2 | 3;
   class?: string;
   [key: string]: unknown;
 }
 
-const { cols = 4, kind = 'cards', class: className, ...rest } = Astro.props;
+const { cols = 4, kind = 'cards', mobile = 'stack', tablet = 2, class: className, ...rest } = Astro.props;
 ---
 
-<div class:list={['global_card-grid', `is-cols-${cols}`, `is-${kind}`, className]} {...rest}>
+<div class:list={['global_card-grid', `is-cols-${cols}`, `is-${kind}`, mobile === 'slider' && 'is-mobile-slider', tablet === 3 && 'is-tablet-3', className]} {...rest}>
   <slot />
 </div>
 
@@ -37,10 +41,40 @@ const { cols = 4, kind = 'cards', class: className, ...rest } = Astro.props;
     }
   }
 
+  @media (min-width: 768px) and (max-width: 991px) {
+    .global_card-grid.is-tablet-3 {
+      --cols: 3 !important;
+      --card-radius: var(--_sizes---radius--small);
+    }
+  }
+
   @media (max-width: 767px) {
     .global_card-grid.is-cards {
       --cols: 1 !important;
-      row-gap: var(--_sizes---grid--gutter);
+      row-gap: var(--_sizes---spacing--small);
+    }
+
+    /* ≈1.25 cards per screen, bleeds to the screen edges (296px card @402) */
+    .global_card-grid.is-mobile-slider {
+      display: flex;
+      gap: var(--_sizes---grid--gutter);
+      margin-inline: calc(var(--_sizes---grid--global-padding) * -1);
+      padding-inline: var(--_sizes---grid--global-padding);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--_sizes---grid--global-padding);
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+
+    .global_card-grid.is-mobile-slider::-webkit-scrollbar {
+      display: none;
+    }
+
+    .global_card-grid.is-mobile-slider > :global(*) {
+      flex: 0 0 80%;
+      min-width: 0;
+      scroll-snap-align: start;
     }
 
     .global_card-grid.is-items {

@@ -42,7 +42,6 @@ const year = new Date().getFullYear();
         <a href={site.telegram} target="_blank" rel="noopener" class="global_footer_link text-style-label">Telegram</a>
         <a href={site.whatsapp} target="_blank" rel="noopener" class="global_footer_link text-style-label">WhatsApp</a>
         <a href={`mailto:${site.email}`} class="global_footer_link text-style-label">{site.email}</a>
-        <p class="text-style-label">{site.address[locale]}</p>
       </div>
 
       <div class="global_footer_group">
@@ -174,25 +173,11 @@ const year = new Date().getFullYear();
     margin-bottom: -0.06em;
   }
 
-  @media (max-width: 991px) {
-    .global_footer_top {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      row-gap: var(--_sizes---spacing--large);
-    }
-
-    .global_footer_tagline {
-      grid-column: 1 / -1;
-    }
-  }
+  /* tablet keeps the desktop 4-column row (tagline + 3 lists) */
 
   @media (max-width: 767px) {
     .global_footer_inner {
       gap: var(--_sizes---spacing--xxlarge);
-    }
-
-    .global_footer_cta {
-      align-items: flex-start;
-      text-align: left;
     }
 
     .global_footer_cta-actions {
@@ -211,8 +196,5 @@ const year = new Date().getFullYear();
       gap: var(--_sizes---spacing--xsmall);
     }
 
-    .global_footer_meta {
-      flex-direction: column;
-    }
   }
 </style>

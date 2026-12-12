@@ -146,18 +146,15 @@ const markers = ['is-square', 'is-circle', 'is-triangle'];
 
     .home_numbers_title {
       grid-column: auto;
-      max-width: 12ch;
     }
 
     .home_numbers_item {
       gap: var(--_sizes---spacing--tiny);
     }
 
+    /* no logo decor on tablet / mobile artboards */
     .home_numbers_decor {
-      left: 50vw;
-      top: -20vw;
-      width: 80vw;
-      height: 80vw;
+      display: none;
     }
   }
 

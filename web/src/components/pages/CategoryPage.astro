@@ -61,7 +61,7 @@ const PAGE = 20;
   </Section>
 
   <Section theme="grey" label={common.related[locale]} title={common.youMayLike[locale]} bottom="medium">
-    <CardGrid cols={4}>
+    <CardGrid cols={4} mobile="slider">
       {related.map((c) => (
         <CategoryCard href={localePath(locale, `/catalog/${c.slug}`)} title={c.title[locale]} meta={`${c.count} ${ui.models[locale]}`} image={c.image} />
       ))}

@@ -1,4 +1,9 @@
 ---
+/*
+ * global_pagination — numbered pages for a [data-filter-root] list.
+ * SSR renders page 1; Toolbar's script re-renders the numbers after filtering
+ * (root needs data-page-size and data-paginate). Hidden when everything fits on one page.
+ */
 import Button from './Button.astro';
 
 interface Props {
@@ -10,20 +15,33 @@ const { current = 1, total } = Astro.props;
 const pages = total <= 5 ? Array.from({ length: total }, (_, i) => i + 1) : [1, 2, 3, '…', total];
 ---
 
-<nav class="global_pagination" aria-label="Pagination">
-  <Button variant="secondary" iconOnly icon="arrowLeft" label="Previous page" class="global_pagination_btn" disabled={current <= 1} />
-  {pages.map((p) =>
-    p === '…' ? (
-      <span class="global_pagination_gap text-style-label">…</span>
-    ) : (
-      <Button variant={p === current ? 'primary' : 'secondary'} label={String(p)} class="global_pagination_btn" aria-current={p === current ? 'page' : undefined} />
-    ),
-  )}
-  <Button variant="secondary" iconOnly icon="arrowRight" label="Next page" class="global_pagination_btn" disabled={current >= total} />
+<nav class="global_pagination" aria-label="Pagination" data-pagination hidden={total <= 1}>
+  <Button variant="secondary" iconOnly icon="arrowLeft" label="Previous page" class="global_pagination_btn" disabled={current <= 1} data-page-prev />
+  <div class="global_pagination_pages" data-pages>
+    {pages.map((p) =>
+      p === '…' ? (
+        <span class="global_pagination_gap text-style-label">…</span>
+      ) : (
+        <Button variant={p === current ? 'primary' : 'secondary'} label={String(p)} class="global_pagination_btn" aria-current={p === current ? 'page' : undefined} data-page={p} />
+      ),
+    )}
+  </div>
+  <Button variant="secondary" iconOnly icon="arrowRight" label="Next page" class="global_pagination_btn" disabled={current >= total} data-page-next />
 </nav>
 
 <style>
   .global_pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--_sizes---grid--gutter);
+  }
+
+  .global_pagination[hidden] {
+    display: none;
+  }
+
+  .global_pagination_pages {
     display: flex;
     align-items: center;
     gap: var(--_sizes---grid--gutter);

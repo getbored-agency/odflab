@@ -15,12 +15,12 @@ export const site = {
   whatsapp: 'https://wa.me/000000000000',
   email: 'hello@odf-lab.com',
   phone: '+48 000 000 000',
-  address: { en: 'Zlota 44, Warsaw', uk: 'Злота 44, Варшава', ru: 'Злота 44, Варшава' } as L,
   since: 2018,
 };
 
 /* ---------- Navigation ---------- */
 export const nav: { href: string; label: L }[] = [
+  { href: '/', label: { en: 'Home', uk: 'Головна', ru: 'Главная' } },
   { href: '/catalog', label: { en: 'Catalog', uk: 'Каталог', ru: 'Каталог' } },
   { href: '/services', label: { en: 'Services', uk: 'Послуги', ru: 'Услуги' } },
   { href: '/cases', label: { en: 'Cases', uk: 'Кейси', ru: 'Кейсы' } },

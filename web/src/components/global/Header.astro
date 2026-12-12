@@ -30,7 +30,7 @@ const current = Astro.url.pathname;
       {nav.map((item) => {
         const href = localePath(locale, item.href);
         return (
-          <a href={href} class="global_navbar_link text-style-label" aria-current={current.startsWith(href) ? 'page' : undefined}>
+          <a href={href} class="global_navbar_link text-style-label" aria-current={(item.href === '/' ? current === href : current.startsWith(href)) ? 'page' : undefined}>
             {item.label[locale]}
           </a>
         );
@@ -173,11 +173,11 @@ const current = Astro.url.pathname;
 
   .global_navbar_actions {
     justify-content: flex-end;
+    gap: var(--_sizes---grid--gutter); /* 8 between language, WhatsApp, Telegram */
   }
 
   .global_navbar_lang {
     position: relative;
-    margin-right: var(--_sizes---spacing--xtiny);
   }
 
   .global_navbar_lang-toggle {

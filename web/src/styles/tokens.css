@@ -92,6 +92,7 @@
   --_sizes---section-padding--medium: 3.5rem; /* 56 */
   --_sizes---section-padding--large: 7rem; /* 112 */
   --_sizes---section-padding--page-top: 14rem; /* 224 */
+  --_sizes---navbar--height: 4.75rem; /* 76 — header overlays the page */
   --_sizes---section-gap: var(--_sizes---spacing--xxhuge); /* header → content, 96 */
   --_sizes---section-height--screen: 100svh;
   --_sizes---section-height--full: 100dvh;

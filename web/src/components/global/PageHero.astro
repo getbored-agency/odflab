@@ -40,7 +40,7 @@ const trail = [{ label: C.home[locale], href: localePath(locale, '/') }, ...crum
 
 <style>
   .global_page-hero {
-    padding-top: var(--_sizes---section-padding--page-top);
+    padding-top: calc(var(--_sizes---navbar--height) + var(--_sizes---section-padding--page-top));
     padding-bottom: var(--_sizes---section-padding--medium);
   }
 
@@ -48,6 +48,10 @@ const trail = [{ label: C.home[locale], href: localePath(locale, '/') }, ...crum
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: var(--_sizes---grid--gutter);
+  }
+
+  .global_page-hero_crumbs {
+    align-self: end;
   }
 
   .global_page-hero_crumbs a:hover {

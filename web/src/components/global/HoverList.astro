@@ -62,7 +62,7 @@ const total = pad(items.length);
               <li class="text-style-label text-style-muted">{s.listLabel}</li>
               {s.list.map((item) => <li class="text-style-body">{item}</li>)}
             </ul>
-            {s.cta && <Button href={s.cta.href} variant="secondary" label={s.cta.label} />}
+            {s.cta && <Button href={s.cta.href} variant="secondary" label={s.cta.label} fullMobile />}
           </div>
         </div>
       </div>

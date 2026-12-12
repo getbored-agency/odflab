@@ -5,19 +5,21 @@ import Section from '../global/Section.astro';
 import Toolbar from '../global/Toolbar.astro';
 import CardGrid from '../global/CardGrid.astro';
 import CategoryCard from '../global/CategoryCard.astro';
+import Pagination from '../global/Pagination.astro';
 import { casesPage as t, common } from '../../data/pages';
 import { getAllCases } from '../../lib/sanity';
 import { getLocale, localePath } from '../../lib/i18n';
 
 const locale = getLocale(Astro.url);
 const cases = await getAllCases();
+const PAGE = 6;
 const chips = t.filters.map((f) => ({ value: f.en.toLowerCase(), label: f[locale] }));
 ---
 
 <BaseLayout title={`${t.title[locale]} — ODF Lab`} description={t.description[locale]} headerTheme="on-light">
   <PageHero title={t.title[locale]} description={t.description[locale]} crumbs={[{ label: t.title[locale] }]} />
   <Section top="none">
-    <div class="cases_list" data-filter-root>
+    <div class="cases_list" data-filter-root data-page-size={PAGE}>
       <Toolbar search={false} sort={false} view={false} chips={chips} />
       <CardGrid cols={2}>
         {cases.map((c, i) => (
@@ -35,6 +37,7 @@ const chips = t.filters.map((f) => ({ value: f.en.toLowerCase(), label: f[locale
         ))}
       </CardGrid>
       <p class="text-style-body text-style-muted" data-filter-empty hidden>{common.nothing[locale]}</p>
+      <Pagination total={Math.ceil(cases.length / PAGE)} />
     </div>
   </Section>
 </BaseLayout>

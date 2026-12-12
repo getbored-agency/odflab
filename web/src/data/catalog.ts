@@ -121,17 +121,19 @@ export const caseStories: Record<string, { meta: [L, L][]; blocks: Block[][]; de
       [
         { type: 'lead', text: t('A running community of 4 000 people wanted a drop members would wear outside of runs — not another event tee that ends up in a drawer.', 'Бігова спільнота на 4 000 людей хотіла дроп, який учасники носитимуть і поза забігами — а не ще одну футболку з події, що осяде в шухляді.', 'Беговое сообщество на 4 000 человек хотело дроп, который участники будут носить и вне забегов — а не ещё одну футболку с события, которая осядет в ящике.') },
         { type: 'p', text: t('The club had plenty of event shirts already. What was missing was clothing that works on a Monday morning and still quietly says “we run together”. We had three weeks, four models and 600 pieces to get there.', 'Футболок із подій у клубу вже вистачало. Бракувало одягу, який пасує в понеділок зранку й тихо каже «ми бігаємо разом». На це було три тижні, чотири моделі й 600 речей.', 'Футболок с событий у клуба уже хватало. Не хватало одежды, которая подходит в понедельник утром и тихо говорит «мы бегаем вместе». На это было три недели, четыре модели и 600 вещей.') },
-        { type: 'p', text: t('The brief was short: no loud prints, no slogans, nothing that screams “event”.', 'Бриф був короткий: жодних гучних принтів, слоганів і нічого, що кричить «подія».', 'Бриф был коротким: никаких громких принтов, слоганов и ничего, что кричит «событие».') },
+        { type: 'p', text: t('The brief was short: no loud prints, no slogans, nothing that screams “event”. Members wanted pieces they would buy in a shop anyway — and the club wanted every piece to feel like it belonged to the community.', 'Бриф був короткий: жодних гучних принтів, слоганів і нічого, що кричить «подія». Учасники хотіли речі, які й так купили б у магазині, а клуб — щоб кожна з них відчувалася частиною спільноти.', 'Бриф был коротким: никаких громких принтов, слоганов и ничего, что кричит «событие». Участники хотели вещи, которые и так купили бы в магазине, а клуб — чтобы каждая из них ощущалась частью сообщества.') },
       ],
       [{ type: 'figure', image: '/images/photo-portrait.webp', caption: t('(IMG. 01) Sampling the heavyweight hoodie in our workshop', '(IMG. 01) Зразок важкого худі в нашому цеху', '(IMG. 01) Образец тяжёлого худи в нашем цеху'), wide: true }],
       [
         { type: 'h2', text: t('The challenge', 'Завдання', 'Задача') },
         { type: 'p', text: t('Members already owned lots of merch, and most of it was bright, loud and worn only on race day. The new drop had to feel like real clothing first and club merch second.', 'Мерчу в учасників було багато, і більшість — яскравий, гучний і для дня забігу. Новий дроп мав бути передусім одягом, а вже потім мерчем клубу.', 'Мерча у участников было много, и большая часть — яркий, громкий и для дня забега. Новый дроп должен был быть прежде всего одеждой, а уже потом мерчем клуба.') },
-        { type: 'p', text: t('Sizes had to work for 18-year-old sprinters and 60-year-old marathoners, and everything had to be ready before the spring season opened.', 'Розміри мали пасувати і 18-річним спринтерам, і 60-річним марафонцям, а все — бути готовим до відкриття весняного сезону.', 'Размеры должны были подходить и 18-летним спринтерам, и 60-летним марафонцам, а всё — быть готовым к открытию весеннего сезона.') },
+        { type: 'p', text: t('The budget allowed four items. They had to share one palette and work together as a set.', 'Бюджет дозволяв чотири вироби. Вони мали мати одну палітру й працювати разом як комплект.', 'Бюджет позволял четыре изделия. У них должна была быть одна палитра, и они должны были работать вместе как комплект.') },
+        { type: 'p', text: t('There were practical limits too. The club had no in-house designer, sizes had to work for 18-year-old sprinters and 60-year-old marathoners, and everything had to be ready before the spring season opened.', 'Були й практичні обмеження. У клубу не було власного дизайнера, розміри мали пасувати і 18-річним спринтерам, і 60-річним марафонцям, а все — бути готовим до відкриття весняного сезону.', 'Были и практические ограничения. У клуба не было своего дизайнера, размеры должны были подходить и 18-летним спринтерам, и 60-летним марафонцам, а всё — быть готовым к открытию весеннего сезона.') },
       ],
       [
         { type: 'h2', text: t('What we did', 'Що ми зробили', 'Что мы сделали') },
         { type: 'p', text: t('We built the drop around a quiet navy and off-white palette. Instead of big logos we used tonal embroidery on the chest and a numbered woven label inside every piece.', 'Побудували дроп навколо спокійної палітри темно-синього й молочного. Замість великих логотипів — тональна вишивка на грудях і номерна жаккардова бірка в кожній речі.', 'Построили дроп вокруг спокойной палитры тёмно-синего и молочного. Вместо больших логотипов — тональная вышивка на груди и номерная жаккардовая бирка в каждой вещи.') },
+        { type: 'p', text: t('Heavy 480 gsm fleece for the hoodie and crewneck, a boxy 240 gsm tee and a washed cotton cap. Samples were approved in five days; production took two weeks.', 'Щільний фліс 480 г/м² для худі й світшота, боксі футболка 240 г/м² і кепка з вареної бавовни. Зразки погодили за п’ять днів, виробництво зайняло два тижні.', 'Плотный флис 480 г/м² для худи и свитшота, бокси футболка 240 г/м² и кепка из варёного хлопка. Образцы согласовали за пять дней, производство заняло две недели.') },
         {
           type: 'list',
           label: t('What went into the drop', 'Що увійшло в дроп', 'Что вошло в дроп'),
@@ -140,8 +142,14 @@ export const caseStories: Record<string, { meta: [L, L][]; blocks: Block[][]; de
             t('Crewneck, 420 gsm, embroidered club number on the sleeve', 'Світшот, 420 г/м², вишитий номер клубу на рукаві', 'Свитшот, 420 г/м², вышитый номер клуба на рукаве'),
             t('Boxy t-shirt, 240 gsm, small screen print on the back', 'Боксі футболка, 240 г/м², невеликий принт на спині', 'Бокси футболка, 240 г/м², небольшой принт на спине'),
             t('Washed cotton cap with a woven label', 'Кепка з вареної бавовни з жаккардовою біркою', 'Кепка из варёного хлопка с жаккардовой биркой'),
+            t('Numbered woven label and care tag in every piece', 'Номерна жаккардова бірка й етикетка догляду в кожній речі', 'Номерная жаккардовая бирка и этикетка ухода в каждой вещи'),
           ],
         },
+      ],
+      [
+        { type: 'h2', text: t('How it went', 'Як це було', 'Как это было') },
+        { type: 'p', text: t('Week one went into design and sampling. We showed three palette options and two embroidery sizes on real fabric, and the club voted in a members’ chat — which also built some hype before the launch.', 'Перший тиждень пішов на дизайн і зразки. Ми показали три варіанти палітри й два розміри вишивки на справжній тканині, а клуб проголосував у чаті учасників — це ще й підігріло інтерес до запуску.', 'Первая неделя ушла на дизайн и образцы. Мы показали три варианта палитры и два размера вышивки на настоящей ткани, а клуб проголосовал в чате участников — это ещё и подогрело интерес к запуску.') },
+        { type: 'p', text: t('Weeks two and three were production: cutting and sewing in our workshop, embroidery in-house, screen print on the tees. Every batch went through a quality check before packing, and orders were packed per member with their name on the box.', 'Другий і третій тижні — виробництво: крій і пошиття в нашому цеху, вишивка у себе, шовкографія на футболках. Кожна партія проходила контроль якості перед пакуванням, а замовлення пакували під кожного учасника з його ім’ям на коробці.', 'Вторая и третья недели — производство: крой и пошив в нашем цеху, вышивка у себя, шелкография на футболках. Каждая партия проходила контроль качества перед упаковкой, а заказы упаковывали под каждого участника с его именем на коробке.') },
       ],
       [{ type: 'figure', image: '/images/photo-sewing.webp', caption: t('(IMG. 02) Finished hoodies before packing', '(IMG. 02) Готові худі перед пакуванням', '(IMG. 02) Готовые худи перед упаковкой') }],
       [
@@ -149,6 +157,7 @@ export const caseStories: Record<string, { meta: [L, L][]; blocks: Block[][]; de
         { type: 'p', text: t('The drop sold out in four days. Two months later the club ordered a second run with two new colours.', 'Дроп розкупили за чотири дні. За два місяці клуб замовив другий тираж у двох нових кольорах.', 'Дроп раскупили за четыре дня. Через два месяца клуб заказал второй тираж в двух новых цветах.') },
         { type: 'quote', text: t('“People wear it to the office now — that never happened with our old merch.”', '«Тепер це носять в офіс — з нашим старим мерчем такого не було.»', '«Теперь это носят в офис — с нашим старым мерчем такого не было.»') },
         { type: 'p', text: t('— Club founder', '— Засновник клубу', '— Основатель клуба'), muted: true },
+        { type: 'p', text: t('For us the best metric was simple: a month after the drop, members were sending photos of the hoodies at work, on trips and on long Sunday runs.', 'Для нас найкраща метрика була простою: через місяць після дропу учасники надсилали фото в худі на роботі, у поїздках і на довгих недільних пробіжках.', 'Для нас лучшая метрика была простой: через месяц после дропа участники присылали фото в худи на работе, в поездках и на длинных воскресных пробежках.') },
       ],
     ],
     details: [
@@ -172,16 +181,21 @@ export const articles: Record<string, Block[][]> = {
     [
       { type: 'h2', text: t('Screen print', 'Шовкографія', 'Шелкография'), label: '01' },
       { type: 'p', text: t('Ink is pushed through a mesh stencil, one screen per colour. Setup takes time, so it pays off on larger runs — and the print lasts as long as the garment.', 'Фарба продавлюється крізь сітку-трафарет, по одному трафарету на колір. Підготовка займає час, тож метод окуповується на більших тиражах — а принт живе стільки ж, скільки річ.', 'Краска продавливается через сетку-трафарет, по одному трафарету на цвет. Подготовка занимает время, поэтому метод окупается на больших тиражах — а принт живёт столько же, сколько вещь.') },
+      { type: 'p', text: t('Best for: 50+ pieces, few flat colours, cotton.', 'Найкраще для: від 50 шт, кілька плашкових кольорів, бавовна.', 'Лучше всего для: от 50 шт, несколько плашечных цветов, хлопок.') },
       { type: 'list', label: t('Good for', 'Підходить для', 'Подходит для'), items: [t('Runs from 50 pieces', 'Тиражів від 50 шт', 'Тиражей от 50 шт'), t('1–4 flat colours', '1–4 плашкових кольорів', '1–4 плашечных цветов'), t('Cotton and cotton blends', 'Бавовни й сумішей', 'Хлопка и смесей'), t('Prints that must survive hundreds of washes', 'Принтів, що мають витримати сотні прань', 'Принтов, которые должны выдержать сотни стирок')] },
+      { type: 'list', label: t('Keep in mind', 'Варто знати', 'Стоит учесть'), items: [t('Each colour needs its own screen — setup adds cost on small runs', 'Кожному кольору потрібна своя сітка — на малих тиражах це додає вартості', 'Каждому цвету нужна своя сетка — на малых тиражах это добавляет стоимости'), t('Photos and smooth gradients are hard to reproduce', 'Фото й плавні градієнти відтворити складно', 'Фото и плавные градиенты воспроизвести сложно')] },
     ],
     [{ type: 'figure', image: '/images/photo-print.webp', caption: t('(IMG. 01) Screen printing a one-colour design on heavyweight cotton', '(IMG. 01) Шовкографія в один колір на щільній бавовні', '(IMG. 01) Шелкография в один цвет на плотном хлопке'), wide: true }],
     [
       { type: 'h2', text: t('DTF', 'DTF', 'DTF'), label: '02' },
       { type: 'p', text: t('The design is printed on film and heat-pressed onto fabric. No screens, so any number of colours and even a single piece are possible.', 'Макет друкується на плівці й переноситься на тканину пресом. Без трафаретів — тож можлива будь-яка кількість кольорів і навіть одна річ.', 'Макет печатается на плёнке и переносится на ткань прессом. Без трафаретов — поэтому возможно любое количество цветов и даже одна вещь.') },
-      { type: 'list', label: t('Good for', 'Підходить для', 'Подходит для'), items: [t('From 1 to ~50 pieces', 'Від 1 до ~50 шт', 'От 1 до ~50 шт'), t('Photos, gradients, many colours', 'Фото, градієнтів, багатьох кольорів', 'Фото, градиентов, многих цветов'), t('Mixed fabrics, including polyester', 'Змішаних тканин, зокрема поліестеру', 'Смешанных тканей, включая полиэстер')] },
+      { type: 'p', text: t('Best for: small runs, photos and gradients, mixed fabrics.', 'Найкраще для: малих тиражів, фото й градієнтів, змішаних тканин.', 'Лучше всего для: малых тиражей, фото и градиентов, смешанных тканей.') },
+      { type: 'list', label: t('Good for', 'Підходить для', 'Подходит для'), items: [t('From 1 to ~50 pieces', 'Від 1 до ~50 шт', 'От 1 до ~50 шт'), t('Photos, gradients, many colours', 'Фото, градієнтів, багатьох кольорів', 'Фото, градиентов, многих цветов'), t('Mixed fabrics, including polyester', 'Змішаних тканин, зокрема поліестеру', 'Смешанных тканей, включая полиэстер'), t('Fast turnaround and personalised names', 'Швидкі терміни й персональні імена', 'Быстрые сроки и персональные имена')] },
+      { type: 'list', label: t('Keep in mind', 'Варто знати', 'Стоит учесть'), items: [t('The print sits on top of the fabric and feels slightly thicker', 'Принт лежить поверх тканини й відчувається трохи щільнішим', 'Принт лежит поверх ткани и ощущается чуть плотнее'), t('Large solid areas are less breathable than screen print', 'Великі суцільні заливки дихають гірше, ніж шовкографія', 'Большие сплошные заливки дышат хуже, чем шелкография')] },
     ],
     [
       { type: 'h2', text: t('Side by side', 'Порівняння', 'Сравнение'), label: '03' },
+      { type: 'p', text: t('A quick comparison for a typical hoodie order. Prices depend on fabric and artwork, so treat this as a direction, not a quote.', 'Коротке порівняння для типового замовлення худі. Ціни залежать від тканини й макета, тож це орієнтир, а не кошторис.', 'Короткое сравнение для типичного заказа худи. Цены зависят от ткани и макета, так что это ориентир, а не смета.') },
       {
         type: 'table',
         head: [t('', '', ''), t('Screen print', 'Шовкографія', 'Шелкография'), t('DTF', 'DTF', 'DTF')],
@@ -189,6 +203,7 @@ export const articles: Record<string, Block[][]> = {
           [t('Minimum run', 'Мінімальний тираж', 'Минимальный тираж'), t('50 pcs', '50 шт', '50 шт'), t('1 pc', '1 шт', '1 шт')],
           [t('Colours', 'Кольори', 'Цвета'), t('1–4 flat', '1–4 плашкові', '1–4 плашечных'), t('Unlimited', 'Без обмежень', 'Без ограничений')],
           [t('Durability', 'Стійкість', 'Стойкость'), t('Very high', 'Дуже висока', 'Очень высокая'), t('High', 'Висока', 'Высокая')],
+          [t('Price on 300 pcs', 'Ціна на 300 шт', 'Цена на 300 шт'), t('Lower', 'Нижча', 'Ниже'), t('Higher', 'Вища', 'Выше')],
           [t('Lead time', 'Терміни', 'Сроки'), t('2–3 weeks', '2–3 тижні', '2–3 недели'), t('From 5 days', 'Від 5 днів', 'От 5 дней')],
         ],
       },
@@ -196,6 +211,7 @@ export const articles: Record<string, Block[][]> = {
     [
       { type: 'h2', text: t('Our rule of thumb', 'Наше правило', 'Наше правило'), label: '04' },
       { type: 'p', text: t('Under 50 pieces or a complex artwork — DTF. Over 100 pieces with a simple logo — screen print. Everything in between we decide together after seeing the artwork and the fabric.', 'До 50 шт або складний макет — DTF. Понад 100 шт із простим логотипом — шовкографія. Усе між цим вирішуємо разом, побачивши макет і тканину.', 'До 50 шт или сложный макет — DTF. Больше 100 шт с простым логотипом — шелкография. Всё между этим решаем вместе, увидев макет и ткань.') },
+      { type: 'p', text: t('Often the best answer is a mix: screen print for the main logo, DTF for personalised names on the back.', 'Часто найкраща відповідь — поєднання: шовкографія для головного логотипа, DTF для персональних імен на спині.', 'Часто лучший ответ — сочетание: шелкография для главного логотипа, DTF для персональных имён на спине.') },
     ],
     [{ type: 'quote', text: t('Not sure? Send us the artwork and quantity — we’ll suggest the method and show a sample.', 'Сумніваєтесь? Надішліть макет і кількість — порадимо метод і покажемо зразок.', 'Сомневаетесь? Пришлите макет и количество — посоветуем метод и покажем образец.') }],
   ],

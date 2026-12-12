@@ -4,9 +4,9 @@ import PageHero from '../global/PageHero.astro';
 import Section from '../global/Section.astro';
 import Button from '../global/Button.astro';
 import HomeServices from '../sections/HomeServices.astro';
-import HomeProcess from '../sections/HomeProcess.astro';
+import KeyRows from '../global/KeyRows.astro';
 import HomeFaq from '../sections/HomeFaq.astro';
-import { site, faq } from '../../data/content';
+import { site, faq, home, processSteps } from '../../data/content';
 import { servicesPage as t } from '../../data/pages';
 import { getLocale } from '../../lib/i18n';
 
@@ -60,7 +60,9 @@ const markers = ['is-square', 'is-circle', 'is-triangle'];
     </div>
   </Section>
 
-  <HomeProcess />
+  <Section label={home.process.label[locale]} title={home.process.title[locale]}>
+    <KeyRows rows={processSteps.map((step, i) => ({ key: String(i + 1).padStart(2, '0'), title: step.title[locale], value: step.text[locale] }))} />
+  </Section>
   <HomeFaq items={faq} />
 </BaseLayout>
 
@@ -186,13 +188,18 @@ const markers = ['is-square', 'is-circle', 'is-triangle'];
   }
 
   @media (max-width: 991px) {
+    /* steps stack as full-width rows (Figma 834 / 402) */
     .services_express_timeline {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      row-gap: var(--_sizes---spacing--large);
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--_sizes---spacing--xsmall);
     }
 
-    .services_express_note {
-      grid-column: 1 / -1;
+    .services_express_actions {
+      flex-direction: column;
+    }
+
+    .services_express_actions :global(.g_button) {
+      width: 100%;
     }
 
     .services_express_actions,
@@ -211,16 +218,9 @@ const markers = ['is-square', 'is-circle', 'is-triangle'];
   }
 
   @media (max-width: 767px) {
-    .services_express_timeline {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .services_express_actions {
-      flex-direction: column;
-    }
-
     .services_equipment_grid {
       display: flex;
+      scroll-padding-inline: var(--_sizes---grid--global-padding);
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scrollbar-width: none;

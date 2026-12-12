@@ -78,19 +78,19 @@ const locale = getLocale(Astro.url);
   }
 
   @media (max-width: 991px) {
+    /* image, then the two panels stacked full width (Figma 834) */
     .delivery_columns {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .delivery_image {
-      grid-column: 1 / -1;
-      aspect-ratio: 802 / 460;
+      aspect-ratio: 802 / 600;
       border-radius: var(--_sizes---radius--main);
     }
 
     .delivery_panel {
       aspect-ratio: auto;
-      min-height: 26rem;
+      min-height: 0;
       border-radius: var(--_sizes---radius--main);
     }
   }
@@ -98,6 +98,14 @@ const locale = getLocale(Astro.url);
   @media (max-width: 767px) {
     .delivery_columns {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .delivery_columns {
+      row-gap: var(--_sizes---spacing--xsmall);
+    }
+
+    .delivery_image {
+      aspect-ratio: 370 / 494;
     }
 
     .delivery_panel {

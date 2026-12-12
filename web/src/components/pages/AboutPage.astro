@@ -78,6 +78,26 @@ const H = 1900;
         </div>
       </div>
     </div>
+
+    {/* tablet / mobile: the hover stage becomes an accordion */}
+    <div class="about_pillars_accordion">
+      {t.pillars.map(([w, title, text], i) => (
+        <details class="about_pillars_item" name="about-pillars" open={i === 0}>
+          <summary class="about_pillars_summary">
+            <span class="text-style-label">{pad(i + 1)}</span>
+            <span class="heading-style-h2">{w[locale]}</span>
+            <span class="about_pillars_toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="about_pillars_body">
+            <span class:list={['about_pillars_shape', 'is-active', shapes[i]]} aria-hidden="true"></span>
+            <div class="about_pillars_body-text">
+              <h3 class="heading-style-h3">{title[locale]}</h3>
+              <p class="text-style-body">{text[locale]}</p>
+            </div>
+          </div>
+        </details>
+      ))}
+    </div>
   </Section>
 
   <Section label={t.principlesLabel[locale]} title={t.principlesTitle[locale]}>
@@ -100,7 +120,7 @@ const H = 1900;
   </Section>
 
   <Section label={t.teamLabel[locale]} title={t.teamTitle[locale]}>
-    <CardGrid cols={4} kind="items">
+    <CardGrid cols={4} kind="items" mobile="slider">
       {t.team.map(([name, role, img]) => (
         <ProductCard href={site.telegram} title={name} meta={role[locale]} image={img} target="_blank" rel="noopener" />
       ))}
@@ -232,6 +252,10 @@ const H = 1900;
   }
 
   /* ---------- Pillars ---------- */
+  .about_pillars_accordion {
+    display: none;
+  }
+
   .about_pillars_stage {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -409,18 +433,71 @@ const H = 1900;
     }
 
     .about_pillars_stage {
-      grid-template-columns: 1fr 1fr;
-      row-gap: var(--_sizes---spacing--large);
+      display: none;
     }
 
-    .about_pillars_info {
-      grid-column: 1 / -1;
-      padding-left: 0;
+    .about_pillars_accordion {
+      display: block;
+      border-bottom: 1px solid var(--_theme---base--border);
     }
 
-    .about_pillars_shape {
+    .about_pillars_item {
+      border-top: 1px solid var(--_theme---base--border);
+    }
+
+    .about_pillars_summary {
+      display: flex;
+      align-items: baseline;
+      gap: var(--_sizes---spacing--xxsmall);
+      padding: var(--_sizes---spacing--xsmall) 0;
+    }
+
+    .about_pillars_toggle {
+      position: relative;
+      align-self: center;
+      width: 0.75rem;
+      height: 0.75rem;
+      margin-left: auto;
+    }
+
+    .about_pillars_toggle::before,
+    .about_pillars_toggle::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 100%;
+      height: 1px;
+      background: currentColor;
+      transition: transform var(--_motion---duration--fast) var(--_motion---ease);
+    }
+
+    .about_pillars_toggle::after {
+      transform: rotate(90deg);
+    }
+
+    .about_pillars_item[open] .about_pillars_toggle::after {
+      transform: rotate(0deg);
+    }
+
+    .about_pillars_body {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--_sizes---spacing--xsmall);
+      padding-bottom: var(--_sizes---spacing--small);
+    }
+
+    .about_pillars_body .about_pillars_shape {
+      flex: none;
       width: 5rem;
       height: 5rem;
+    }
+
+    .about_pillars_body-text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--_sizes---spacing--xtiny);
+      max-width: 40ch;
     }
 
     /* collage → simple 2-column grid */
@@ -445,7 +522,36 @@ const H = 1900;
     }
   }
 
+  /* tablet: zig-zag — images ≈500px @834 alternate left / right, caption under each */
+  @media (min-width: 768px) and (max-width: 991px) {
+    .about_collage {
+      display: flex;
+      flex-direction: column;
+      gap: var(--_sizes---spacing--tiny);
+    }
+
+    .about_collage_image,
+    .about_collage_caption {
+      width: 62% !important;
+      max-width: none;
+    }
+
+    .about_collage_caption {
+      margin-bottom: var(--_sizes---spacing--large);
+    }
+
+    .about_collage > :nth-child(4n + 3),
+    .about_collage > :nth-child(4n + 4) {
+      align-self: flex-end;
+    }
+  }
+
   @media (max-width: 767px) {
+    .about_intro_image {
+      height: auto;
+      aspect-ratio: 370 / 246;
+    }
+
     .about_intro_grid {
       grid-template-columns: minmax(0, 1fr);
     }

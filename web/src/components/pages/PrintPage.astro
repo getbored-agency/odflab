@@ -25,9 +25,9 @@ const lp = (p: string) => localePath(locale, p);
   />
 
   <Section label={t.types.label[locale]} title={t.types.title[locale]}>
-    <CardGrid cols={3}>
-      {t.types.items.map(([name, meta, img]) => (
-        <CategoryCard href={site.telegram} target="_blank" rel="noopener" title={name[locale]} meta={meta[locale]} image={img} theme="dark" ratio="464 / 420" />
+    <CardGrid cols={3} tablet={3}>
+      {t.types.items.map(([name, meta, img, text]) => (
+        <CategoryCard href={site.telegram} target="_blank" rel="noopener" title={name[locale]} meta={meta[locale]} description={text[locale]} image={img} theme="dark" ratio="464 / 420" />
       ))}
     </CardGrid>
   </Section>
@@ -37,7 +37,7 @@ const lp = (p: string) => localePath(locale, p);
   </Section>
 
   <Section label={t.cases.label[locale]} title={t.cases.title[locale]}>
-    <CardGrid cols={3}>
+    <CardGrid cols={3} mobile="slider" tablet={3}>
       {cases.slice(0, 3).map((c) => (
         <CategoryCard href={lp(`/cases/${c.slug}`)} title={c.project[locale]} meta={`${c.year} · ${c.category[locale].toLowerCase()}`} image={c.image} theme="dark" ratio="464 / 520" />
       ))}

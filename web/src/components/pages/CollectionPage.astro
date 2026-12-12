@@ -42,7 +42,7 @@ const lp = (p: string) => localePath(locale, p);
   </Section>
 
   <Section theme="grey" label={t.ideasLabel[locale]} title={t.ideasTitle[locale]} bottom="small">
-    <CardGrid cols={3}>
+    <CardGrid cols={3} mobile="slider" tablet={3}>
       {cases.slice(0, 3).map((k) => (
         <CategoryCard href={lp(`/cases/${k.slug}`)} title={k.project[locale]} meta={`${k.year} · ${k.category[locale].toLowerCase()}`} image={k.image} theme="dark" ratio="464 / 520" />
       ))}

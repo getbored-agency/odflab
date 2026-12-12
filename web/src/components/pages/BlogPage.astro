@@ -6,6 +6,7 @@ import Toolbar from '../global/Toolbar.astro';
 import CardGrid from '../global/CardGrid.astro';
 import ProductCard from '../global/ProductCard.astro';
 import Button from '../global/Button.astro';
+import Pagination from '../global/Pagination.astro';
 import { ui } from '../../data/content';
 import { blogPage as t, common } from '../../data/pages';
 import { postTags } from '../../data/catalog';
@@ -19,13 +20,14 @@ const rest = posts.filter((p) => p !== featured);
 const chips = Object.entries(postTags).map(([value, label]) => ({ value, label: label[locale] }));
 const meta = (p: (typeof posts)[number]) => `${postTags[p.tag]?.[locale] ?? ''} · ${p.minutes} ${ui.min[locale]}`;
 const lp = (s: string) => localePath(locale, s);
+const PAGE = 6;
 ---
 
 <BaseLayout title={`${t.title[locale]} — ODF Lab`} description={t.description[locale]} headerTheme="on-light">
   <PageHero title={t.title[locale]} description={t.description[locale]} crumbs={[{ label: t.title[locale] }]} />
 
   <Section top="none">
-    <div class="blog_list" data-filter-root>
+    <div class="blog_list" data-filter-root data-page-size={PAGE}>
       <Toolbar search={false} sort={false} view={false} chips={chips} />
 
       <a href={lp(`/blog/${featured.slug}`)} class="blog_featured">
@@ -48,6 +50,7 @@ const lp = (s: string) => localePath(locale, s);
         ))}
       </CardGrid>
       <p class="text-style-body text-style-muted" data-filter-empty hidden>{common.nothing[locale]}</p>
+      <Pagination total={Math.ceil(rest.length / PAGE)} />
     </div>
   </Section>
 </BaseLayout>
@@ -121,6 +124,24 @@ const lp = (s: string) => localePath(locale, s);
 
     .blog_featured-image {
       grid-column: auto;
+    }
+  }
+
+  /* tablet + mobile order (Figma 834 / 402): featured → chips → grid */
+  @media (max-width: 991px) {
+    .blog_list > :global(.global_toolbar) {
+      order: 1;
+    }
+
+    .blog_list > :global(:not(.global_toolbar):not(.blog_featured)) {
+      order: 2;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .blog_featured-cta {
+      align-self: stretch;
+      justify-content: center;
     }
   }
 </style>

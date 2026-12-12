@@ -38,6 +38,7 @@ const details = story?.details ?? [
 
   {story && (
     <Section bottom="medium">
+      <div class="case_story">
       <div class="case_intro-meta">
         {story.meta.map(([k, v]) => (
           <div>
@@ -47,6 +48,7 @@ const details = story?.details ?? [
         ))}
       </div>
       <Prose groups={story.blocks} />
+      </div>
     </Section>
   )}
 
@@ -76,7 +78,7 @@ const details = story?.details ?? [
   </Section>
 
   <Section label={t.nextLabel[locale]} title={t.nextTitle[locale]} bottom="small">
-    <CardGrid cols={3}>
+    <CardGrid cols={3} mobile="slider" tablet={3}>
       {next.map((c) => (
         <CategoryCard href={lp(`/cases/${c.slug}`)} title={c.project[locale]} meta={`${c.year} · ${c.category[locale].toLowerCase()}`} image={c.image} theme="dark" ratio="464 / 520" />
       ))}
@@ -85,10 +87,19 @@ const details = story?.details ?? [
 </BaseLayout>
 
 <style>
+  .case_story {
+    position: relative;
+  }
+
+  /* desktop: meta sits in the empty aside column next to the intro (Figma case_article_intro-aside) */
   .case_intro-meta {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc((100% - 2 * var(--_sizes---grid--gutter)) / 3);
     display: flex;
+    flex-direction: column;
     gap: var(--_sizes---spacing--xsmall);
-    margin-bottom: calc(var(--_sizes---section-gap) * -1 + var(--_sizes---spacing--xsmall));
   }
 
   .case_intro-meta div {
@@ -144,8 +155,11 @@ const details = story?.details ?? [
 
   @media (max-width: 991px) {
     .case_intro-meta {
-      margin-bottom: 0;
+      position: static;
+      width: auto;
+      flex-direction: row;
       flex-wrap: wrap;
+      margin-bottom: var(--_sizes---spacing--xsmall);
     }
 
     .case_details {
@@ -154,6 +168,20 @@ const details = story?.details ?? [
 
     .case_details_content {
       grid-column: auto;
+    }
+  }
+
+  /* tablet: same centred 646 column as the article; buttons split it 50/50 */
+  @media (min-width: 768px) and (max-width: 991px) {
+    .case_story,
+    .case_details_content {
+      width: 100%;
+      max-width: 40.375rem;
+      margin-inline: auto;
+    }
+
+    .case_details_actions :global(.g_button) {
+      flex: 1 1 0;
     }
   }
 

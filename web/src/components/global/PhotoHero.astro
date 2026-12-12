@@ -56,6 +56,12 @@ const trail = [{ label: C.home[locale], href: localePath(locale, '/') }, ...crum
     overflow: hidden;
   }
 
+  @media (max-width: 767px) {
+    .global_photo-hero {
+      min-height: min(var(--_sizes---section-height--screen), 45rem); /* 720 @402 */
+    }
+  }
+
   .global_photo-hero_overlay {
     position: absolute;
     inset: 0;
@@ -102,7 +108,22 @@ const trail = [{ label: C.home[locale], href: localePath(locale, '/') }, ...crum
     grid-row: 1;
   }
 
+  /* tablet: title bottom-left (2 cols), aside in the right column — both layouts */
   @media (max-width: 991px) {
+    .global_photo-hero_title,
+    .is-title-left .global_photo-hero_title {
+      grid-column: 1 / span 2;
+      grid-row: 1;
+    }
+
+    .global_photo-hero_aside,
+    .is-title-left .global_photo-hero_aside {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+
+  @media (max-width: 767px) {
     .global_photo-hero_content {
       grid-template-columns: minmax(0, 1fr);
       row-gap: var(--_sizes---spacing--xsmall);

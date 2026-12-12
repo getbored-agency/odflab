@@ -5,6 +5,8 @@
  */
 interface Row {
   key: string;
+  /** optional heading in column 2 (value then moves to column 3) */
+  title?: string;
   value: string;
   note?: string;
   id?: string;
@@ -20,8 +22,9 @@ const { rows } = Astro.props;
 
 <dl class="global_key-rows">
   {rows.map((r) => (
-    <div class:list={['global_key-rows_row', (r.note || r.links) && 'is-three']} id={r.id} data-reveal="rule">
+    <div class:list={['global_key-rows_row', (r.note || r.links || r.title) && 'is-three']} id={r.id} data-reveal="rule">
       <dt class="heading-style-h3">{r.key}</dt>
+      {r.title && <dd class="heading-style-h3">{r.title}</dd>}
       <dd class="text-style-body">{r.value}</dd>
       {r.note && <dd class="text-style-body text-style-muted">{r.note}</dd>}
       {r.links && (
@@ -90,6 +93,12 @@ const { rows } = Astro.props;
       grid-template-columns: minmax(0, 1fr);
       row-gap: var(--_sizes---spacing--xtiny);
       padding: 1.25rem 0;
+    }
+
+    /* link buttons share the row equally (docs: EN / UA / RU) */
+    .global_key-rows_links .g_button {
+      flex: 1 1 0;
+      justify-content: center;
     }
   }
 </style>

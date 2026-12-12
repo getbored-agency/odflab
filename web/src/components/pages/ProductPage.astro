@@ -104,6 +104,7 @@ const lp = (p: string) => localePath(locale, p);
       <div class="product_size_drawing" aria-hidden="true">
         <span class="product_size_fig text-style-label">FIG.01</span>
         <span class="product_size_fig is-right text-style-label">[ {product.title.en.toUpperCase()} · FRONT ]</span>
+        <div class="product_size_stage">
         <img src="/images/fig-flat.webp" alt="" loading="lazy" />
         <svg viewBox="0 0 465 560" class="product_size_dims">
           <g stroke="#222e3b" stroke-width="1.2" fill="none">
@@ -117,6 +118,7 @@ const lp = (p: string) => localePath(locale, p);
             <circle cx="367" cy="279" r="11" fill="#222e3b" /><text x="367" y="283" fill="#f9fafa">C</text>
           </g>
         </svg>
+        </div>
       </div>
       <div class="product_size_table-wrap">
         <table class="product_size_table">
@@ -138,9 +140,11 @@ const lp = (p: string) => localePath(locale, p);
 
   <Section label={t.fabric.label[locale]} title={t.fabric.title[locale]}>
     <div class="product_fabric">
-      {t.fabric.cards.map(([name, meta, img]) => (
-        <ProductCard href="#size" title={name[locale]} meta={meta[locale]} image={img} ratio="464 / 580" />
-      ))}
+      <div class="product_fabric_cards">
+        {t.fabric.cards.map(([name, meta, img]) => (
+          <ProductCard href="#size" title={name[locale]} meta={meta[locale]} image={img} ratio="464 / 580" />
+        ))}
+      </div>
       <dl class="product_fabric_specs">
         {t.fabric.specs.map(([k, v]) => (
           <div>
@@ -160,7 +164,7 @@ const lp = (p: string) => localePath(locale, p);
           <ProductCard href={site.telegram} title={name[locale]} meta={t.colours.stock[locale]} image={img} ratio="228 / 432" target="_blank" rel="noopener" />
         ))}
         <div class="product_colours_custom">
-          <div class="product_colours_custom-card is-theme-dark">
+          <div class="product_colours_custom-card">
             <p class="heading-style-h3 product_pre">{t.colours.customTitle[locale]}</p>
             <p class="text-style-body">{t.colours.customText[locale]}</p>
             <Button href={site.telegram} external variant="primary" label={t.colours.customCta[locale]} />
@@ -175,7 +179,7 @@ const lp = (p: string) => localePath(locale, p);
   </Section>
 
   <Section label={t.cases.label[locale]} title={t.cases.title[locale]}>
-    <CardGrid cols={3}>
+    <CardGrid cols={3} mobile="slider" tablet={3}>
       {cases.slice(0, 3).map((c) => (
         <CategoryCard href={lp(`/cases/${c.slug}`)} title={c.project[locale]} meta={`${c.year} · ${c.category[locale].toLowerCase()}`} image={c.image} theme="dark" ratio="464 / 520" />
       ))}
@@ -364,6 +368,14 @@ const lp = (p: string) => localePath(locale, p);
     overflow: hidden;
   }
 
+  /* keeps the drawing + dimension lines at the artboard ratio when the frame gets wider */
+  .product_size_stage {
+    position: relative;
+    height: 100%;
+    aspect-ratio: 465 / 560;
+    margin-inline: auto;
+  }
+
   .product_size_drawing img {
     position: absolute;
     left: 7.3%;
@@ -434,6 +446,10 @@ const lp = (p: string) => localePath(locale, p);
     align-items: start;
   }
 
+  .product_fabric_cards {
+    display: contents;
+  }
+
   .product_fabric_specs {
     margin: 0;
   }
@@ -487,8 +503,7 @@ const lp = (p: string) => localePath(locale, p);
     gap: var(--_sizes---spacing--xsmall);
     padding: var(--_sizes---spacing--xxsmall);
     border-radius: var(--_sizes---radius--xsmall);
-    background: var(--_swatches---brand--dark);
-    color: var(--_theme---base--text);
+    background: var(--_swatches---brand--grey);
   }
 
   .product_colours_custom .global_product-card_info {
@@ -568,10 +583,40 @@ const lp = (p: string) => localePath(locale, p);
       object-fit: cover;
     }
 
+    .product_gallery_image figcaption {
+      top: var(--_sizes---spacing--xxsmall);
+      bottom: auto;
+    }
+
+    /* specs: label | value rows with dividers */
+    .product_info_details {
+      gap: 0;
+      border-bottom: 1px solid var(--_theme---base--border);
+    }
+
+    .product_info_details div {
+      display: grid;
+      grid-template-columns: 13rem minmax(0, 1fr); /* 208 @834 */
+      column-gap: var(--_sizes---grid--gutter);
+      padding: var(--_sizes---spacing--tiny) 0;
+      border-top: 1px solid var(--_theme---base--border);
+    }
+
     .product_size,
     .product_fabric {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       row-gap: var(--_sizes---spacing--large);
+    }
+
+    /* size drawing spans the full width */
+    .product_size_drawing {
+      grid-column: 1 / -1;
+      aspect-ratio: 808 / 560;
+    }
+
+    .product_colours_custom-card {
+      aspect-ratio: auto;
+      min-height: 15rem;
     }
 
     .product_size_table-wrap,
@@ -598,17 +643,55 @@ const lp = (p: string) => localePath(locale, p);
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .product_size_table th,
-    .product_size_table td {
-      font-size: var(--_sizes---font-size--label);
+    .product_size_drawing {
+      aspect-ratio: 465 / 560;
     }
 
+    .product_info_details div {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--_sizes---spacing--xxtiny);
+    }
+
+    /* fabric close-ups: ≈1.25-card slider, specs below */
     .product_fabric {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .product_fabric_cards {
+      display: flex;
+      gap: var(--_sizes---grid--gutter);
+      margin-inline: calc(var(--_sizes---grid--global-padding) * -1);
+      padding-inline: var(--_sizes---grid--global-padding);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--_sizes---grid--global-padding);
+      scrollbar-width: none;
+    }
+
+    .product_fabric_cards::-webkit-scrollbar {
+      display: none;
+    }
+
+    .product_fabric_cards > :global(*) {
+      flex: 0 0 80%;
+      scroll-snap-align: start;
     }
 
     .product_colours_grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* "need another colour" — full-width card under the swatches */
+    .product_colours_custom {
+      grid-column: 1 / -1;
+    }
+
+    .product_colours_custom-card {
+      min-height: 0;
+    }
+
+    .product_colours_custom-card :global(.g_button) {
+      width: 100%;
     }
   }
 </style>
