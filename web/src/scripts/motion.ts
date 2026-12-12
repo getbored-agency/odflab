@@ -65,7 +65,6 @@ const footer = document.querySelector<HTMLElement>('[data-footer-reveal]');
 const footerInner = footer?.querySelector<HTMLElement>('[data-footer-reveal-inner]');
 let footerTop = 0;
 let footerHeight = 0;
-let footerNear = false;
 
 let vh = window.innerHeight;
 let lastY = -1;
@@ -103,7 +102,7 @@ function render() {
     it.el.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
   }
 
-  if (footerInner && footerNear) {
+  if (footerInner) {
     const top = footerTop - y;
     const visible = Math.min(footerHeight, vh); // what can be on screen at once
     const p = Math.min(1, Math.max(0, (vh - top) / visible)); // 0 → 1 while revealing
@@ -128,7 +127,6 @@ if (!reduced) {
   const nearIO = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
-        if (e.target === footer) footerNear = e.isIntersecting;
         for (const it of items) if (it.box === e.target) it.near = e.isIntersecting;
       }
       dirty = true;
@@ -136,7 +134,6 @@ if (!reduced) {
     { rootMargin: '25% 0px' },
   );
   items.forEach((it) => nearIO.observe(it.box));
-  if (footer) nearIO.observe(footer);
 
   measure();
 

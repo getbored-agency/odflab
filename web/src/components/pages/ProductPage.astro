@@ -68,7 +68,7 @@ const lp = (p: string) => localePath(locale, p);
                 <div class="product_info_swatches" aria-hidden="true">
                   {['#222e3b', '#9a9fa6', '#5d6447', '#ece6d6', '#1f62ad'].map((c) => <span style={`background:${c}`} />)}
                 </div>
-                <p class="text-style-body product_pre">{t.colourNote[locale]}</p>
+                <p class="text-style-body text-style-secondary product_pre">{t.colourNote[locale]}</p>
               </div>
               <div class="product_info_option">
                 <p class="text-style-label">{t.sizes[locale]}</p>
@@ -123,7 +123,7 @@ const lp = (p: string) => localePath(locale, p);
       <div class="product_size_table-wrap">
         <table class="product_size_table">
           <thead>
-            <tr>{t.size.head.map((h) => <th class="text-style-label">{h[locale]}</th>)}</tr>
+            <tr>{t.size.head.map((h) => <th class="text-style-label text-style-muted">{h[locale]}</th>)}</tr>
           </thead>
           <tbody>
             {t.size.rows.map(([s, a, b, c]) => (
@@ -133,7 +133,7 @@ const lp = (p: string) => localePath(locale, p);
             ))}
           </tbody>
         </table>
-        <p class="text-style-body product_size_note">{t.size.note[locale]}</p>
+        <p class="text-style-body text-style-secondary product_size_note">{t.size.note[locale]}</p>
       </div>
     </div>
   </Section>
@@ -148,7 +148,7 @@ const lp = (p: string) => localePath(locale, p);
       <dl class="product_fabric_specs">
         {t.fabric.specs.map(([k, v]) => (
           <div>
-            <dt class="text-style-label">{k[locale]}</dt>
+            <dt class="text-style-label text-style-muted">{k[locale]}</dt>
             <dd class="text-style-body">{v[locale]}</dd>
           </div>
         ))}
@@ -158,7 +158,7 @@ const lp = (p: string) => localePath(locale, p);
 
   <Section label={t.colours.label[locale]} title={t.colours.title[locale]}>
     <div class="product_colours">
-      <p class="product_colours_text text-style-body">{t.colours.text[locale]}</p>
+      <p class="product_colours_text text-style-body text-style-secondary">{t.colours.text[locale]}</p>
       <div class="product_colours_grid">
         {t.colours.items.map(([name, img]) => (
           <ProductCard href={site.telegram} title={name[locale]} meta={t.colours.stock[locale]} image={img} ratio="228 / 432" target="_blank" rel="noopener" />
@@ -166,7 +166,7 @@ const lp = (p: string) => localePath(locale, p);
         <div class="product_colours_custom">
           <div class="product_colours_custom-card">
             <p class="heading-style-h3 product_pre">{t.colours.customTitle[locale]}</p>
-            <p class="text-style-body">{t.colours.customText[locale]}</p>
+            <p class="text-style-body text-style-secondary">{t.colours.customText[locale]}</p>
             <Button href={site.telegram} external variant="primary" label={t.colours.customCta[locale]} />
           </div>
           <span class="global_product-card_info">
@@ -338,6 +338,7 @@ const lp = (p: string) => localePath(locale, p);
   }
 
   .product_gallery_image figcaption {
+    color: color-mix(in srgb, currentColor 60%, transparent);
     position: absolute;
     left: var(--_sizes---spacing--xxsmall);
     bottom: var(--_sizes---spacing--xxsmall);

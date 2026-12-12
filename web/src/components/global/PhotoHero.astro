@@ -37,7 +37,7 @@ const trail = [{ label: C.home[locale], href: localePath(locale, '/') }, ...crum
         ))}
       </nav>
       {subtitle && <p class="global_photo-hero_subtitle text-style-body">{subtitle}</p>}
-      {meta && <p class="text-style-label">{meta}</p>}
+      {meta && <p class="text-style-label global_photo-hero_meta">{meta}</p>}
       {cta && <Button href={cta.href} external={cta.href.startsWith('http')} variant="primary" label={cta.label} fullMobile />}
     </div>
     <h1 class="global_photo-hero_title heading-style-h1">{title}</h1>
@@ -87,6 +87,10 @@ const trail = [{ label: C.home[locale], href: localePath(locale, '/') }, ...crum
 
   .global_photo-hero_crumbs {
     opacity: 0.75;
+  }
+
+  .global_photo-hero_meta {
+    color: color-mix(in srgb, currentColor 75%, transparent);
   }
 
   .global_photo-hero_subtitle {

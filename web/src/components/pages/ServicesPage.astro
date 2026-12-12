@@ -41,7 +41,7 @@ const markers = ['is-square', 'is-circle', 'is-triangle'];
   </Section>
 
   <Section label={t.equipment.label[locale]} title={t.equipment.title[locale]}>
-    <p class="services_equipment_intro text-style-body">{t.equipment.text[locale]}</p>
+    <p class="services_equipment_intro text-style-body text-style-secondary">{t.equipment.text[locale]}</p>
     <div class="services_equipment_grid">
       {t.equipment.items.map(([fig, img, name, meta, desc], i) => (
         <article class="services_equipment_card">
@@ -54,7 +54,7 @@ const markers = ['is-square', 'is-circle', 'is-triangle'];
             <h3 class="text-style-body">{name[locale]}</h3>
             <p class="text-style-label text-style-muted">{pad(i + 1)} · {meta[locale]}</p>
           </div>
-          <p class="text-style-body services_equipment_desc">{desc[locale]}</p>
+          <p class="text-style-body text-style-secondary services_equipment_desc">{desc[locale]}</p>
         </article>
       ))}
     </div>

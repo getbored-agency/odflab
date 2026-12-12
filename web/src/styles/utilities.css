@@ -121,6 +121,8 @@
 }
 
 .text-style-muted { color: var(--_theme---base--text-muted); }
+/* secondary copy (Figma: text at 70%) — works on any theme, since it fades the inherited colour */
+.text-style-secondary { color: color-mix(in srgb, currentColor 70%, transparent); }
 .text-style-balance { text-wrap: balance; }
 .text-style-pretty { text-wrap: pretty; }
 .text-style-nowrap { white-space: nowrap; }

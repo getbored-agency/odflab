@@ -60,9 +60,14 @@ const { href, title, meta, description, image, theme = 'light', ratio = '346 / 4
     gap: var(--_sizes---spacing--xtiny);
   }
 
+  .global_category-card_meta {
+    color: color-mix(in srgb, currentColor 75%, transparent);
+  }
+
   .global_category-card_description {
     margin-top: var(--_sizes---spacing--xtiny);
     max-width: 48ch;
+    color: color-mix(in srgb, currentColor 85%, transparent);
   }
 
   .global_category-card.is-dark {
