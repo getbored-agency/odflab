@@ -112,12 +112,12 @@ import Figure from '../global/Figure.astro';
         <svg viewBox="0 0 465 560" class="product_size_dims">
           <g stroke="#222e3b" stroke-width="1.2" fill="none">
             <path d="M120 278H316M120 272v12M316 272v12" />
-            <path d="M435 202V467M429 202h12M429 467h12" />
+            <path d="M424 202V467M418 202h12M418 467h12" />
             <path d="M315 211L410 462M310 214l10-5M405 465l10-5" />
           </g>
           <g font-family="Sofia Sans, sans-serif" font-size="11" font-weight="500" text-anchor="middle">
             <circle cx="218" cy="297" r="11" fill="#222e3b" /><text x="218" y="301" fill="#f9fafa">A</text>
-            <circle cx="455" cy="397" r="11" fill="#222e3b" /><text x="455" y="401" fill="#f9fafa">B</text>
+            <circle cx="424" cy="397" r="11" fill="#222e3b" /><text x="424" y="401" fill="#f9fafa">B</text>
             <circle cx="367" cy="279" r="11" fill="#222e3b" /><text x="367" y="283" fill="#f9fafa">C</text>
           </g>
         </svg>
@@ -430,6 +430,8 @@ import Figure from '../global/Figure.astro';
 
   .product_size_table-wrap {
     grid-column: 2 / span 2;
+    /* the drawing is a framed panel: keep the table 24px away from it (gutter 8 + 16) */
+    padding-left: var(--_sizes---spacing--xxsmall);
     display: flex;
     flex-direction: column;
     gap: var(--_sizes---spacing--xsmall);
@@ -637,6 +639,10 @@ import Figure from '../global/Figure.astro';
     .product_size_table-wrap,
     .product_fabric_specs {
       grid-column: 1 / -1;
+    }
+
+    .product_size_table-wrap {
+      padding-left: 0;
     }
 
     .product_colours_text {

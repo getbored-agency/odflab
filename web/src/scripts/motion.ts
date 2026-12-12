@@ -105,7 +105,10 @@ function render() {
   if (footerInner) {
     const top = footerTop - y;
     const visible = Math.min(footerHeight, vh); // what can be on screen at once
-    const p = Math.min(1, Math.max(0, (vh - top) / visible)); // 0 → 1 while revealing
+    // 0 → 1 over the WHOLE way the footer travels (from its top entering the screen to the page end).
+    // One constant rate, so the content never changes speed half-way — on a footer taller than the
+    // screen the old "0 → 1 over one screen" made the scroll feel like it sped up once <main> had left.
+    const p = Math.min(1, Math.max(0, (vh - top) / footerHeight));
     const shift = (1 - p) * visible * -0.45;
     footerInner.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
   }
