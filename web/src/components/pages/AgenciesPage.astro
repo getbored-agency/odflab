@@ -23,7 +23,13 @@ const locale = getLocale(Astro.url);
     </CardGrid>
   </Section>
   <Section theme="grey" label={t.howLabel[locale]} title={t.howTitle[locale]}>
-    <KeyRows rows={t.how.map(([k, v]) => ({ key: k[locale], value: v[locale] }))} />
+    <KeyRows
+      rows={t.how.map(([k, v]) => {
+        // '01 Brief' → number and title in their own columns
+        const [num, ...rest] = k[locale].split(' ');
+        return { key: num, title: rest.join(' '), value: v[locale] };
+      })}
+    />
   </Section>
   <HomeFaq items={faq} />
 </BaseLayout>

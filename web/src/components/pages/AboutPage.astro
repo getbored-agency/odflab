@@ -146,6 +146,9 @@ const H = 1900;
 </BaseLayout>
 
 <script>
+  import { detailsAccordion } from '../../scripts/accordion';
+  document.querySelectorAll<HTMLElement>('.about_pillars_accordion').forEach(detailsAccordion);
+
   document.querySelectorAll<HTMLElement>('[data-pillars]').forEach((root) => {
     const words = [...root.querySelectorAll<HTMLElement>('[data-pillar]')];
     let i = 0;
@@ -199,8 +202,9 @@ const H = 1900;
   .about_statement_row > :last-child { text-align: right; }
 
   .about_statement_text {
-    max-width: 36ch;
+    max-width: 72ch; /* two or three lines instead of five */
     margin: 0 auto;
+    text-wrap: balance;
   }
 
   .about_statement_logo {
@@ -479,7 +483,12 @@ const H = 1900;
       transform: rotate(90deg);
     }
 
-    .about_pillars_item[open] .about_pillars_toggle::after {
+    .about_pillars_item.is-closing .about_pillars_body {
+      opacity: 0;
+      transition: opacity 0.18s linear;
+    }
+
+    .about_pillars_item[open]:not(.is-closing) .about_pillars_toggle::after {
       transform: rotate(0deg);
     }
 

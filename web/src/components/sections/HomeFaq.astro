@@ -39,43 +39,8 @@ const { items } = Astro.props;
 </section>
 
 <script>
-  // Smooth accordion: animate the <details> height on open / close, one item open at a time.
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
-
-  document.querySelectorAll<HTMLElement>('.home_faq_list').forEach((list) => {
-    const items = [...list.querySelectorAll<HTMLDetailsElement>('details')];
-    // the native name="" group closes siblings instantly — we close them ourselves, animated
-    if (!reduced) items.forEach((d) => d.removeAttribute('name'));
-    const running = new WeakMap<HTMLDetailsElement, Animation>();
-
-    const animate = (d: HTMLDetailsElement, open: boolean) => {
-      running.get(d)?.cancel();
-      const from = d.offsetHeight;
-      d.open = open;
-      const to = d.offsetHeight;
-      if (!open) d.open = true; // keep the answer rendered while it collapses
-      d.classList.toggle('is-closing', !open);
-      d.style.overflow = 'hidden';
-      const a = d.animate({ height: [`${from}px`, `${to}px`] }, { duration: 380, easing: EASE });
-      running.set(d, a);
-      a.onfinish = () => {
-        d.open = open;
-        d.classList.remove('is-closing');
-        d.style.overflow = '';
-      };
-    };
-
-    items.forEach((d) =>
-      d.querySelector('summary')?.addEventListener('click', (e) => {
-        if (reduced) return;
-        e.preventDefault();
-        const opening = !d.open || d.classList.contains('is-closing');
-        if (opening) items.forEach((o) => o !== d && o.open && !o.classList.contains('is-closing') && animate(o, false));
-        animate(d, opening);
-      }),
-    );
-  });
+  import { detailsAccordion } from '../../scripts/accordion';
+  document.querySelectorAll<HTMLElement>('.home_faq_list').forEach(detailsAccordion);
 </script>
 
 <style>
