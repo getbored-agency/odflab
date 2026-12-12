@@ -102,6 +102,22 @@ const current = Astro.url.pathname;
   menu?.querySelector('[data-menu-close]')?.addEventListener('click', () => menu.close());
   menu?.addEventListener('close', () => openBtn?.setAttribute('aria-expanded', 'false'));
 
+  // fixed header: light bar after the first scroll (the on-photo header drops its dark theme then)
+  const navbar = document.querySelector<HTMLElement>('[data-navbar]');
+  if (navbar) {
+    const onPhoto = navbar.classList.contains('is-on-photo');
+    let scrolled: boolean | null = null;
+    const sync = () => {
+      const now = window.scrollY > 16;
+      if (now === scrolled) return;
+      scrolled = now;
+      navbar.classList.toggle('is-scrolled', now);
+      if (onPhoto) navbar.classList.toggle('is-theme-dark', !now);
+    };
+    window.addEventListener('scroll', sync, { passive: true });
+    sync();
+  }
+
   // close the language dropdown on outside click
   document.addEventListener('click', (e) => {
     document.querySelectorAll<HTMLDetailsElement>('.global_navbar_lang[open]').forEach((d) => {
@@ -111,12 +127,23 @@ const current = Astro.url.pathname;
 </script>
 
 <style>
+  /* fixed: transparent over the top of the page, a light bar once the page has scrolled */
   .global_navbar {
-    position: absolute;
+    position: fixed;
     inset: 0 0 auto 0;
     z-index: 50;
     padding: var(--_sizes---spacing--xxsmall) var(--_sizes---grid--global-padding);
     color: var(--_theme---base--text);
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color var(--_motion---duration--fast) var(--_motion---ease),
+      border-color var(--_motion---duration--fast) var(--_motion---ease),
+      color var(--_motion---duration--fast) var(--_motion---ease);
+  }
+
+  .global_navbar.is-scrolled {
+    background: var(--_theme---base--background);
+    border-bottom-color: var(--_theme---base--border);
   }
 
   .global_navbar_inner {

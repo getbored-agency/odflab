@@ -127,8 +127,19 @@ html.m-pending :is(.text-style-display, .heading-style-h1, .heading-style-h2, .h
   visibility: hidden;
 }
 
+/* real letters stay in the flow but are not painted; the random glyphs are drawn on top of them */
 .m-scramble_front {
-  color: color-mix(in srgb, currentColor 45%, transparent);
+  position: relative;
+  -webkit-text-fill-color: transparent;
+}
+
+.m-scramble_front::after {
+  content: attr(data-g);
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: pre;
+  -webkit-text-fill-color: color-mix(in srgb, currentColor 45%, transparent);
 }
 
 .m-scramble_rest {

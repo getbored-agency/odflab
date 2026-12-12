@@ -217,7 +217,13 @@ function tick(now: number) {
     const end = Math.min(text.length, pos + WINDOW);
     job.done.nodeValue = text.slice(0, pos);
     // new random glyphs every other frame (~30 fps) — reads as a flicker, not as noise
-    if (job.frame++ % 2 === 0) job.front.textContent = [...text.slice(pos, end)].map(glyph).join('');
+    // The window keeps the REAL letters in the flow (invisible) and shows the random glyphs as an
+    // overlay (::after reads data-g), so the layout is the final one from the first frame:
+    // no re-wrapping, no change of the page height while it runs.
+    const real = text.slice(pos, end);
+    if (job.front.firstChild) (job.front.firstChild as Text).nodeValue = real;
+    else job.front.textContent = real;
+    if (job.frame++ % 2 === 0) job.front.dataset.g = [...real].map(glyph).join('');
     job.rest.textContent = text.slice(end);
   }
   if (jobs.size) requestAnimationFrame(tick);
@@ -229,7 +235,7 @@ function scramble(el: HTMLElement) {
     el.classList.add('is-in');
     return;
   }
-  // resolved letters · scrambling window · the rest (kept in the flow, invisible → no reflow while it runs)
+  // resolved letters · scrambling window · the rest — all three hold the real text, so nothing reflows
   const done = document.createTextNode('');
   const front = document.createElement('span');
   front.className = 'm-scramble_front';

@@ -162,7 +162,7 @@ import Figure from '../global/Figure.astro';
       <p class="product_colours_text text-style-body text-style-secondary">{t.colours.text[locale]}</p>
       <div class="product_colours_grid">
         {t.colours.items.map(([name, img]) => (
-          <ProductCard href={site.telegram} title={name[locale]} meta={t.colours.stock[locale]} image={img} ratio="228 / 432" target="_blank" rel="noopener" />
+          <ProductCard href={site.telegram} title={name[locale]} meta={t.colours.stock[locale]} image={img} ratio="3 / 4" target="_blank" rel="noopener" />
         ))}
         <div class="product_colours_custom">
           <div class="product_colours_custom-card">
@@ -498,7 +498,7 @@ import Figure from '../global/Figure.astro';
   }
 
   .product_colours_custom-card {
-    aspect-ratio: 228 / 432;
+    aspect-ratio: 3 / 4; /* same as the product photos (864×1152), so nothing is cropped */
     display: flex;
     flex-direction: column;
     justify-content: space-between;
