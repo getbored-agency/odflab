@@ -91,13 +91,14 @@ const markers = ['is-square', 'is-circle', 'is-triangle'];
 
   .services_express_note {
     max-width: 40ch;
-    opacity: 0.6;
+    color: color-mix(in srgb, currentColor 60%, transparent);
   }
 
   .services_express_step {
     display: flex;
     flex-direction: column;
-    gap: var(--_sizes---spacing--xsmall);
+    /* inside a step: title → text 8, day label → title 16; steps themselves sit further apart */
+    gap: var(--_sizes---spacing--xtiny);
     padding-top: var(--_sizes---spacing--xxsmall);
     border-top: 1px solid var(--_swatches---base--white);
   }
@@ -106,6 +107,7 @@ const markers = ['is-square', 'is-circle', 'is-triangle'];
     display: flex;
     align-items: center;
     gap: var(--_sizes---spacing--xtiny);
+    margin-bottom: var(--_sizes---spacing--xtiny);
   }
 
   .services_express_marker {
@@ -118,7 +120,7 @@ const markers = ['is-square', 'is-circle', 'is-triangle'];
   .services_express_marker.is-triangle { clip-path: polygon(0 0, 100% 0, 0 100%); }
 
   .services_express_text {
-    opacity: 0.6;
+    color: color-mix(in srgb, currentColor 60%, transparent);
     max-width: 32ch;
   }
 
