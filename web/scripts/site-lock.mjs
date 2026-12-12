@@ -2,9 +2,10 @@
  * Site lock — runs after `astro build` (see package.json "build").
  *
  * Adds a Vercel Edge Middleware to the build output that sits in front of EVERY route,
- * including the prerendered pages and static files, and asks for HTTP Basic auth.
+ * including the prerendered pages and static files, and shows the holding screen
+ * (Telegram button + password field) from scripts/site-gate.js.
  *
- *   SITE_PASSWORD  set in Vercel → the site asks for it (any username)
+ *   SITE_PASSWORD  set in Vercel → visitors see the holding screen until they enter it
  *   not set        → the site is open (delete the variable to launch, then redeploy)
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -12,29 +13,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 const out = new URL('../.vercel/output/', import.meta.url);
 const fn = new URL('functions/_site-lock.func/', out);
 
-const handler = `export default function middleware(request) {
-  const password = process.env.SITE_PASSWORD;
-  const pass = () => new Response(null, { headers: { 'x-middleware-next': '1' } });
-  if (!password) return pass();
-
-  const header = request.headers.get('authorization') || '';
-  if (header.startsWith('Basic ')) {
-    try {
-      const decoded = atob(header.slice(6));
-      if (decoded.slice(decoded.indexOf(':') + 1) === password) return pass();
-    } catch {}
-  }
-
-  return new Response('Password required', {
-    status: 401,
-    headers: {
-      'WWW-Authenticate': 'Basic realm="ODF Lab", charset="UTF-8"',
-      'Cache-Control': 'no-store',
-      'X-Robots-Tag': 'noindex',
-    },
-  });
-}
-`;
+// the middleware itself lives in scripts/site-gate.js (so it can be read and tested as a normal module)
+const handler = await readFile(new URL('./site-gate.js', import.meta.url), 'utf8');
 
 await mkdir(fn, { recursive: true });
 await writeFile(new URL('index.js', fn), handler);
