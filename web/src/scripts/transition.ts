@@ -7,7 +7,7 @@
  */
 import gsap from 'gsap';
 import { swapFunctions } from 'astro:transitions/client';
-import { reduced, setBusy } from './page';
+import { lite, reduced, setBusy } from './page';
 
 const DURATION = 0.9;
 const EASE = 'power3.inOut';
@@ -41,7 +41,7 @@ document.addEventListener('astro:before-swap', (event) => {
     const doc = e.newDocument;
 
     // 1. keep the old page on screen exactly where it is scrolled to
-    if (!reduced) {
+    if (!reduced && !lite) {
       const scrollY = window.scrollY;
       ghost = document.createElement('div');
       ghost.className = 'global_page-ghost';
@@ -66,6 +66,32 @@ document.addEventListener('astro:before-swap', (event) => {
   };
 });
 
+/*
+ * The new page is shown only when it is ready to be looked at: fonts in, the images of its first
+ * screen loaded and decoded. Until then the old page stays on screen (it is the ghost). Capped, so a
+ * slow image never holds the navigation hostage.
+ */
+const MAX_WAIT = 1500;
+
+function settled(page: Element[]) {
+  const vh = window.innerHeight;
+  const images = page
+    .flatMap((el) => [...el.querySelectorAll('img')])
+    .filter((img) => {
+      const r = img.getBoundingClientRect();
+      return r.width > 0 && r.bottom > 0 && r.top < vh * 1.25;
+    });
+  const decoded = images.map((img) => {
+    img.loading = 'eager';
+    return img.decode().catch(() => {});
+  });
+  const all = Promise.all([document.fonts?.ready, ...decoded]);
+  const cap = new Promise((resolve) => setTimeout(resolve, MAX_WAIT));
+  // two frames on top: style and layout of the new DOM are done before anything starts to move
+  const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  return Promise.race([all, cap]).then(frames);
+}
+
 document.addEventListener('astro:after-swap', () => {
   const cleanup = () => {
     ghost?.remove();
@@ -74,13 +100,26 @@ document.addEventListener('astro:after-swap', () => {
     // next frame: the page is back in its natural place (no transform), so scroll triggers measure correctly
     requestAnimationFrame(() => setBusy(false));
   };
-  if (!ghost) return cleanup();
+  if (reduced) return cleanup();
 
   // the new page only — the old <main> and footer now live inside the ghost
-  const page = [...document.querySelectorAll('.main-wrapper, .global_footer')].filter((el) => !ghost!.contains(el));
-  gsap
-    .timeline({ defaults: { duration: DURATION, ease: EASE }, onComplete: cleanup })
-    .fromTo(page, { y: () => -window.innerHeight }, { y: 0, clearProps: 'transform' }, 0)
-    .to(ghost, { y: () => window.innerHeight }, 0)
-    .to(ghost.querySelector('.global_page-ghost_shade'), { opacity: 0.6 }, 0);
+  const page = [...document.querySelectorAll('.main-wrapper, .global_footer')].filter((el) => !ghost?.contains(el));
+
+  // phones: a plain fade — no second full-page layer to composite
+  if (!ghost) {
+    gsap.set(page, { autoAlpha: 0 });
+    settled(page).then(() => gsap.to(page, { autoAlpha: 1, duration: 0.35, ease: 'power2.out', clearProps: 'opacity,visibility', onComplete: cleanup }));
+    return;
+  }
+
+  // desktop: the new page waits, laid out, under the ghost; then both move
+  const current = ghost;
+  settled(page).then(() => {
+    gsap.set([page, current], { willChange: 'transform' });
+    gsap
+      .timeline({ defaults: { duration: DURATION, ease: EASE }, onComplete: cleanup })
+      .fromTo(page, { y: () => -window.innerHeight }, { y: 0, clearProps: 'transform,willChange' }, 0)
+      .to(current, { y: () => window.innerHeight }, 0)
+      .to(current.querySelector('.global_page-ghost_shade'), { opacity: 0.6 }, 0);
+  });
 });

@@ -9,12 +9,12 @@
  *   svg[data-figure]           blueprint draws in (CSS, toggled here)
  *
  * Everything scroll-bound is a ScrollTrigger, created per page (onPage) and killed when the page
- * is left. Touch devices keep native scroll. Nothing runs with prefers-reduced-motion.
+ * is left. Touch devices keep native scroll and only the fades (see `lite` in page.ts). Nothing runs with prefers-reduced-motion.
  */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { onPage, onReady, reduced } from './page';
+import { lite, onPage, onReady, reduced } from './page';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -119,8 +119,8 @@ onPage(() => {
   const root = document.documentElement;
   if (reduced) return root.classList.remove('m-pending');
 
-  /* parallax */
-  document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
+  /* parallax (desktop only: scrubbed transforms on big photos are what phones choke on) */
+  if (!lite) document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
     const box = el.parentElement ?? el;
     const speed = parseFloat(el.dataset.parallaxSpeed ?? '0.3');
     const range = () => speed * box.offsetHeight * 0.5;
@@ -130,7 +130,7 @@ onPage(() => {
   /* footer: one constant rate over the whole way it travels, small amplitude so its top stays readable */
   const footer = document.querySelector<HTMLElement>('[data-footer-reveal]');
   const footerInner = footer?.querySelector<HTMLElement>('[data-footer-reveal-inner]');
-  if (footer && footerInner) {
+  if (footer && footerInner && !lite) {
     gsap.fromTo(
       footerInner,
       { y: () => Math.min(footer.offsetHeight, window.innerHeight) * -0.12 },
@@ -141,7 +141,8 @@ onPage(() => {
   /* reveals */
   const candidates = [...document.querySelectorAll<HTMLElement>(SCRAMBLE_SEL)].filter((el) => !el.closest(SKIP));
   // scramble only plain-text elements (a single text node); anything with markup inside just fades
-  const scrambled = candidates.filter((el) => el.childNodes.length === 1 && el.firstChild!.nodeType === Node.TEXT_NODE && !el.closest('[data-reveal="clip"]'));
+  // phones: no per-frame text work — everything just fades
+  const scrambled = lite ? [] : candidates.filter((el) => el.childNodes.length === 1 && el.firstChild!.nodeType === Node.TEXT_NODE && !el.closest('[data-reveal="clip"]'));
   const plain = new Set(scrambled);
   const fadeSel = `${FADE_SEL}, ${SCRAMBLE_SEL}`;
   // outermost matches only, so nested text doesn't fade twice
@@ -162,7 +163,12 @@ onPage(() => {
     });
     scrambled.forEach((el) => ScrollTrigger.create({ trigger: el, start: START, once: true, onEnter: () => scramble(el) }));
     toggled.forEach((el) => ScrollTrigger.create({ trigger: el, start: START, once: true, onEnter: () => el.classList.add('is-in') }));
-    ScrollTrigger.refresh();
+    // triggers above (footer, reveals) were created before / after pinned sections in no fixed order:
+    // sort them by position so the pin spacing is counted for everything below it
+    requestAnimationFrame(() => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    });
   });
 });
 

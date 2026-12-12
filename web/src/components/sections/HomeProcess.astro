@@ -85,6 +85,23 @@ const pad = (n: number) => String(n).padStart(2, '0');
       const mm = gsap.matchMedia();
       mm.add('(min-width: 992px) and (prefers-reduced-motion: no-preference)', () => {
         section.classList.add('is-pinned');
+        // the pinned block (header, cards, bar) has to fit between the fixed header and the bottom
+        // of the screen: measure what is not photo and give the photo the height that is left
+        const sticky = section.querySelector<HTMLElement>('.home_process_sticky')!;
+        const component = section.querySelector<HTMLElement>('.home_process_component')!;
+        const photo = cards[0].querySelector<HTMLElement>('.home_process_card-image')!;
+        const fit = () => {
+          section.style.removeProperty('--process-card-width');
+          for (let pass = 0; pass < 2; pass++) {
+            const cs = getComputedStyle(sticky);
+            const free = sticky.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+            const rest = component.scrollHeight - photo.offsetHeight;
+            const ratio = photo.offsetWidth / photo.offsetHeight;
+            section.style.setProperty('--process-card-width', `${Math.max(180, (free - rest) * ratio)}px`);
+          }
+        };
+        fit();
+        ScrollTrigger.addEventListener('refreshInit', fit);
         const tween = gsap.to(track, {
           x: () => -distance(),
           ease: 'none',
@@ -101,6 +118,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
         pin = tween.scrollTrigger!;
         render(0);
         return () => {
+          ScrollTrigger.removeEventListener('refreshInit', fit);
+          section.style.removeProperty('--process-card-width');
           pin = null;
           section.classList.remove('is-pinned');
           gsap.set(track, { clearProps: 'transform' });
@@ -139,12 +158,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
     padding-bottom: var(--_sizes---section-padding--large);
   }
 
-  /* pinned: the whole block (header, cards, progress bar) must fit one screen,
-     so the card width follows the viewport height on short / wide screens */
+  /* pinned: the whole block (header, cards, progress bar) fits one screen below the fixed header;
+     the card width follows the free height (--process-card-width, measured in the script) */
   .home_process_section.is-pinned .home_process_sticky {
     height: 100svh;
-    padding-top: var(--_sizes---section-padding--medium);
-    padding-bottom: var(--_sizes---section-padding--medium);
+    padding-top: calc(var(--_sizes---navbar--height) + var(--_sizes---spacing--xsmall));
+    padding-bottom: var(--_sizes---spacing--small);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -152,8 +171,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
 
   .home_process_section.is-pinned .home_process_card {
-    /* 27rem ≈ everything except the photo: paddings, header, number, title, text, gaps, bar */
-    width: min(38.889vw, max(16rem, (100svh - 27rem) * 1.4));
+    width: min(38.889vw, var(--process-card-width, 38.889vw));
   }
 
   .home_process_component {

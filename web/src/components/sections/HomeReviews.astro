@@ -93,6 +93,56 @@ const pad = (n: number) => String(n).padStart(2, '0');
       prev?.addEventListener('click', () => go(-1));
       next?.addEventListener('click', () => go(1));
       viewport.addEventListener('scroll', update, { passive: true });
+
+      /* mouse: grab the cards and drag (touch already scrolls natively) */
+      let startX = 0;
+      let startLeft = 0;
+      let dragging = false;
+      let moved = false;
+
+      const nearest = () => {
+        const left = viewport.scrollLeft;
+        return slides.reduce((best, s) => (Math.abs(s.offsetLeft - slides[0].offsetLeft - left) < Math.abs(best.offsetLeft - slides[0].offsetLeft - left) ? s : best), slides[0]);
+      };
+
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startLeft = viewport.scrollLeft;
+      });
+
+      window.addEventListener(
+        'pointermove',
+        (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - startX;
+          if (!moved && Math.abs(dx) < 6) return;
+          if (!moved) {
+            moved = true;
+            viewport.classList.add('is-dragging'); // snap off while the hand moves the track
+          }
+          viewport.scrollLeft = startLeft - dx;
+        },
+        { signal },
+      );
+
+      const release = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (!moved) return;
+        const target = nearest();
+        viewport.scrollTo({ left: target.offsetLeft - slides[0].offsetLeft, behavior: 'smooth' });
+        // snap back on once the glide has landed, otherwise it would jump there at once
+        setTimeout(() => viewport.classList.remove('is-dragging'), 450);
+      };
+      window.addEventListener('pointerup', release, { signal });
+      window.addEventListener('pointercancel', release, { signal });
+
+      // a drag is not a click on the card's button
+      viewport.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+      viewport.addEventListener('dragstart', (e) => e.preventDefault());
       window.addEventListener('resize', update, { signal });
       update();
     });
@@ -124,6 +174,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .home_reviews_viewport::-webkit-scrollbar {
     display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .home_reviews_viewport {
+      cursor: grab;
+      user-select: none;
+    }
+
+    .home_reviews_viewport.is-dragging {
+      cursor: grabbing;
+      scroll-snap-type: none;
+    }
   }
 
   .home_reviews_track {
