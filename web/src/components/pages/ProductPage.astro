@@ -35,7 +35,7 @@ import Figure from '../global/Figure.astro';
           <div class="product_gallery" data-gallery>
             <div class="product_gallery_track" data-gallery-track>
               {gallery.map((src, i) => (
-                <figure class:list={['product_gallery_image', `is-${i}`]} data-reveal="clip">
+                <figure class:list={['product_gallery_image', `is-${i}`]} data-reveal="clip" data-vt-hero={i === 0 ? '' : undefined}>
                   <img src={src} alt={i === 0 ? product.title[locale] : ''} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
                   <figcaption class:list={['text-style-label', i >= 2 && 'is-light']}>{t.captions[i]?.[locale]}</figcaption>
                 </figure>

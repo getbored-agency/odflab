@@ -277,7 +277,8 @@ function initReveal() {
   const plain = new Set(scrambled);
   // outermost matches only, so nested text doesn't fade twice
   const fadeSel = `${FADE_SEL}, ${SCRAMBLE_SEL}`;
-  const faded = [...document.querySelectorAll<HTMLElement>(fadeSel)].filter((el) => !plain.has(el) && !el.closest(SKIP) && !el.parentElement?.closest(fadeSel));
+  // the page-transition hero arrives through the morph — it must not fade in again afterwards
+  const faded = [...document.querySelectorAll<HTMLElement>(fadeSel)].filter((el) => !plain.has(el) && !el.closest(SKIP) && !el.parentElement?.closest(fadeSel) && !el.matches('[data-vt-hero]'));
   const rules = [...document.querySelectorAll<HTMLElement>(RULE_SEL)];
 
   scrambled.forEach((el) => el.classList.add('m-scramble'));

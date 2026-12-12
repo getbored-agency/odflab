@@ -81,9 +81,9 @@ const t = home.hero;
     gap: var(--_sizes---grid--gutter);
   }
 
-  /* one line on desktop: "MADE TO BE WORN" */
+  /* no width cap: "MADE TO BE WORN" fits in one line, longer translations wrap into balanced lines */
   .home_hero_title {
-    white-space: nowrap;
+    text-wrap: balance;
   }
 
   .home_hero_since {
@@ -93,7 +93,6 @@ const t = home.hero;
 
   @media (max-width: 991px) {
     .home_hero_title {
-      white-space: normal;
       max-width: 11ch; /* "MADE TO BE / WORN" @834 */
     }
 
