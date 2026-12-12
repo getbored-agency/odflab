@@ -189,6 +189,7 @@ if (!reduced) {
 const SCRAMBLE_SEL = '.text-style-display, .heading-style-h1, .heading-style-h2, .heading-style-h3, .text-style-label, [data-type]';
 const FADE_SEL = '.text-style-body, .text-style-emph, blockquote, [data-fade], [data-reveal="clip"]';
 const RULE_SEL = '[data-reveal="rule"]';
+const FIGURE_SEL = 'svg[data-figure]';
 const SKIP = 'button, .g_button, nav, .global_navbar, dialog, [data-no-reveal], summary *';
 
 const GLYPHS = 'ABCDEFGHJKLMNPRSTUVXYZ0123456789/+=-_';
@@ -264,7 +265,9 @@ function initReveal() {
 
   scrambled.forEach((el) => el.classList.add('m-scramble'));
   faded.forEach((el) => el.classList.add('m-fade'));
+  const figs = [...document.querySelectorAll<HTMLElement>(FIGURE_SEL)];
   rules.forEach((el) => el.classList.add('m-rule'));
+  figs.forEach((el) => el.classList.add('m-figure'));
   root.classList.remove('m-pending');
 
   const io = new IntersectionObserver(
@@ -279,7 +282,7 @@ function initReveal() {
     },
     { rootMargin: '0px 0px -8% 0px', threshold: 0 },
   );
-  [...scrambled, ...faded, ...rules].forEach((el) => io.observe(el));
+  [...scrambled, ...faded, ...rules, ...figs].forEach((el) => io.observe(el));
 }
 
 // with the intro loader on screen, start the reveals when it opens

@@ -23,6 +23,7 @@ const similar = products.filter((p) => p.slug !== product.slug).slice(0, 4);
 const gallery = [product.image, ...(product.gallery?.length ? product.gallery : ['/images/p-grey.webp', '/images/photo-label.webp', '/images/photo-sewing.webp'])].slice(0, 4);
 const metaLine = `${product.meta[locale]} · ${locale === 'en' ? 'from 30 pcs' : locale === 'uk' ? 'від 30 шт' : 'от 30 шт'}`;
 const lp = (p: string) => localePath(locale, p);
+import Figure from '../global/Figure.astro';
 ---
 
 <BaseLayout title={`${product.title[locale]} — ODF Lab`} description={t.description[locale]} headerTheme="on-light" image={product.image}>
@@ -105,7 +106,7 @@ const lp = (p: string) => localePath(locale, p);
         <span class="product_size_fig text-style-label">FIG.01</span>
         <span class="product_size_fig is-right text-style-label">[ {product.title.en.toUpperCase()} · FRONT ]</span>
         <div class="product_size_stage">
-        <img src="/images/fig-flat.webp" alt="" loading="lazy" />
+        <Figure src="/images/fig-flat.webp" class="product_size_figure" />
         <svg viewBox="0 0 465 560" class="product_size_dims">
           <g stroke="#222e3b" stroke-width="1.2" fill="none">
             <path d="M120 278H316M120 272v12M316 272v12" />
@@ -377,7 +378,7 @@ const lp = (p: string) => localePath(locale, p);
     margin-inline: auto;
   }
 
-  .product_size_drawing img {
+  .product_size_drawing :global(.product_size_figure) {
     position: absolute;
     left: 7.3%;
     top: 14%;

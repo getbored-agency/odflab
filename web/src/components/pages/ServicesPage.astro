@@ -5,6 +5,7 @@ import Section from '../global/Section.astro';
 import Button from '../global/Button.astro';
 import HomeServices from '../sections/HomeServices.astro';
 import KeyRows from '../global/KeyRows.astro';
+import Figure from '../global/Figure.astro';
 import HomeFaq from '../sections/HomeFaq.astro';
 import { site, faq, home, processSteps } from '../../data/content';
 import { servicesPage as t } from '../../data/pages';
@@ -45,10 +46,10 @@ const markers = ['is-square', 'is-circle', 'is-triangle'];
     <div class="services_equipment_grid">
       {t.equipment.items.map(([fig, img, name, meta, desc], i) => (
         <article class="services_equipment_card">
-          <div class="services_equipment_panel" data-reveal="clip">
+          <div class="services_equipment_panel">
             <span class="services_equipment_fig text-style-label">FIG.{pad(i + 1)}</span>
             <span class="services_equipment_fig is-right text-style-label">[ {fig} ]</span>
-            <img src={img} alt="" loading="lazy" decoding="async" />
+            <Figure src={img} class="services_equipment_figure" />
           </div>
           <div class="services_equipment_caption">
             <h3 class="text-style-body">{name[locale]}</h3>
@@ -156,7 +157,7 @@ const markers = ['is-square', 'is-circle', 'is-triangle'];
     overflow: hidden;
   }
 
-  .services_equipment_panel img {
+  .services_equipment_panel :global(.services_equipment_figure) {
     position: absolute;
     inset: 12.6% 4.6% 6.3%;
     width: 90.8%;

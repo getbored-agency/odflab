@@ -1,0 +1,88 @@
+---
+/*
+ * g_figure — blueprint illustration drawn as SVG (see data/figures.ts).
+ * Pass the image path from the content; when a vector figure exists it is drawn in three
+ * layers (body / tint / lines) that take the theme accent colour and animate in on scroll.
+ * Falls back to a plain <img> for images without a vector version (e.g. from the CMS).
+ */
+import { figureFor, figures } from '../../data/figures';
+
+interface Props {
+  src: string;
+  class?: string;
+}
+
+const { src, class: className } = Astro.props;
+const name = figureFor(src);
+const size = name ? figures[name] : undefined;
+const file = `/figures/${name}.svg`;
+---
+
+{
+  name && size ? (
+    <svg class:list={['g_figure', className]} viewBox={`0 0 ${size[0]} ${size[1]}`} aria-hidden="true" focusable="false" data-figure>
+      <use class="g_figure_body" href={`${file}#body`} />
+      <use class="g_figure_tint" href={`${file}#tint`} />
+      <use class="g_figure_lines" href={`${file}#lines`} />
+    </svg>
+  ) : (
+    <img class:list={['g_figure', className]} src={src} alt="" loading="lazy" decoding="async" />
+  )
+}
+
+<style is:global>
+  .g_figure {
+    display: block;
+    color: var(--_swatches---brand--accent);
+    overflow: visible;
+  }
+
+  .g_figure_body {
+    fill: var(--_swatches---base--white);
+  }
+
+  .g_figure_tint {
+    fill: currentColor;
+    opacity: 0.2;
+  }
+
+  .g_figure_lines {
+    fill: currentColor;
+  }
+
+  /* Draw-in (classes set by scripts/motion.ts): the line work wipes in along the diagonal,
+     then the shading fades up. Transitions only — nothing runs after it has settled. */
+  .g_figure.m-figure .g_figure_body,
+  .g_figure.m-figure .g_figure_tint {
+    opacity: 0;
+    transition: opacity 0.6s var(--_motion---ease-out);
+  }
+
+  .g_figure.m-figure .g_figure_lines {
+    clip-path: polygon(0 0, 0 0, 0 0);
+    transition: clip-path 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .g_figure.m-figure.is-in .g_figure_body {
+    opacity: 1;
+  }
+
+  .g_figure.m-figure.is-in .g_figure_lines {
+    /* a triangle that grows from the top-left corner until it covers the whole drawing */
+    clip-path: polygon(0 0, 220% 0, 0 220%);
+  }
+
+  .g_figure.m-figure.is-in .g_figure_tint {
+    opacity: 0.2;
+    transition-delay: 0.9s;
+  }
+
+  /* hover on the card: the shading lifts a little */
+  @media (hover: hover) {
+    :is(article, figure, a):hover > * > .g_figure.is-in .g_figure_tint,
+    :is(article, figure, a):hover > .g_figure.is-in .g_figure_tint {
+      opacity: 0.34;
+      transition-delay: 0s;
+    }
+  }
+</style>

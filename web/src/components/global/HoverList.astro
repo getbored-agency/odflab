@@ -25,6 +25,7 @@ interface Props {
 const { items, ratio = '464 / 600' } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, '0');
 const total = pad(items.length);
+import Figure from './Figure.astro';
 ---
 
 <div class="global_hover-list" data-services style={`--panel-ratio: ${ratio}`}>
@@ -46,7 +47,7 @@ const total = pad(items.length);
 
       <div class="global_hover-list_panel" id={`hl-panel-${s.slug}`} role="region" aria-labelledby={`hl-head-${s.slug}`}>
         <figure class:list={['global_hover-list_media', s.figure && 'is-figure']}>
-          <img src={s.image} alt="" loading="lazy" decoding="async" />
+          {s.figure ? <Figure src={s.image} class="global_hover-list_figure" /> : <img src={s.image} alt="" loading="lazy" decoding="async" />}
           {s.figure && <figcaption class="global_hover-list_fig-num text-style-label">FIG.{pad(i + 1)}</figcaption>}
           {s.figure && s.figTitle && <span class="global_hover-list_fig-title text-style-label">[ {s.figTitle} ]</span>}
         </figure>
@@ -197,7 +198,8 @@ const total = pad(items.length);
     object-fit: cover;
   }
 
-  .global_hover-list_media.is-figure img {
+  .global_hover-list_media.is-figure :global(.global_hover-list_figure) {
+    position: absolute;
     inset: 8% 10%;
     width: 80%;
     height: 84%;
