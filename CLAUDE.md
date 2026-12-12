@@ -1,0 +1,38 @@
+# ODF Lab — site (context for Claude Code)
+
+Merch design & production studio site. Owner writes in Russian — reply in Russian, short.
+
+## Stack
+- `web/` — Astro 7 (static + Vercel adapter for `/api/lead`), deployed to Vercel project `odflab` (team `getbored`), root dir `web`.
+- `studio/` — Sanity Studio, project `07yapcxw`, dataset `production`. `npm run seed` imports starter content.
+- Design source: Figma file `cAysrCGwYlU2jUtYGNrypD`, page "website" (each page = section with desktop 1440 / tablet 834 / mobile 402 frames), design system section "design system".
+- Work branch: `dev` (no `main` yet). Vercel auto-deploy may need the Git connection checked in project settings.
+
+## Locales
+`en` default at `/`, `uk` at `/uk/`, `ru` at `/ru/`. Routes live in `web/src/pages/[...lang]/` (`langPaths()` in `lib/paths.ts`).
+All copy: `data/content.ts` (global + home + seeds), `data/pages.ts` (inner pages), `data/catalog.ts` (products, collections, posts, long-form case/article blocks). Every string is `{ en, uk, ru }`.
+Sanity fetch in `lib/sanity.ts` falls back to these seeds when the dataset is empty/unreachable (`SANITY_OFFLINE=1` skips fetching locally).
+
+## CSS system (Timur's Webflow-derived — follow strictly)
+- `styles/tokens.css`: Figma variables → `--_swatches---*`, `--_theme---*`, `--_sizes---*`, `--_typography---*`.
+  Headings use per-mode `clamp()` (desktop 1440 / tablet ≤991 834 / mobile ≤767 402). Body/labels fixed rem. Root 16px.
+- Units: rem for spacing/sizes, clamp for headings, vw for artboard-tied decor (comment px @1440), ch for text measure, svh/dvh for screens, px only for hairlines/radii.
+- Classes: `[page]_[component]_[element]`, shared `global_*`, small UI `g_*`, modifiers `is-*`, Client-First utilities in `styles/utilities.css`. No generic names, no Tailwind.
+- Containers have no max-width (fluid like the artboard). Grid: 12 cols, margin 16, gutter 8; three main columns = 464 @1440.
+- Radius by element width (Relume rule): ≥2 per row/wide → `--_sizes---radius--main` (12/10/8); 3 per row → `small` (6/5/4); 4+ per row → `xsmall` (4/3/2). Buttons 2px. Full-screen photos: none. `CardGrid` sets `--card-radius` by columns.
+- Inner spacing must be smaller than outer spacing. Mobile: sliders ≈1.25 cards, otherwise 1 card per row; item grids 2 cols with 1/2 toggle; buttons full width. Hover sections → accordions on tablet/mobile.
+
+## Motion (`scripts/motion.ts`)
+Lenis smooth scroll; `[data-parallax]` + `data-parallax-speed`; footer reveal (`[data-footer-reveal]`); type-in reveal for headings/labels with block caret, fade for body, `[data-reveal="clip"]` image wipe, `[data-reveal="rule"]`; cross-document view-transition scan. All off with prefers-reduced-motion.
+
+## Components
+`components/global/`: Button, Icon, Header (burger dialog on ≤991), Footer, Section, SectionHeader, PageHero, PhotoHero, CardGrid, CategoryCard, ProductCard, Toolbar (search/chips/sort/view, filters `[data-item]` inside `[data-filter-root]`), HoverList, KeyRows, Prose, Pagination, SliderNav.
+`components/sections/Home*.astro` — home; `components/pages/*Page.astro` — inner pages.
+
+## Verify before pushing
+`cd web && SANITY_OFFLINE=1 npx astro build`, then screenshot 1440 / 834 / 402 and compare with Figma frames.
+
+## Open items
+- Placeholder content (client logos, reviews, case stories except "community-drop", articles except "screen-print-vs-dtf", product data) — replace via Sanity.
+- `/docs/*.pdf` files don't exist yet.
+- Lead form UI not built (API `/api/lead` → Telegram via `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`).
