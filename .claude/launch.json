@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["astro", "dev", "--root", "web", "--port", "4321"],
+      "env": { "SANITY_OFFLINE": "1" },
+      "port": 4321
+    }
+  ]
+}

@@ -291,27 +291,45 @@ html.is-loaded .global_loader_curtain.is-bottom {
 }
 
 /* =========================================================
-   Page transition (scripts/transition.ts, GSAP): the old page stays on screen as a fixed "ghost"
-   layer and is pushed down while the new page slides in from the top.
+   Page transition (scripts/transition.ts, GSAP): a curtain of two flat layers closes over the
+   old page, the new one is swapped in behind it, the curtain leaves upwards.
    ========================================================= */
-.global_page-ghost {
+.global_curtain {
   position: fixed;
   inset: 0;
-  z-index: 40; /* under the fixed header (50) */
+  z-index: 200; /* above the fixed header */
   overflow: hidden;
-  background: var(--_theme---base--background);
+  visibility: hidden;
   pointer-events: none;
 }
 
-.global_page-ghost_inner {
-  will-change: transform;
+.global_curtain.is-active {
+  visibility: visible;
+  pointer-events: auto; /* nothing underneath is clickable while it is closed */
 }
 
-.global_page-ghost_shade {
+.global_curtain_accent,
+.global_curtain_panel {
   position: absolute;
   inset: 0;
+  will-change: transform; /* position is GSAP's (yPercent); hidden until .is-active */
+}
+
+.global_curtain_accent {
+  background: var(--_swatches---brand--accent);
+}
+
+.global_curtain_panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: var(--_swatches---brand--dark);
-  opacity: 0;
+  color: var(--_swatches---brand--light);
+}
+
+.global_curtain_panel svg {
+  width: 4rem;
+  height: 4rem;
 }
 
 /* the router wraps the swap in a native view transition where it can — we animate ourselves */
