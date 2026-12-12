@@ -1,3 +1,37 @@
+/* =========================================================
+   Cyrillic letterforms
+   Sofia Sans draws Bulgarian-style Cyrillic by default and switches to the standard forms only
+   for lang="ru" (OpenType locl). These files have the standard forms baked in as the default
+   glyphs (scripts/patch-cyrillic-font.py), so Ukrainian and Russian look the same in any browser.
+   Same family / weight / range as the @fontsource rules → these later rules win.
+   ========================================================= */
+@font-face {
+  font-family: 'Sofia Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/sofia-sans-cyrillic-500.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Sofia Sans Condensed';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/sofia-sans-condensed-cyrillic-500.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Sofia Sans Condensed';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('/fonts/sofia-sans-condensed-cyrillic-600.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
 /* Reset + global defaults */
 *,
 *::before,
