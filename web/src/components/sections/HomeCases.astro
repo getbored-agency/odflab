@@ -29,7 +29,7 @@ const { cases } = Astro.props;
           <ul class="home_cases_list">
             {cases.map((c) => (
               <li>
-                <a href={localePath(locale, `/cases/${c.slug}`)} class="home_cases_row" data-case-row data-preview={c.image}>
+                <a href={localePath(locale, `/cases/${c.slug}`)} class="home_cases_row" data-case-row>
                   <span class="home_cases_client heading-style-h3">{c.client}</span>
                   <span class="home_cases_project heading-style-h3">{c.project[locale]}</span>
                   <span class="home_cases_category text-style-body">{c.category[locale]}</span>
@@ -38,8 +38,9 @@ const { cases } = Astro.props;
               </li>
             ))}
           </ul>
+          {/* one image per row, stacked: they are decoded once and only cross-fade afterwards */}
           <div class="home_cases_preview" aria-hidden="true" data-case-preview>
-            <img alt="" data-case-preview-img />
+            {cases.map((c) => <img src={c.image} alt="" loading="lazy" decoding="async" data-case-preview-img />)}
           </div>
         </div>
 
@@ -52,33 +53,84 @@ const { cases } = Astro.props;
 </section>
 
 <script>
+  /*
+   * Hover preview that trails the cursor.
+   * - mousemove only stores coordinates (page space, no layout reads)
+   * - one rAF loop eases the preview towards the cursor with transforms only, and stops when it has settled
+   * - images are stacked and cross-fade, nothing is decoded on hover
+   */
   const hover = window.matchMedia('(hover: hover) and (min-width: 992px)');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   document.querySelectorAll<HTMLElement>('[data-cases]').forEach((table) => {
     const preview = table.querySelector<HTMLElement>('[data-case-preview]')!;
-    const img = table.querySelector<HTMLImageElement>('[data-case-preview-img]')!;
-    const rows = table.querySelectorAll<HTMLElement>('[data-case-row]');
+    const imgs = [...table.querySelectorAll<HTMLImageElement>('[data-case-preview-img]')];
+    const rows = [...table.querySelectorAll<HTMLElement>('[data-case-row]')];
 
-    // preload previews
-    rows.forEach((row) => {
-      const src = row.dataset.preview;
-      if (src) new Image().src = src;
-    });
+    let originX = 0; // table position in page space, measured when the pointer enters
+    let originY = 0;
+    let clientX = 0;
+    let clientY = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let x = 0;
+    let y = 0;
+    let tilt = 0;
+    let active = false;
+    let raf = 0;
 
-    rows.forEach((row) => {
-      row.addEventListener('mouseenter', () => {
-        if (!hover.matches || !row.dataset.preview) return;
-        img.src = row.dataset.preview;
-        preview.classList.add('is-visible');
-      });
-      row.addEventListener('mouseleave', () => preview.classList.remove('is-visible'));
+    const setTarget = () => {
+      targetX = clientX + window.scrollX - originX;
+      targetY = clientY + window.scrollY - originY;
+    };
+
+    const frame = () => {
+      const ease = reduced ? 1 : 0.14;
+      const dx = targetX - x;
+      x += dx * ease;
+      y += (targetY - y) * ease;
+      // a little lean into the direction of travel
+      tilt += ((reduced ? 0 : Math.max(-7, Math.min(7, dx * 0.06))) - tilt) * 0.12;
+      preview.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+      const settled = Math.abs(dx) < 0.1 && Math.abs(targetY - y) < 0.1 && Math.abs(tilt) < 0.02;
+      raf = active || !settled ? requestAnimationFrame(frame) : 0;
+    };
+
+    const show = (i: number) => {
+      imgs.forEach((img, n) => img.classList.toggle('is-active', n === i));
+      preview.classList.add('is-visible');
+    };
+
+    table.addEventListener('mouseenter', (e) => {
+      if (!hover.matches) return;
+      const box = table.getBoundingClientRect(); // once per visit, not per move
+      originX = box.left + window.scrollX;
+      originY = box.top + window.scrollY;
+      clientX = e.clientX;
+      clientY = e.clientY;
+      setTarget();
+      x = targetX; // start under the cursor instead of flying in from the corner
+      y = targetY;
+      active = true;
+      if (!raf) raf = requestAnimationFrame(frame);
     });
 
     table.addEventListener('mousemove', (e) => {
-      if (!hover.matches) return;
-      const box = table.getBoundingClientRect();
-      preview.style.transform = `translate3d(${e.clientX - box.left}px, ${e.clientY - box.top}px, 0) translate(-50%, -50%)`;
+      clientX = e.clientX;
+      clientY = e.clientY;
+      setTarget();
     });
+
+    // the page can scroll under a still cursor
+    window.addEventListener('scroll', () => active && setTarget(), { passive: true });
+
+    table.addEventListener('mouseleave', () => {
+      active = false;
+      preview.classList.remove('is-visible');
+    });
+
+    rows.forEach((row, i) => row.addEventListener('mouseenter', () => hover.matches && show(i)));
+    table.querySelector('.home_cases_row-head')?.addEventListener('mouseenter', () => preview.classList.remove('is-visible'));
   });
 </script>
 
@@ -141,28 +193,32 @@ const { cases } = Astro.props;
     top: 0;
     left: 0;
     z-index: 2;
-    /* 220×148 @1440 */
+    /* 220×148 @1440; sits to the right of the cursor so it never covers the row you read */
     width: 15.278vw;
     aspect-ratio: 220 / 148;
-    border-radius: var(--_sizes---radius--xsmall);
-    overflow: hidden;
+    margin: -5.139vw 0 0 1.5rem; /* centred vertically on the cursor: −74px @1440 */
     pointer-events: none;
-    opacity: 0;
-    scale: 0.9;
-    transition:
-      opacity var(--_motion---duration--fast) var(--_motion---ease),
-      scale var(--_motion---duration--base) var(--_motion---ease-out);
+    will-change: transform;
   }
 
-  .home_cases_preview.is-visible {
-    opacity: 1;
-    scale: 1;
-  }
-
+  /* fade / scale on an inner layer, so it never fights the follow transform */
   .home_cases_preview img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius: var(--_sizes---radius--xsmall);
+    opacity: 0;
+    scale: 0.92;
+    transition:
+      opacity var(--_motion---duration--base) var(--_motion---ease),
+      scale var(--_motion---duration--slow) var(--_motion---ease-out);
+  }
+
+  .home_cases_preview.is-visible img.is-active {
+    opacity: 1;
+    scale: 1;
   }
 
   .home_cases_actions {
