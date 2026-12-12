@@ -37,7 +37,7 @@ Sanity fetch in `lib/sanity.ts` falls back to these seeds when the dataset is em
 ## Assets
 - Blueprint figures: `public/figures/*.svg` (three symbols: body / tint / lines), drawn by `components/global/Figure.astro`, names in `data/figures.ts`.
 - Cyrillic: Sofia Sans defaults to Bulgarian letterforms; patched subsets in `public/fonts` (see `scripts/patch-cyrillic-font.py`) are loaded from `base.css`.
-- Photos: 35mm film look (Magnific). Decorative = factory under fluorescent light, green cast, crushed shadows, soft focus, grain. Product = same items re-shot on warm off-white paper, soft daylight, grain (1500×2000). `lib/images.ts` `thumb()` → `public/images/thumbs`.
+- Photos: 35mm film look (Magnific). Decorative = factory under fluorescent light, green cast, crushed shadows, soft focus, grain. Product = clean light-grey studio, garments slightly creased/lived-in (1500×2000). `lib/images.ts` `thumb()` → `public/images/thumbs`.
 
 ## Components
 `components/global/`: Button, Icon, Header (burger dialog on ≤991), Footer, Section, SectionHeader, PageHero, PhotoHero, CardGrid, CategoryCard, ProductCard, Toolbar (search/chips/sort/view, filters `[data-item]` inside `[data-filter-root]`), HoverList, KeyRows, Prose, Pagination, SliderNav.
