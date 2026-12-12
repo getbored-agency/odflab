@@ -1,49 +1,37 @@
 /*
- * Smooth accordions.
- *   detailsAccordion(list) — a group of <details>: height animates on open / close, one item open at a time
- *                            (items get .is-closing while they collapse, so CSS can fade their content)
- *   animateHeights(els, mutate) — measure, change the DOM/classes in `mutate`, animate every element
- *                            from its old height to the new one
- * Nothing animates with prefers-reduced-motion.
+ * Smooth accordions (GSAP).
+ *   detailsAccordion(list)        a group of <details>: one open at a time, height animates;
+ *                                 an item carries .is-closing while it collapses (CSS fades its content)
+ *   tweenHeight(el, from, to, done?)   animate the height of `el` between two measured values
  */
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
-const DURATION = 380;
-const running = new WeakMap<HTMLElement, Animation>();
+import gsap from 'gsap';
+import { reduced } from './page';
 
-function run(el: HTMLElement, from: number, to: number, done?: () => void) {
-  running.get(el)?.cancel();
-  if (reduced || from === to) return done?.();
-  el.style.overflow = 'hidden';
-  const a = el.animate({ height: [`${from}px`, `${to}px`] }, { duration: DURATION, easing: EASE });
-  running.set(el, a);
-  a.onfinish = () => {
-    el.style.overflow = '';
-    done?.();
-  };
-}
-
-export function animateHeights(els: HTMLElement[], mutate: () => void, done?: (el: HTMLElement) => void) {
-  const from = els.map((el) => el.offsetHeight); // read all…
-  mutate(); // …write…
-  const to = els.map((el) => el.offsetHeight); // …read again: one layout pass
-  els.forEach((el, i) => run(el, from[i], to[i], () => done?.(el)));
+export function tweenHeight(el: HTMLElement, from: number, to: number, done?: () => void) {
+  gsap.killTweensOf(el);
+  if (reduced || from === to) {
+    gsap.set(el, { clearProps: 'height,overflow' });
+    return done?.();
+  }
+  gsap.fromTo(el, { height: from, overflow: 'hidden' }, { height: to, duration: 0.4, ease: 'power3.out', clearProps: 'height,overflow', onComplete: done });
 }
 
 export function detailsAccordion(list: HTMLElement) {
-  const items = [...list.querySelectorAll<HTMLDetailsElement>('details')];
   if (reduced) return;
+  const items = [...list.querySelectorAll<HTMLDetailsElement>('details')];
   // the native name="" group closes siblings instantly — we close them ourselves, animated
   items.forEach((d) => d.removeAttribute('name'));
 
   const set = (d: HTMLDetailsElement, open: boolean) => {
-    running.get(d)?.cancel();
-    const from = d.offsetHeight;
+    const from = d.offsetHeight; // mid-tween this is the current, partly open height
+    gsap.killTweensOf(d);
+    gsap.set(d, { clearProps: 'height' }); // measure the target without the running tween's inline height
     d.open = open;
+    // measure the closed height, then keep the content rendered while it collapses
     const to = d.offsetHeight;
-    if (!open) d.open = true; // keep the content rendered while it collapses
+    if (!open) d.open = true;
     d.classList.toggle('is-closing', !open);
-    run(d, from, to, () => {
+    tweenHeight(d, from, to, () => {
       d.open = open;
       d.classList.remove('is-closing');
     });

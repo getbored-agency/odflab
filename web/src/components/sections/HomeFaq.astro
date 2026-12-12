@@ -40,7 +40,11 @@ const { items } = Astro.props;
 
 <script>
   import { detailsAccordion } from '../../scripts/accordion';
-  document.querySelectorAll<HTMLElement>('.home_faq_list').forEach(detailsAccordion);
+  import { onPage } from '../../scripts/page';
+
+  onPage(() => {
+    document.querySelectorAll<HTMLElement>('.home_faq_list').forEach(detailsAccordion);
+  });
 </script>
 
 <style>

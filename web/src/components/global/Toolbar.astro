@@ -73,144 +73,148 @@ const { search = true, chipsLabel, chips = [], sort = true, view = true } = Astr
 </div>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-toolbar]').forEach((bar) => {
-    const root = bar.closest<HTMLElement>('[data-filter-root]') ?? document.body;
-    const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
-    const empty = root.querySelector<HTMLElement>('[data-filter-empty]');
-    const more = root.querySelector<HTMLButtonElement>('[data-load-more]');
-    const count = root.querySelector<HTMLElement>('[data-count]');
-    const pageSize = Number(root.dataset.pageSize || 0);
-    const search = bar.querySelector<HTMLInputElement>('[data-filter-search]');
-    const sort = bar.querySelector<HTMLSelectElement>('[data-filter-sort]');
-    const chips = [...bar.querySelectorAll<HTMLButtonElement>('[data-filter-chip]')];
-    const pager = root.querySelector<HTMLElement>('[data-pagination]');
-    const pagesBox = pager?.querySelector<HTMLElement>('[data-pages]');
-    const prev = pager?.querySelector<HTMLButtonElement>('[data-page-prev]');
-    const next = pager?.querySelector<HTMLButtonElement>('[data-page-next]');
-    let chip = '';
-    let limit = pageSize || Infinity;
-    let page = 0; // numbered-pages mode (when a pager is present)
+  import { onPage } from '../../scripts/page';
 
-    const pageBtn = (n: number, on: boolean) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = `g_button ${on ? 'is-primary' : 'is-secondary'} global_pagination_btn`;
-      b.dataset.page = String(n);
-      if (on) b.setAttribute('aria-current', 'page');
-      const l = document.createElement('span');
-      l.className = 'g_button_label';
-      l.textContent = String(n);
-      b.append(l);
-      return b;
-    };
+  onPage(() => {
+    document.querySelectorAll<HTMLElement>('[data-toolbar]').forEach((bar) => {
+      const root = bar.closest<HTMLElement>('[data-filter-root]') ?? document.body;
+      const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
+      const empty = root.querySelector<HTMLElement>('[data-filter-empty]');
+      const more = root.querySelector<HTMLButtonElement>('[data-load-more]');
+      const count = root.querySelector<HTMLElement>('[data-count]');
+      const pageSize = Number(root.dataset.pageSize || 0);
+      const search = bar.querySelector<HTMLInputElement>('[data-filter-search]');
+      const sort = bar.querySelector<HTMLSelectElement>('[data-filter-sort]');
+      const chips = [...bar.querySelectorAll<HTMLButtonElement>('[data-filter-chip]')];
+      const pager = root.querySelector<HTMLElement>('[data-pagination]');
+      const pagesBox = pager?.querySelector<HTMLElement>('[data-pages]');
+      const prev = pager?.querySelector<HTMLButtonElement>('[data-page-prev]');
+      const next = pager?.querySelector<HTMLButtonElement>('[data-page-next]');
+      let chip = '';
+      let limit = pageSize || Infinity;
+      let page = 0; // numbered-pages mode (when a pager is present)
 
-    const renderPager = (total: number) => {
-      if (!pager || !pagesBox) return;
-      pager.hidden = total <= 1;
-      const cur = page + 1;
-      const set = new Set([1, total, cur - 1, cur, cur + 1].filter((n) => n >= 1 && n <= total));
-      const list = [...set].sort((a, b) => a - b);
-      pagesBox.replaceChildren();
-      list.forEach((n, i) => {
-        if (i > 0 && n - list[i - 1] > 1) {
-          const gap = document.createElement('span');
-          gap.className = 'global_pagination_gap text-style-label';
-          gap.textContent = '…';
-          pagesBox.append(gap);
-        }
-        pagesBox.append(pageBtn(n, n === cur));
-      });
-      if (prev) prev.disabled = page <= 0;
-      if (next) next.disabled = page >= total - 1;
-    };
+      const pageBtn = (n: number, on: boolean) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `g_button ${on ? 'is-primary' : 'is-secondary'} global_pagination_btn`;
+        b.dataset.page = String(n);
+        if (on) b.setAttribute('aria-current', 'page');
+        const l = document.createElement('span');
+        l.className = 'g_button_label';
+        l.textContent = String(n);
+        b.append(l);
+        return b;
+      };
 
-    const apply = () => {
-      const q = (search?.value ?? '').trim().toLowerCase();
-      const visible = items.filter((el) => {
-        const tagOk = !chip || (el.dataset.tags ?? '').split(' ').includes(chip);
-        const textOk = !q || (el.dataset.search ?? el.textContent ?? '').toLowerCase().includes(q);
-        return tagOk && textOk;
-      });
-      const key = sort?.value ?? 'order';
-      visible.sort((a, b) =>
-        key === 'name'
-          ? (a.dataset.name ?? '').localeCompare(b.dataset.name ?? '')
-          : key === 'weight'
-            ? Number(b.dataset.weight ?? 0) - Number(a.dataset.weight ?? 0)
-            : Number(a.dataset.order ?? 0) - Number(b.dataset.order ?? 0),
-      );
-      items.forEach((el) => (el.hidden = true));
-      const total = pager && pageSize ? Math.max(1, Math.ceil(visible.length / pageSize)) : 1;
-      page = Math.min(page, total - 1);
-      visible.forEach((el, i) => {
-        el.style.order = String(i);
-        el.hidden = pager && pageSize ? Math.floor(i / pageSize) !== page : i >= limit;
-      });
-      renderPager(total);
-      if (empty) empty.hidden = visible.length > 0;
-      if (count) count.textContent = `${Math.min(limit, visible.length)} / ${visible.length}`;
-      if (more) more.hidden = visible.length <= limit;
-    };
+      const renderPager = (total: number) => {
+        if (!pager || !pagesBox) return;
+        pager.hidden = total <= 1;
+        const cur = page + 1;
+        const set = new Set([1, total, cur - 1, cur, cur + 1].filter((n) => n >= 1 && n <= total));
+        const list = [...set].sort((a, b) => a - b);
+        pagesBox.replaceChildren();
+        list.forEach((n, i) => {
+          if (i > 0 && n - list[i - 1] > 1) {
+            const gap = document.createElement('span');
+            gap.className = 'global_pagination_gap text-style-label';
+            gap.textContent = '…';
+            pagesBox.append(gap);
+          }
+          pagesBox.append(pageBtn(n, n === cur));
+        });
+        if (prev) prev.disabled = page <= 0;
+        if (next) next.disabled = page >= total - 1;
+      };
 
-    const chipSelect = bar.querySelector<HTMLSelectElement>('[data-filter-chip-select]');
-    const setChip = (value: string) => {
-      chip = value;
-      chips.forEach((c) => {
-        const on = (c.dataset.filterChip ?? '') === value;
-        c.classList.toggle('is-primary', on);
-        c.classList.toggle('is-secondary', !on);
-        c.setAttribute('aria-pressed', String(on));
-      });
-      if (chipSelect) chipSelect.value = value;
-      limit = pageSize || Infinity;
-      page = 0;
-      apply();
-    };
-    chipSelect?.addEventListener('change', () => setChip(chipSelect.value));
-    chips.forEach((b) =>
-      b.addEventListener('click', () => {
-        if (chipSelect) return setChip(b.dataset.filterChip ?? '');
-        chip = b.dataset.filterChip ?? '';
+      const apply = () => {
+        const q = (search?.value ?? '').trim().toLowerCase();
+        const visible = items.filter((el) => {
+          const tagOk = !chip || (el.dataset.tags ?? '').split(' ').includes(chip);
+          const textOk = !q || (el.dataset.search ?? el.textContent ?? '').toLowerCase().includes(q);
+          return tagOk && textOk;
+        });
+        const key = sort?.value ?? 'order';
+        visible.sort((a, b) =>
+          key === 'name'
+            ? (a.dataset.name ?? '').localeCompare(b.dataset.name ?? '')
+            : key === 'weight'
+              ? Number(b.dataset.weight ?? 0) - Number(a.dataset.weight ?? 0)
+              : Number(a.dataset.order ?? 0) - Number(b.dataset.order ?? 0),
+        );
+        items.forEach((el) => (el.hidden = true));
+        const total = pager && pageSize ? Math.max(1, Math.ceil(visible.length / pageSize)) : 1;
+        page = Math.min(page, total - 1);
+        visible.forEach((el, i) => {
+          el.style.order = String(i);
+          el.hidden = pager && pageSize ? Math.floor(i / pageSize) !== page : i >= limit;
+        });
+        renderPager(total);
+        if (empty) empty.hidden = visible.length > 0;
+        if (count) count.textContent = `${Math.min(limit, visible.length)} / ${visible.length}`;
+        if (more) more.hidden = visible.length <= limit;
+      };
+
+      const chipSelect = bar.querySelector<HTMLSelectElement>('[data-filter-chip-select]');
+      const setChip = (value: string) => {
+        chip = value;
         chips.forEach((c) => {
-          const on = c === b;
+          const on = (c.dataset.filterChip ?? '') === value;
           c.classList.toggle('is-primary', on);
           c.classList.toggle('is-secondary', !on);
           c.setAttribute('aria-pressed', String(on));
         });
+        if (chipSelect) chipSelect.value = value;
         limit = pageSize || Infinity;
         page = 0;
         apply();
-      }),
-    );
-    search?.addEventListener('input', () => {
-      page = 0;
-      apply();
-    });
-    const goTo = (n: number) => {
-      page = n;
-      apply();
-      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-    pagesBox?.addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-page]');
-      if (b) goTo(Number(b.dataset.page) - 1);
-    });
-    prev?.addEventListener('click', () => goTo(page - 1));
-    next?.addEventListener('click', () => goTo(page + 1));
-    sort?.addEventListener('change', apply);
-    more?.addEventListener('click', () => {
-      limit += pageSize;
-      apply();
-    });
+      };
+      chipSelect?.addEventListener('change', () => setChip(chipSelect.value));
+      chips.forEach((b) =>
+        b.addEventListener('click', () => {
+          if (chipSelect) return setChip(b.dataset.filterChip ?? '');
+          chip = b.dataset.filterChip ?? '';
+          chips.forEach((c) => {
+            const on = c === b;
+            c.classList.toggle('is-primary', on);
+            c.classList.toggle('is-secondary', !on);
+            c.setAttribute('aria-pressed', String(on));
+          });
+          limit = pageSize || Infinity;
+          page = 0;
+          apply();
+        }),
+      );
+      search?.addEventListener('input', () => {
+        page = 0;
+        apply();
+      });
+      const goTo = (n: number) => {
+        page = n;
+        apply();
+        root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      pagesBox?.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-page]');
+        if (b) goTo(Number(b.dataset.page) - 1);
+      });
+      prev?.addEventListener('click', () => goTo(page - 1));
+      next?.addEventListener('click', () => goTo(page + 1));
+      sort?.addEventListener('change', apply);
+      more?.addEventListener('click', () => {
+        limit += pageSize;
+        apply();
+      });
 
-    bar.querySelectorAll<HTMLButtonElement>('[data-view-btn]').forEach((b) =>
-      b.addEventListener('click', () => {
-        root.dataset.view = b.dataset.viewBtn;
-        bar.querySelectorAll('[data-view-btn]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      }),
-    );
+      bar.querySelectorAll<HTMLButtonElement>('[data-view-btn]').forEach((b) =>
+        b.addEventListener('click', () => {
+          root.dataset.view = b.dataset.viewBtn;
+          bar.querySelectorAll('[data-view-btn]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        }),
+      );
 
-    apply();
+      apply();
+    });
   });
 </script>
 

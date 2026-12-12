@@ -93,36 +93,44 @@ const current = Astro.url.pathname;
 </dialog>
 
 <script>
-  const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
-  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
-  openBtn?.addEventListener('click', () => {
-    menu?.showModal();
-    openBtn.setAttribute('aria-expanded', 'true');
-  });
-  menu?.querySelector('[data-menu-close]')?.addEventListener('click', () => menu.close());
-  menu?.addEventListener('close', () => openBtn?.setAttribute('aria-expanded', 'false'));
+  import { onPage } from '../../scripts/page';
 
-  // fixed header: light bar after the first scroll (the on-photo header drops its dark theme then)
-  const navbar = document.querySelector<HTMLElement>('[data-navbar]');
-  if (navbar) {
-    const onPhoto = navbar.classList.contains('is-on-photo');
-    let scrolled: boolean | null = null;
-    const sync = () => {
-      const now = window.scrollY > 16;
-      if (now === scrolled) return;
-      scrolled = now;
-      navbar.classList.toggle('is-scrolled', now);
-      if (onPhoto) navbar.classList.toggle('is-theme-dark', !now);
-    };
-    window.addEventListener('scroll', sync, { passive: true });
-    sync();
-  }
-
-  // close the language dropdown on outside click
-  document.addEventListener('click', (e) => {
-    document.querySelectorAll<HTMLDetailsElement>('.global_navbar_lang[open]').forEach((d) => {
-      if (!d.contains(e.target as Node)) d.removeAttribute('open');
+  onPage((signal) => {
+    const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
+    const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+    openBtn?.addEventListener('click', () => {
+      menu?.showModal();
+      openBtn.setAttribute('aria-expanded', 'true');
     });
+    menu?.querySelector('[data-menu-close]')?.addEventListener('click', () => menu.close());
+    menu?.addEventListener('close', () => openBtn?.setAttribute('aria-expanded', 'false'));
+
+    // fixed header: light bar after the first scroll (the on-photo header drops its dark theme then)
+    const navbar = document.querySelector<HTMLElement>('[data-navbar]');
+    if (navbar) {
+      const onPhoto = navbar.classList.contains('is-on-photo');
+      let scrolled: boolean | null = null;
+      const sync = () => {
+        const now = window.scrollY > 16;
+        if (now === scrolled) return;
+        scrolled = now;
+        navbar.classList.toggle('is-scrolled', now);
+        if (onPhoto) navbar.classList.toggle('is-theme-dark', !now);
+      };
+      window.addEventListener('scroll', sync, { passive: true, signal });
+      sync();
+    }
+
+    // close the language dropdown on outside click
+    document.addEventListener(
+      'click',
+      (e) => {
+        document.querySelectorAll<HTMLDetailsElement>('.global_navbar_lang[open]').forEach((d) => {
+          if (!d.contains(e.target as Node)) d.removeAttribute('open');
+        });
+      },
+      { signal },
+    );
   });
 </script>
 

@@ -8,6 +8,7 @@ import '../styles/utilities.css';
 
 import Header from '../components/global/Header.astro';
 import Footer from '../components/global/Footer.astro';
+import { ClientRouter } from 'astro:transitions';
 import { getLocale, locales, switchLocalePath } from '../lib/i18n';
 
 interface Props {
@@ -40,6 +41,7 @@ const canonical = new URL(Astro.url.pathname, site);
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#222e3b" />
+    <ClientRouter fallback="swap" />
     <script is:inline>
       // hide type-in targets until motion.ts splits them (failsafe 2s)
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -91,29 +93,8 @@ const canonical = new URL(Astro.url.pathname, site);
       </main>
       <Footer />
     </div>
-    <script is:inline>
-      // Page transition (cross-document View Transitions): the image of the card you click becomes
-      // the hero of the next page. Here we only tag that image; the animation itself is CSS (base.css).
-      document.addEventListener('click', function (e) {
-        var a = e.target.closest && e.target.closest('a[href]');
-        if (!a || a.target === '_blank' || a.origin !== location.origin || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        var img = a.querySelector('img');
-        if (!img) return;
-        // only one element per page may carry the name
-        document.querySelectorAll('[data-vt-hero]').forEach(function (el) { el.style.viewTransitionName = 'none'; });
-        var prev = document.querySelector('[data-vt-source]');
-        if (prev) { prev.style.viewTransitionName = ''; prev.removeAttribute('data-vt-source'); }
-        var box = img.closest('.global_product-card_image, .blog_featured-image') || img;
-        box.setAttribute('data-vt-source', '');
-        box.style.viewTransitionName = 'hero';
-      }, true);
-      // coming back from the bfcache: drop the tag so the page is in its normal state
-      window.addEventListener('pageshow', function (e) {
-        if (!e.persisted) return;
-        document.querySelectorAll('[data-vt-source], [data-vt-hero]').forEach(function (el) { el.style.viewTransitionName = ''; });
-      });
-    </script>
     <script>
+      import '../scripts/transition';
       import '../scripts/motion';
     </script>
   </body>

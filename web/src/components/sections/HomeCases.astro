@@ -11,6 +11,7 @@ interface Props {
 const locale = getLocale(Astro.url);
 const t = home.cases;
 const { cases } = Astro.props;
+import { thumb } from '../../lib/images';
 ---
 
 <section class="home_cases_section">
@@ -40,7 +41,7 @@ const { cases } = Astro.props;
           </ul>
           {/* one image per row, stacked: they are decoded once and only cross-fade afterwards */}
           <div class="home_cases_preview" aria-hidden="true" data-case-preview>
-            {cases.map((c) => <img src={c.image} alt="" loading="lazy" decoding="async" data-case-preview-img />)}
+            {cases.map((c) => <img src={thumb(c.image)} alt="" width="660" height="444" loading="lazy" decoding="async" data-case-preview-img />)}
           </div>
         </div>
 
@@ -54,83 +55,78 @@ const { cases } = Astro.props;
 
 <script>
   /*
-   * Hover preview that trails the cursor.
-   * - mousemove only stores coordinates (page space, no layout reads)
-   * - one rAF loop eases the preview towards the cursor with transforms only, and stops when it has settled
-   * - images are stacked and cross-fade, nothing is decoded on hover
+   * Hover preview that trails the cursor (GSAP quickTo: one eased setter per axis, transforms only).
+   * Images are stacked and cross-fade, so nothing is decoded on hover.
    */
-  const hover = window.matchMedia('(hover: hover) and (min-width: 992px)');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  import gsap from 'gsap';
+  import { onPage, reduced } from '../../scripts/page';
 
-  document.querySelectorAll<HTMLElement>('[data-cases]').forEach((table) => {
-    const preview = table.querySelector<HTMLElement>('[data-case-preview]')!;
-    const imgs = [...table.querySelectorAll<HTMLImageElement>('[data-case-preview-img]')];
-    const rows = [...table.querySelectorAll<HTMLElement>('[data-case-row]')];
+  onPage((signal) => {
+    const hover = window.matchMedia('(hover: hover) and (min-width: 992px)');
 
-    let originX = 0; // table position in page space, measured when the pointer enters
-    let originY = 0;
-    let clientX = 0;
-    let clientY = 0;
-    let targetX = 0;
-    let targetY = 0;
-    let x = 0;
-    let y = 0;
-    let tilt = 0;
-    let active = false;
-    let raf = 0;
+    document.querySelectorAll<HTMLElement>('[data-cases]').forEach((table) => {
+      const preview = table.querySelector<HTMLElement>('[data-case-preview]')!;
+      const imgs = [...table.querySelectorAll<HTMLImageElement>('[data-case-preview-img]')];
+      const rows = [...table.querySelectorAll<HTMLElement>('[data-case-row]')];
+      const follow = { duration: reduced ? 0 : 0.6, ease: 'power3' };
+      const toX = gsap.quickTo(preview, 'x', follow);
+      const toY = gsap.quickTo(preview, 'y', follow);
+      const toTilt = gsap.quickTo(preview, 'rotation', { duration: 0.5, ease: 'power3' });
 
-    const setTarget = () => {
-      targetX = clientX + window.scrollX - originX;
-      targetY = clientY + window.scrollY - originY;
-    };
+      let originX = 0; // table position in page space, measured when the pointer enters
+      let originY = 0;
+      let clientX = 0;
+      let clientY = 0;
+      let lastX = 0;
+      let active = false;
 
-    const frame = () => {
-      const ease = reduced ? 1 : 0.14;
-      const dx = targetX - x;
-      x += dx * ease;
-      y += (targetY - y) * ease;
-      // a little lean into the direction of travel
-      tilt += ((reduced ? 0 : Math.max(-7, Math.min(7, dx * 0.06))) - tilt) * 0.12;
-      preview.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
-      const settled = Math.abs(dx) < 0.1 && Math.abs(targetY - y) < 0.1 && Math.abs(tilt) < 0.02;
-      raf = active || !settled ? requestAnimationFrame(frame) : 0;
-    };
+      const move = () => {
+        const x = clientX + window.scrollX - originX;
+        toX(x);
+        toY(clientY + window.scrollY - originY);
+        // a little lean into the direction of travel, settling back when the cursor rests
+        if (!reduced) toTilt(gsap.utils.clamp(-7, 7, (x - lastX) * 0.35));
+        lastX = x;
+      };
 
-    const show = (i: number) => {
-      imgs.forEach((img, n) => img.classList.toggle('is-active', n === i));
-      preview.classList.add('is-visible');
-    };
+      table.addEventListener('mouseenter', (e) => {
+        if (!hover.matches) return;
+        const box = table.getBoundingClientRect(); // once per visit, not per move
+        originX = box.left + window.scrollX;
+        originY = box.top + window.scrollY;
+        clientX = e.clientX;
+        clientY = e.clientY;
+        lastX = clientX + window.scrollX - originX;
+        // start under the cursor instead of flying in from the corner
+        gsap.set(preview, { x: lastX, y: clientY + window.scrollY - originY, rotation: 0 });
+        active = true;
+      });
 
-    table.addEventListener('mouseenter', (e) => {
-      if (!hover.matches) return;
-      const box = table.getBoundingClientRect(); // once per visit, not per move
-      originX = box.left + window.scrollX;
-      originY = box.top + window.scrollY;
-      clientX = e.clientX;
-      clientY = e.clientY;
-      setTarget();
-      x = targetX; // start under the cursor instead of flying in from the corner
-      y = targetY;
-      active = true;
-      if (!raf) raf = requestAnimationFrame(frame);
+      table.addEventListener('mousemove', (e) => {
+        if (!active) return;
+        clientX = e.clientX;
+        clientY = e.clientY;
+        move();
+      });
+
+      // the page can scroll under a still cursor
+      window.addEventListener('scroll', () => active && move(), { passive: true, signal });
+
+      table.addEventListener('mouseleave', () => {
+        active = false;
+        toTilt(0);
+        preview.classList.remove('is-visible');
+      });
+
+      rows.forEach((row, i) =>
+        row.addEventListener('mouseenter', () => {
+          if (!hover.matches) return;
+          imgs.forEach((img, n) => img.classList.toggle('is-active', n === i));
+          preview.classList.add('is-visible');
+        }),
+      );
+      table.querySelector('.home_cases_row-head')?.addEventListener('mouseenter', () => preview.classList.remove('is-visible'));
     });
-
-    table.addEventListener('mousemove', (e) => {
-      clientX = e.clientX;
-      clientY = e.clientY;
-      setTarget();
-    });
-
-    // the page can scroll under a still cursor
-    window.addEventListener('scroll', () => active && setTarget(), { passive: true });
-
-    table.addEventListener('mouseleave', () => {
-      active = false;
-      preview.classList.remove('is-visible');
-    });
-
-    rows.forEach((row, i) => row.addEventListener('mouseenter', () => hover.matches && show(i)));
-    table.querySelector('.home_cases_row-head')?.addEventListener('mouseenter', () => preview.classList.remove('is-visible'));
   });
 </script>
 

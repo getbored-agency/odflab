@@ -23,7 +23,7 @@ const { image, title, crumbs = [], subtitle, meta, cta, layout = 'aside-left' } 
 const trail = [{ label: C.home[locale], href: localePath(locale, '/') }, ...crumbs];
 ---
 
-<section class:list={['global_photo-hero is-theme-dark', `is-${layout}`]} data-vt-hero>
+<section class:list={['global_photo-hero is-theme-dark', `is-${layout}`]}>
   <img class="global_bg-image" data-parallax data-parallax-speed="0.4" src={image} alt="" fetchpriority="high" decoding="async" />
   <div class="global_photo-hero_overlay" aria-hidden="true"></div>
   <div class="global_photo-hero_content">

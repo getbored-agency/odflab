@@ -40,7 +40,7 @@ import Figure from '../global/Figure.astro';
           <div class="product_gallery" data-gallery>
             <div class="product_gallery_track" data-gallery-track>
               {gallery.map((src, i) => (
-                <figure class:list={['product_gallery_image', `is-${i}`]} data-reveal="clip" data-vt-hero={i === 0 ? '' : undefined}>
+                <figure class:list={['product_gallery_image', `is-${i}`]} data-reveal="clip">
                   <img src={src} alt={i === 0 ? product.title[locale] : ''} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" data-colour-photo={i === 0 ? '' : undefined} />
                   <figcaption class:list={['text-style-label', i >= 2 && 'is-light']} data-colour-caption={i === 0 ? '' : undefined}>
                     {i === 0 && activeColour >= 0 ? colours[activeColour].caption : t.captions[i]?.[locale]}
@@ -217,50 +217,54 @@ import Figure from '../global/Figure.astro';
 </BaseLayout>
 
 <script>
-  // Stock colours: a swatch swaps the first gallery photo (and its thumb and caption) to that colour.
-  document.querySelectorAll<HTMLElement>('[data-colours]').forEach((group) => {
-    const buttons = [...group.querySelectorAll<HTMLButtonElement>('[data-colour-src]')];
-    const photo = document.querySelector<HTMLImageElement>('[data-colour-photo]');
-    const caption = document.querySelector<HTMLElement>('[data-colour-caption]');
-    const thumb = document.querySelector<HTMLImageElement>('[data-gallery-thumb="0"] img');
-    const track = document.querySelector<HTMLElement>('[data-gallery-track]');
-    if (!photo) return;
-    // warm the cache once the pointer gets near the swatches, so the swap is instant
-    group.addEventListener('pointerenter', () => buttons.forEach((b) => (new Image().src = b.dataset.colourSrc!)), { once: true });
+  import { onPage } from '../../scripts/page';
 
-    buttons.forEach((b) =>
-      b.addEventListener('click', () => {
-        const src = b.dataset.colourSrc!;
-        buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-        if (caption) caption.textContent = b.dataset.colourText ?? '';
-        if (thumb) thumb.src = src;
-        track?.scrollTo({ left: 0, behavior: 'smooth' }); // tablet / mobile slider: back to the first photo
-        if (photo.getAttribute('src') === src) return;
-        // cross-fade: out, swap when the new file is ready, in
-        photo.classList.add('is-swapping');
-        const next = new Image();
-        next.onload = next.onerror = () => {
-          photo.src = src;
-          requestAnimationFrame(() => photo.classList.remove('is-swapping'));
-        };
-        next.src = src;
-      }),
-    );
-  });
+  onPage(() => {
+    // Stock colours: a swatch swaps the first gallery photo (and its thumb and caption) to that colour.
+    document.querySelectorAll<HTMLElement>('[data-colours]').forEach((group) => {
+      const buttons = [...group.querySelectorAll<HTMLButtonElement>('[data-colour-src]')];
+      const photo = document.querySelector<HTMLImageElement>('[data-colour-photo]');
+      const caption = document.querySelector<HTMLElement>('[data-colour-caption]');
+      const thumb = document.querySelector<HTMLImageElement>('[data-gallery-thumb="0"] img');
+      const track = document.querySelector<HTMLElement>('[data-gallery-track]');
+      if (!photo) return;
+      // warm the cache once the pointer gets near the swatches, so the swap is instant
+      group.addEventListener('pointerenter', () => buttons.forEach((b) => (new Image().src = b.dataset.colourSrc!)), { once: true });
 
-  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
-    const track = g.querySelector<HTMLElement>('[data-gallery-track]')!;
-    const thumbs = [...g.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]')];
-    const slides = [...track.children] as HTMLElement[];
-    thumbs.forEach((b, i) => b.addEventListener('click', () => track.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: 'smooth' })));
-    track.addEventListener(
-      'scroll',
-      () => {
-        const i = Math.round(track.scrollLeft / track.clientWidth);
-        thumbs.forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
-      },
-      { passive: true },
-    );
+      buttons.forEach((b) =>
+        b.addEventListener('click', () => {
+          const src = b.dataset.colourSrc!;
+          buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+          if (caption) caption.textContent = b.dataset.colourText ?? '';
+          if (thumb) thumb.src = src;
+          track?.scrollTo({ left: 0, behavior: 'smooth' }); // tablet / mobile slider: back to the first photo
+          if (photo.getAttribute('src') === src) return;
+          // cross-fade: out, swap when the new file is ready, in
+          photo.classList.add('is-swapping');
+          const next = new Image();
+          next.onload = next.onerror = () => {
+            photo.src = src;
+            requestAnimationFrame(() => photo.classList.remove('is-swapping'));
+          };
+          next.src = src;
+        }),
+      );
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
+      const track = g.querySelector<HTMLElement>('[data-gallery-track]')!;
+      const thumbs = [...g.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]')];
+      const slides = [...track.children] as HTMLElement[];
+      thumbs.forEach((b, i) => b.addEventListener('click', () => track.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: 'smooth' })));
+      track.addEventListener(
+        'scroll',
+        () => {
+          const i = Math.round(track.scrollLeft / track.clientWidth);
+          thumbs.forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
+        },
+        { passive: true },
+      );
+    });
   });
 </script>
 

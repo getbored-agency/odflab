@@ -72,58 +72,55 @@ import Figure from './Figure.astro';
 </div>
 
 <script>
-  const desktop = window.matchMedia('(min-width: 992px)');
+  /*
+   * Desktop: hovering a name swaps the panel in place.
+   * Tablet / mobile: the same items are an accordion — rows grow and shrink (GSAP),
+   * a closing panel stays rendered (.is-closing, faded by CSS) until its row has collapsed.
+   */
+  import gsap from 'gsap';
+  import { tweenHeight } from '../../scripts/accordion';
+  import { onPage } from '../../scripts/page';
 
-  document.querySelectorAll<HTMLElement>('[data-services]').forEach((list) => {
-    const items = [...list.querySelectorAll<HTMLElement>('[data-service-item]')];
+  onPage((signal) => {
+    const desktop = window.matchMedia('(min-width: 992px)');
 
-    const apply = (item: HTMLElement, toggle: boolean) => {
-      const wasActive = item.classList.contains('is-active');
-      items.forEach((el) => {
-        // accordion: the panel that closes stays rendered (and fades) while its row collapses
-        if (toggle && el.classList.contains('is-active')) el.classList.add('is-closing');
-        el.classList.remove('is-active');
-        el.querySelector('[data-service-head]')?.setAttribute('aria-expanded', 'false');
-      });
-      if (toggle && wasActive) return; // accordion: allow closing
-      item.classList.remove('is-closing');
-      item.classList.add('is-active');
-      item.querySelector('[data-service-head]')?.setAttribute('aria-expanded', 'true');
-    };
+    document.querySelectorAll<HTMLElement>('[data-services]').forEach((list) => {
+      const items = [...list.querySelectorAll<HTMLElement>('[data-service-item]')];
+      const head = (el: HTMLElement) => el.querySelector<HTMLElement>('[data-service-head]');
 
-    const activate = (item: HTMLElement, toggle = false) => {
-      if (!toggle) return apply(item, false); // desktop hover: panels swap in place
-      // tablet / mobile: rows grow and shrink smoothly
-      items.forEach((el) => el.classList.remove('is-closing'));
-      const closing: HTMLElement[] = [];
-      const rows = items.filter((el) => el === item || el.classList.contains('is-active'));
-      // measure the closed height of rows that are about to close without the fading panel
-      const from = rows.map((el) => el.offsetHeight);
-      apply(item, true);
-      rows.forEach((el) => el.classList.contains('is-closing') && closing.push(el));
-      closing.forEach((el) => el.classList.remove('is-closing'));
-      const to = rows.map((el) => el.offsetHeight);
-      closing.forEach((el) => el.classList.add('is-closing'));
-      rows.forEach((el, i) => {
-        if (from[i] === to[i]) return el.classList.remove('is-closing');
-        el.style.overflow = 'hidden';
-        el.animate({ height: [`${from[i]}px`, `${to[i]}px`] }, { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => {
-          el.style.overflow = '';
+      const open = (item: HTMLElement | null) =>
+        items.forEach((el) => {
+          el.classList.toggle('is-active', el === item);
+          head(el)?.setAttribute('aria-expanded', String(el === item));
+        });
+
+      const toggle = (item: HTMLElement) => {
+        const target = item.classList.contains('is-active') ? null : item; // tap the open row to close it
+        const rows = items.filter((el) => el === item || el.classList.contains('is-active'));
+        const from = rows.map((el) => el.offsetHeight);
+        open(target);
+        rows.forEach((el) => {
           el.classList.remove('is-closing');
-        };
+          gsap.killTweensOf(el);
+          gsap.set(el, { clearProps: 'height' });
+        });
+        const to = rows.map((el) => el.offsetHeight); // natural heights of the new state
+        rows.forEach((el, i) => {
+          // a closing row keeps its panel rendered (faded by CSS) until the height has collapsed
+          if (el !== target && from[i] !== to[i]) el.classList.add('is-closing');
+          tweenHeight(el, from[i], to[i], () => el.classList.remove('is-closing'));
+        });
+      };
+
+      items.forEach((item) => {
+        const h = head(item);
+        h?.addEventListener('mouseenter', () => desktop.matches && open(item));
+        h?.addEventListener('focus', () => desktop.matches && open(item));
+        h?.addEventListener('click', () => (desktop.matches ? open(item) : toggle(item)));
       });
-    };
 
-    items.forEach((item) => {
-      const head = item.querySelector<HTMLElement>('[data-service-head]');
-      head?.addEventListener('mouseenter', () => desktop.matches && activate(item));
-      head?.addEventListener('focus', () => desktop.matches && activate(item));
-      head?.addEventListener('click', () => activate(item, !desktop.matches));
-    });
-
-    // desktop always keeps one panel open
-    desktop.addEventListener('change', () => {
-      if (desktop.matches && !list.querySelector('.is-active')) activate(items[0]);
+      // desktop always keeps one panel open
+      desktop.addEventListener('change', () => desktop.matches && !list.querySelector('.is-active') && open(items[0]), { signal });
     });
   });
 </script>

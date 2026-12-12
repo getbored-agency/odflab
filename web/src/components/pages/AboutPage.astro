@@ -147,29 +147,39 @@ const H = 1900;
 
 <script>
   import { detailsAccordion } from '../../scripts/accordion';
-  document.querySelectorAll<HTMLElement>('.about_pillars_accordion').forEach(detailsAccordion);
+  import { onPage } from '../../scripts/page';
 
-  document.querySelectorAll<HTMLElement>('[data-pillars]').forEach((root) => {
-    const words = [...root.querySelectorAll<HTMLElement>('[data-pillar]')];
-    let i = 0;
-    const set = (i: number) => {
-      root.querySelectorAll<HTMLElement>('[data-pillar],[data-pillar-shape],[data-pillar-panel],[data-pillar-step]').forEach((el) => {
-        const idx = Number(el.dataset.pillar ?? el.dataset.pillarShape ?? el.dataset.pillarPanel ?? el.dataset.pillarStep);
-        el.classList.toggle('is-active', idx === i);
+  onPage((signal) => {
+    document.querySelectorAll<HTMLElement>('.about_pillars_accordion').forEach(detailsAccordion);
+
+    document.querySelectorAll<HTMLElement>('[data-pillars]').forEach((root) => {
+      const words = [...root.querySelectorAll<HTMLElement>('[data-pillar]')];
+      let i = 0;
+      const set = (i: number) => {
+        root.querySelectorAll<HTMLElement>('[data-pillar],[data-pillar-shape],[data-pillar-panel],[data-pillar-step]').forEach((el) => {
+          const idx = Number(el.dataset.pillar ?? el.dataset.pillarShape ?? el.dataset.pillarPanel ?? el.dataset.pillarStep);
+          el.classList.toggle('is-active', idx === i);
+        });
+      };
+      const pick = (el: HTMLElement, n: number) => {
+        el.addEventListener('mouseenter', () => set((i = n)));
+        el.addEventListener('click', () => set((i = n)));
+      };
+      words.forEach(pick);
+      root.querySelectorAll<HTMLElement>('[data-pillar-shape]').forEach(pick);
+      // auto-advance while in view
+      let timer = 0;
+      const io = new IntersectionObserver(([e]) => {
+        clearInterval(timer);
+        if (e.isIntersecting) timer = window.setInterval(() => set((i = (i + 1) % words.length)), 3500);
       });
-    };
-    const pick = (el: HTMLElement, n: number) => {
-      el.addEventListener('mouseenter', () => set((i = n)));
-      el.addEventListener('click', () => set((i = n)));
-    };
-    words.forEach(pick);
-    root.querySelectorAll<HTMLElement>('[data-pillar-shape]').forEach(pick);
-    // auto-advance while in view
-    let timer = 0;
-    new IntersectionObserver(([e]) => {
-      clearInterval(timer);
-      if (e.isIntersecting) timer = window.setInterval(() => set((i = (i + 1) % words.length)), 3500);
-    }).observe(root);
+      io.observe(root);
+      // leaving the page: stop the timer
+      signal.addEventListener('abort', () => {
+        io.disconnect();
+        clearInterval(timer);
+      });
+    });
   });
 </script>
 
