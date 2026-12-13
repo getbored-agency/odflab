@@ -1,19 +1,18 @@
 /*
- * Blueprint illustrations, inlined as SVG by components/global/Figure.astro (src/figures/{name}.svg).
- * Drawn from simple isometric solids by scripts/figures.mjs (`node scripts/figures.mjs src/figures`):
- * every shape is a flat tone (classes t0–t4) with a 1px line, in the makingsoftware.com manner.
- * Value = viewBox [width, height].
+ * Blueprint illustrations drawn on the page as SVG (public/figures/{name}.svg).
+ * Each file holds three symbols — #body (white silhouette), #tint (shaded areas), #lines —
+ * traced from the Figma artwork (upscaled 4× first, so the lines come out crisp). Value = viewBox [width, height].
  */
 export const figures: Record<string, [number, number]> = {
-  'eq-press': [507, 363],
-  'eq-embro': [360, 464],
-  'eq-sewing': [368, 390],
-  'eq-heat': [412, 452],
-  'eq-dtf': [514, 398],
-  'eq-fabric': [536, 449],
-  'eq-labels': [371, 262],
-  'eq-box': [398, 474],
-  'fig-flat': [600, 620],
+  'eq-press': [3056, 3584],
+  'eq-embro': [2436, 3568],
+  'eq-sewing': [2688, 3580],
+  'eq-heat': [2688, 3572],
+  'eq-dtf': [2684, 3576],
+  'eq-fabric': [3148, 3436],
+  'eq-labels': [2168, 3584],
+  'eq-box': [2464, 3596],
+  'fig-flat': [3360, 3600],
 };
 
 /** 'eq-press' (or a path ending in it) → the figure name, when a vector figure exists */

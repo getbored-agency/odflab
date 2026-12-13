@@ -1,29 +1,30 @@
 ---
 /*
- * g_figure — blueprint illustration inlined as SVG (src/figures/{name}.svg, see data/figures.ts).
- * Flat tones + 1px lines that never scale, so the drawing stays crisp at any size; colours follow
- * the theme accent. Draws in once on scroll (no hover effects).
+ * g_figure — blueprint illustration drawn as SVG (see data/figures.ts).
+ * Pass the figure name from the content ('eq-press'); it is drawn in three
+ * layers (body / tint / lines) that take the theme accent colour and draw in once on scroll (no hover effects).
  * Anything that is not a known figure (e.g. an image URL from the CMS) falls back to a plain <img>.
  */
-import { figureFor } from '../../data/figures';
+import { figureFor, figures } from '../../data/figures';
 
 interface Props {
   src: string;
   class?: string;
 }
 
-const files = import.meta.glob<string>('../../figures/*.svg', { query: '?raw', import: 'default', eager: true });
-
 const { src, class: className } = Astro.props;
 const name = figureFor(src);
-const raw = name ? files[`../../figures/${name}.svg`] : undefined;
-const viewBox = raw?.match(/viewBox="([^"]+)"/)?.[1];
-const inner = raw?.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+const size = name ? figures[name] : undefined;
+const file = `/figures/${name}.svg`;
 ---
 
 {
-  inner && viewBox ? (
-    <svg class:list={['g_figure', className]} viewBox={viewBox} aria-hidden="true" focusable="false" data-figure set:html={inner} />
+  name && size ? (
+    <svg class:list={['g_figure', className]} viewBox={`0 0 ${size[0]} ${size[1]}`} aria-hidden="true" focusable="false" data-figure>
+      <use class="g_figure_body" href={`${file}#body`} />
+      <use class="g_figure_tint" href={`${file}#tint`} />
+      <use class="g_figure_lines" href={`${file}#lines`} />
+    </svg>
   ) : (
     <img class:list={['g_figure', className]} src={src} alt="" loading="lazy" decoding="async" />
   )
@@ -36,33 +37,43 @@ const inner = raw?.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')
     overflow: visible;
   }
 
-  /* tones: white → faint → light → mid → accent */
-  .g_figure .t0 { fill: var(--_swatches---base--white); }
-  .g_figure .t1 { fill: color-mix(in srgb, currentColor 7%, var(--_swatches---base--white)); }
-  .g_figure .t2 { fill: color-mix(in srgb, currentColor 16%, var(--_swatches---base--white)); }
-  .g_figure .t3 { fill: color-mix(in srgb, currentColor 38%, var(--_swatches---base--white)); }
-  .g_figure .t4 { fill: currentColor; }
-
-  .g_figure polygon,
-  .g_figure path,
-  .g_figure polyline {
-    stroke: currentColor;
-    stroke-width: 1px;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
+  .g_figure_body {
+    fill: var(--_swatches---base--white);
   }
 
-  .g_figure .l { fill: none; }
-  .g_figure .g { fill: none; stroke-dasharray: 3 4; opacity: 0.8; }
+  .g_figure_tint {
+    fill: currentColor;
+    opacity: 0.2;
+  }
 
-  /* Draw-in (classes set by scripts/motion.ts): the drawing wipes in along the diagonal.
-     A transition only — nothing runs after it has settled. */
-  .g_figure.m-figure > * {
+  .g_figure_lines {
+    fill: currentColor;
+  }
+
+  /* Draw-in (classes set by scripts/motion.ts): the line work wipes in along the diagonal,
+     then the shading fades up. Transitions only — nothing runs after it has settled. */
+  .g_figure.m-figure .g_figure_body,
+  .g_figure.m-figure .g_figure_tint {
+    opacity: 0;
+    transition: opacity 0.6s var(--_motion---ease-out);
+  }
+
+  .g_figure.m-figure .g_figure_lines {
     clip-path: polygon(0 0, 0 0, 0 0);
     transition: clip-path 1.4s cubic-bezier(0.65, 0, 0.35, 1);
   }
 
-  .g_figure.m-figure.is-in > * {
+  .g_figure.m-figure.is-in .g_figure_body {
+    opacity: 1;
+  }
+
+  .g_figure.m-figure.is-in .g_figure_lines {
+    /* a triangle that grows from the top-left corner until it covers the whole drawing */
     clip-path: polygon(0 0, 220% 0, 0 220%);
+  }
+
+  .g_figure.m-figure.is-in .g_figure_tint {
+    opacity: 0.2;
+    transition-delay: 0.9s;
   }
 </style>
