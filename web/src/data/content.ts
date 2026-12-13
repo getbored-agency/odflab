@@ -4,6 +4,7 @@
    Collections are fetched from Sanity when it has content;
    these seeds are the fallback and the source for `npm run seed`.
    ========================================================= */
+import { isCatalogPath } from './flags';
 import type { Locale } from '../lib/i18n';
 
 export type L<T = string> = Record<Locale, T>;
@@ -19,7 +20,7 @@ export const site = {
 };
 
 /* ---------- Navigation ---------- */
-export const nav: { href: string; label: L }[] = [
+const allNav: { href: string; label: L }[] = [
   { href: '/', label: { en: 'Home', uk: 'Головна', ru: 'Главная' } },
   { href: '/catalog', label: { en: 'Catalog', uk: 'Каталог', ru: 'Каталог' } },
   { href: '/services', label: { en: 'Services', uk: 'Послуги', ru: 'Услуги' } },
@@ -28,7 +29,7 @@ export const nav: { href: string; label: L }[] = [
   { href: '/about', label: { en: 'About', uk: 'Про нас', ru: 'О нас' } },
 ];
 
-export const footerNav: { href: string; label: L }[] = [
+const allFooterNav: { href: string; label: L }[] = [
   { href: '/catalog', label: { en: 'Catalog', uk: 'Каталог', ru: 'Каталог' } },
   { href: '/collections', label: { en: 'Collections', uk: 'Колекції', ru: 'Коллекции' } },
   { href: '/services', label: { en: 'Services', uk: 'Послуги', ru: 'Услуги' } },
@@ -38,6 +39,10 @@ export const footerNav: { href: string; label: L }[] = [
   { href: '/agencies', label: { en: 'For agencies', uk: 'Агенціям', ru: 'Агентствам' } },
   { href: '/contact', label: { en: 'Contact', uk: 'Контакти', ru: 'Контакты' } },
 ];
+
+// links into a closed catalog are left out (see data/flags.ts)
+export const nav = allNav.filter((item) => !isCatalogPath(item.href));
+export const footerNav = allFooterNav.filter((item) => !isCatalogPath(item.href));
 
 export const legalNav: { href: string; label: L }[] = [
   { href: '/docs#terms', label: { en: 'Terms & conditions', uk: 'Умови та положення', ru: 'Условия и положения' } },
@@ -100,6 +105,7 @@ export const home = {
       ru: 'Проектируем и производим одежду и мерч для сообществ. Вещи, которые выделяют людей и делают их ближе к своим.',
     },
     cta: { en: 'Discover catalog', uk: 'Дивитись каталог', ru: 'Смотреть каталог' },
+    ctaClosed: { en: 'Our services', uk: 'Наші послуги', ru: 'Наши услуги' }, // while the catalog is closed
     title: { en: 'Made to be worn', uk: 'Зроблено, щоб носити', ru: 'Сделано, чтобы носить' },
     since: { en: 'since 2018', uk: 'з 2018', ru: 'с 2018' },
   },

@@ -1,7 +1,9 @@
 ---
+import { CATALOG_OPEN } from '../../../data/flags';
 import Page from '../../../components/pages/CollectionsPage.astro';
 import { langPaths } from '../../../lib/paths';
-export const getStaticPaths = langPaths;
+// closed catalog: no pages, the URL redirects (astro.config.mjs)
+export const getStaticPaths = () => (CATALOG_OPEN ? langPaths() : []);
 ---
 
 <Page />

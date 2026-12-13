@@ -34,10 +34,13 @@ Sanity fetch in `lib/sanity.ts` falls back to these seeds when the dataset is em
 ## Site lock
 `npm run build` = `astro build && node scripts/site-lock.mjs`: installs `scripts/site-gate.js` as Vercel Edge Middleware in front of every route. While `SITE_PASSWORD` is set in Vercel, visitors get the holding screen (Telegram button + password). Delete the variable and redeploy to launch. Domain: odf-lab.com (GoDaddy DNS → Vercel).
 
+## Catalog switch
+`src/data/flags.ts` `CATALOG_OPEN` (now false — no real product photos yet): catalog/product/collection pages are not built, their links leave header, footer and home (HomeCatalog, HomeCollection, hero CTA → Services), and `scripts/catalog-lock.mjs` adds a Vercel 302 from those URLs to the language's home. Set to true to reopen.
+
 ## Assets
 - Blueprint figures: `public/figures/*.svg` (three symbols: body / tint / lines), drawn by `components/global/Figure.astro`, names in `data/figures.ts`.
 - Cyrillic: Sofia Sans defaults to Bulgarian letterforms; patched subsets in `public/fonts` (see `scripts/patch-cyrillic-font.py`) are loaded from `base.css`.
-- Photos: 35mm film look (Magnific). Decorative = factory under fluorescent light, green cast, crushed shadows, soft focus, grain. Product = clean light-grey studio, garments slightly creased/lived-in (1500×2000). `lib/images.ts` `thumb()` → `public/images/thumbs`.
+- Photos: 35mm film look (Magnific). Decorative = factory under fluorescent light, green cast, grain (no extra blur / crushed shadows — owner found that too gloomy). Product = clean light-grey studio, garments slightly creased/lived-in (1500×2000). `lib/images.ts` `thumb()` → `public/images/thumbs`.
 
 ## Components
 `components/global/`: Button, Icon, Header (burger dialog on ≤991), Footer, Section, SectionHeader, PageHero, PhotoHero, CardGrid, CategoryCard, ProductCard, Toolbar (search/chips/sort/view, filters `[data-item]` inside `[data-filter-root]`), HoverList, KeyRows, Prose, Pagination, SliderNav.

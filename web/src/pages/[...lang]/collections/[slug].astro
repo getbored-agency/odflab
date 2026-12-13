@@ -1,9 +1,11 @@
 ---
+import { CATALOG_OPEN } from '../../../data/flags';
 import Page from '../../../components/pages/CollectionPage.astro';
 import { langPaths } from '../../../lib/paths';
 import { getCollections } from '../../../lib/sanity';
 
 export async function getStaticPaths() {
+  if (!CATALOG_OPEN) return []; // closed catalog: no pages, the URL redirects (astro.config.mjs)
   const collections = await getCollections();
   return langPaths().flatMap(({ params }) => collections.map((collection) => ({ params: { ...params, slug: collection.slug }, props: { collection } })));
 }

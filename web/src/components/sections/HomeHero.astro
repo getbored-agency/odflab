@@ -1,4 +1,5 @@
 ---
+import { CATALOG_OPEN } from '../../data/flags';
 import Button from '../global/Button.astro';
 import { home } from '../../data/content';
 import { getLocale, localePath } from '../../lib/i18n';
@@ -15,7 +16,7 @@ const t = home.hero;
     <div class="home_hero_top" aria-hidden="true"></div>
     <div class="home_hero_info">
       <p class="home_hero_description heading-style-h3">{t.description[locale]}</p>
-      <Button href={localePath(locale, '/catalog')} variant="primary" label={t.cta[locale]} fullMobile class="home_hero_cta" />
+      <Button href={localePath(locale, CATALOG_OPEN ? '/catalog' : '/services')} variant="primary" label={(CATALOG_OPEN ? t.cta : t.ctaClosed)[locale]} fullMobile class="home_hero_cta" />
     </div>
 
     <div class="home_hero_bottom">

@@ -13,6 +13,7 @@ import HomeCases from './HomeCases.astro';
 import HomeReviews from './HomeReviews.astro';
 import HomeFaq from './HomeFaq.astro';
 import { home } from '../../data/content';
+import { CATALOG_OPEN } from '../../data/flags';
 import { getLocale } from '../../lib/i18n';
 import { getCategories, getFeaturedCollection, getCases, getReviews, getFaq, getClients } from '../../lib/sanity';
 
@@ -32,9 +33,9 @@ const [categories, collection, cases, reviews, faq, clients] = await Promise.all
   <HomeManifesto clientLogos={clients} />
   <HomeServices />
   <HomePause />
-  <HomeCatalog categories={categories} />
+  {CATALOG_OPEN && <HomeCatalog categories={categories} />}
   <HomeProcess />
-  <HomeCollection collection={collection} />
+  {CATALOG_OPEN && <HomeCollection collection={collection} />}
   <HomeNumbers />
   <HomeCases cases={cases} />
   <HomeReviews reviews={reviews} />

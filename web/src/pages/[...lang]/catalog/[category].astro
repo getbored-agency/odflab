@@ -1,9 +1,11 @@
 ---
+import { CATALOG_OPEN } from '../../../data/flags';
 import Page from '../../../components/pages/CategoryPage.astro';
 import { langPaths } from '../../../lib/paths';
 import { getCategories } from '../../../lib/sanity';
 
 export async function getStaticPaths() {
+  if (!CATALOG_OPEN) return []; // closed catalog: no pages, the URL redirects (astro.config.mjs)
   const categories = await getCategories();
   return langPaths().flatMap(({ params }) => categories.map((category) => ({ params: { ...params, category: category.slug }, props: { category } })));
 }
