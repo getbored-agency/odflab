@@ -40,8 +40,8 @@ const H = 1900;
 
   <section class="about_intro">
     <div class="padding-global">
-      <div class="about_intro_image" data-reveal="clip">
-        <img src="/images/photo-workshop.webp" alt="" data-parallax data-parallax-speed="0.3" />
+      <div class="about_intro_image" data-about-grow>
+        <img src="/images/photo-workshop.webp" alt="" />
       </div>
       <div class="about_intro_grid">
         <p class="text-style-label text-style-muted">{t.storyLabel[locale]}</p>
@@ -146,10 +146,32 @@ const H = 1900;
 </BaseLayout>
 
 <script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import { detailsAccordion } from '../../scripts/accordion';
   import { onPage } from '../../scripts/page';
 
+  gsap.registerPlugin(ScrollTrigger);
+
   onPage((signal) => {
+    /* intro photo (as on suki-project.com): a narrow slice peeks out under the first screen and opens
+       up to almost the full screen as the page scrolls. Clip-path + scale only, so nothing reflows.
+       Tablet and desktop; on phones the photo is a plain landscape frame. */
+    const grow = document.querySelector<HTMLElement>('[data-about-grow]');
+    if (grow) {
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+        const img = grow.querySelector('img');
+        const radius = getComputedStyle(grow).borderRadius || '0px';
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: grow, start: 'top bottom', end: 'top 12%', scrub: true, invalidateOnRefresh: true },
+        });
+        tl.fromTo(grow, { clipPath: `inset(0% 31% 0% 31% round ${radius})` }, { clipPath: `inset(0% 0% 0% 0% round ${radius})`, ease: 'none' }, 0);
+        if (img) tl.fromTo(img, { scale: 1.3 }, { scale: 1, ease: 'none' }, 0);
+      });
+      signal.addEventListener('abort', () => mm.revert());
+    }
+
     document.querySelectorAll<HTMLElement>('.about_pillars_accordion').forEach(detailsAccordion);
 
     document.querySelectorAll<HTMLElement>('[data-pillars]').forEach((root) => {
@@ -190,7 +212,8 @@ const H = 1900;
 
   /* ---------- Statement (first screen) ---------- */
   .about_statement_inner {
-    min-height: var(--_sizes---section-height--screen);
+    /* a little under a screen, so the intro photo peeks in at the bottom (see the script) */
+    min-height: calc(var(--_sizes---section-height--screen) * 0.8);
     padding: var(--_sizes---section-padding--large) 0;
     display: flex;
     flex-direction: column;
@@ -241,11 +264,11 @@ const H = 1900;
 
   .about_intro_image img {
     position: absolute;
-    left: 0;
-    top: -15%;
+    inset: 0;
     width: 100%;
-    height: 130%;
+    height: 100%;
     object-fit: cover;
+    will-change: transform;
   }
 
   .about_intro_grid {
