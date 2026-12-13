@@ -58,6 +58,10 @@ const canonical = new URL(Astro.url.pathname, site);
     </script>
   </head>
   <body>
+    <!-- shared by every blueprint figure (components/global/Figure.astro): thins the line work on phones -->
+    <svg class="g_figure-defs" aria-hidden="true" focusable="false" width="0" height="0">
+      <filter id="g-figure-thin" color-interpolation-filters="sRGB"><feMorphology operator="erode" radius="3" /></filter>
+    </svg>
     <div class="global_loader" aria-hidden="true" data-loader>
       <div class="global_loader_curtain is-top"></div>
       <div class="global_loader_curtain is-bottom"></div>

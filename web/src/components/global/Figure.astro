@@ -50,6 +50,21 @@ const file = `/figures/${name}.svg`;
     fill: currentColor;
   }
 
+  /* phones: the drawing is ~270px wide, so the line work is eroded a little (filter in BaseLayout)
+     to keep the small parts from running into each other */
+  @media (max-width: 767px) {
+    .g_figure_lines {
+      filter: url(#g-figure-thin);
+    }
+  }
+
+  .g_figure-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
   /* Draw-in (classes set by scripts/motion.ts): the line work wipes in along the diagonal,
      then the shading fades up. Transitions only — nothing runs after it has settled. */
   .g_figure.m-figure .g_figure_body,
