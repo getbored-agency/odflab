@@ -24,7 +24,7 @@ Sanity fetch in `lib/sanity.ts` falls back to these seeds when the dataset is em
 
 ## Motion (GSAP — use GSAP and GSAP-compatible tools for every animation)
 - `scripts/motion.ts`: Lenis smooth scroll on the GSAP ticker (desktop only); ScrollTrigger for `[data-parallax]` (+ `data-parallax-speed`), footer reveal (`[data-footer-reveal]`), fades (body copy, `[data-reveal="clip"]`), `[data-reveal="rule"]`, `svg[data-figure]`; headings/labels use the layout-neutral "scramble" (real letters stay in the flow, glyphs are an overlay).
-- `scripts/transition.ts`: Astro `ClientRouter` + custom swap. A curtain (two flat layers + logo, lives on `<html>`) closes while the next page is fetched, the document is swapped behind it, we wait for fonts and first-screen images, then it leaves upwards and reveals start. Only the curtain moves, never a page.
+- `scripts/transition.ts`: Astro `ClientRouter` + custom swap. Vertical strips (7 desktop / 4 phone, on `<html>`) rise a little out of step while the next page is fetched, the logo shows, the document is swapped behind them, we wait for fonts and first-screen images, then the strips leave upwards unevenly and reveals start. Only the strips move, never a page.
 - `scripts/page.ts`: `onPage(init)` re-runs a script after every swap (pass its `signal` to window/document listeners); `onReady(fn)` waits for the loader / transition. Every component `<script>` must use `onPage` — module scripts run only once under the router.
 - `scripts/accordion.ts`: `detailsAccordion`, `tweenHeight` (FAQ, About pillars, HoverList on tablet/mobile).
 - First-visit loader is CSS (starts before JS), markup + inline script in `BaseLayout`.

@@ -1,52 +1,66 @@
 /*
- * Page transition (GSAP): a curtain.
+ * Page transition (GSAP): a curtain of vertical strips.
  *
- *   1. click      two flat layers (accent, then dark with the logo) rise and cover the screen,
- *                 while the router fetches the next page;
- *   2. covered    the document is swapped behind the curtain; we wait until the new page is ready
+ *   1. click      the strips rise one after another, a little out of step, and cover the screen
+ *                 while the router fetches the next page; the logo shows once it is closed;
+ *   2. covered    the document is swapped behind the strips; we wait until the new page is ready
  *                 to be looked at (fonts in, first-screen images decoded);
- *   3. ready      the layers leave upwards and the page reveals start (see onReady in page.ts).
+ *   3. ready      the strips leave upwards, again unevenly, and the page reveals start.
  *
- * Only the curtain moves — two flat layers on the compositor — never a whole page, so it stays
- * smooth on any device. The curtain lives on <html>, outside <body>, so a swap never touches it.
+ * Only the strips move — flat layers on the compositor — never a whole page, so it stays smooth
+ * on any device. The curtain lives on <html>, outside <body>, so a swap never touches it.
  */
 import gsap from 'gsap';
 import { swapFunctions } from 'astro:transitions/client';
 import { reduced, setBusy } from './page';
 
-const IN = { duration: 0.65, ease: 'power3.inOut' };
-const OUT = { duration: 0.8, ease: 'power3.inOut' };
-const STAGGER = 0.12; // second layer follows the first
+const COUNT = window.matchMedia('(max-width: 767px)').matches ? 4 : 7;
+const IN = { duration: 0.55, ease: 'power3.inOut' };
+const OUT = { duration: 0.65, ease: 'power3.inOut' };
+const SPREAD = 0.28; // how far apart the strips start — the uneven edge
 const MAX_WAIT = 1500; // a slow image never holds the navigation hostage
 
 /* ---------- Curtain ---------- */
 const curtain = document.createElement('div');
 curtain.className = 'global_curtain';
 curtain.setAttribute('aria-hidden', 'true');
-const accent = Object.assign(document.createElement('div'), { className: 'global_curtain_accent' });
-const panel = Object.assign(document.createElement('div'), { className: 'global_curtain_panel' });
+const strips = Array.from({ length: COUNT }, () => {
+  const strip = document.createElement('div');
+  strip.className = 'global_curtain_strip';
+  curtain.append(strip);
+  return strip;
+});
+const mark = Object.assign(document.createElement('div'), { className: 'global_curtain_logo' });
 const logo = document.querySelector('.global_navbar_logo svg')?.cloneNode(true);
-if (logo) panel.append(logo);
-curtain.append(accent, panel);
+if (logo) mark.append(logo);
+curtain.append(mark);
 if (!reduced) document.documentElement.append(curtain);
-gsap.set([accent, panel], { yPercent: 100 });
+gsap.set(strips, { yPercent: 101 });
+gsap.set(mark, { autoAlpha: 0 });
+
+/* a fresh, uneven order every time: start times spread over SPREAD, never two neighbours in sync */
+const offsets = () => {
+  const out = strips.map((_, i) => (i / (COUNT - 1)) * SPREAD * 0.5 + Math.random() * SPREAD * 0.5);
+  return out;
+};
 
 let covering: Promise<unknown> | null = null;
 
 function cover() {
   curtain.classList.add('is-active');
-  return gsap
-    .timeline({ defaults: IN })
-    .fromTo(accent, { yPercent: 100 }, { yPercent: 0 }, 0)
-    .fromTo(panel, { yPercent: 100 }, { yPercent: 0 }, STAGGER)
-    .then();
+  const at = offsets();
+  const tl = gsap.timeline({ defaults: IN });
+  strips.forEach((s, i) => tl.fromTo(s, { yPercent: 101 }, { yPercent: 0 }, at[i]));
+  tl.to(mark, { autoAlpha: 1, duration: 0.25, ease: 'power1.out' }, '>-0.1');
+  return tl.then();
 }
 
 function uncover() {
-  return gsap
-    .timeline({ defaults: OUT, onComplete: () => curtain.classList.remove('is-active') })
-    .to(panel, { yPercent: -100 }, 0)
-    .to(accent, { yPercent: -100 }, STAGGER);
+  const at = offsets();
+  const tl = gsap.timeline({ defaults: OUT, onComplete: () => curtain.classList.remove('is-active') });
+  tl.to(mark, { autoAlpha: 0, duration: 0.2, ease: 'power1.in' }, 0);
+  strips.forEach((s, i) => tl.to(s, { yPercent: -101 }, 0.1 + at[i]));
+  return tl;
 }
 
 /* fonts + the images of the first screen, loaded and decoded */

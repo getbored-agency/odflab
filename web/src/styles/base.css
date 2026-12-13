@@ -291,8 +291,8 @@ html.is-loaded .global_loader_curtain.is-bottom {
 }
 
 /* =========================================================
-   Page transition (scripts/transition.ts, GSAP): a curtain of two flat layers closes over the
-   old page, the new one is swapped in behind it, the curtain leaves upwards.
+   Page transition (scripts/transition.ts, GSAP): vertical strips close over the old page a little
+   out of step, the new one is swapped in behind them, the strips leave upwards.
    ========================================================= */
 .global_curtain {
   position: fixed;
@@ -308,26 +308,28 @@ html.is-loaded .global_loader_curtain.is-bottom {
   pointer-events: auto; /* nothing underneath is clickable while it is closed */
 }
 
-.global_curtain_accent,
-.global_curtain_panel {
+.global_curtain {
+  display: flex;
+}
+
+/* strips overlap by a hair so no seam shows between them */
+.global_curtain_strip {
+  flex: 1 1 0;
+  margin-right: -1px;
+  background: var(--_swatches---brand--dark);
+  will-change: transform; /* position is GSAP's (yPercent) */
+}
+
+.global_curtain_logo {
   position: absolute;
   inset: 0;
-  will-change: transform; /* position is GSAP's (yPercent); hidden until .is-active */
-}
-
-.global_curtain_accent {
-  background: var(--_swatches---brand--accent);
-}
-
-.global_curtain_panel {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--_swatches---brand--dark);
   color: var(--_swatches---brand--light);
 }
 
-.global_curtain_panel svg {
+.global_curtain_logo svg {
   width: 4rem;
   height: 4rem;
 }
