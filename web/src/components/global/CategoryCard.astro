@@ -4,7 +4,7 @@
  * theme light (packshots on light background) / dark (photo + gradient)
  */
 interface Props {
-  href: string;
+  href?: string; // no href → a plain card (e.g. while the catalog is closed)
   title: string;
   meta?: string;
   description?: string;
@@ -15,16 +15,17 @@ interface Props {
 }
 
 const { href, title, meta, description, image, theme = 'light', ratio = '346 / 464', ...rest } = Astro.props;
+const Tag = href ? 'a' : 'div';
 ---
 
-<a href={href} class:list={['global_category-card', theme === 'dark' && 'is-dark']} style={`aspect-ratio: ${ratio}`} data-reveal="clip" {...rest}>
+<Tag href={href} class:list={['global_category-card', theme === 'dark' && 'is-dark']} style={`aspect-ratio: ${ratio}`} data-reveal="clip" {...rest}>
   <img class="global_category-card_image" src={image} alt="" loading="lazy" decoding="async" />
   <span class="global_category-card_head">
     <span class="global_category-card_title heading-style-h3">{title}</span>
     {meta && <span class="global_category-card_meta text-style-label">{meta}</span>}
   </span>
   {description && <span class="global_category-card_description text-style-body">{description}</span>}
-</a>
+</Tag>
 
 <style>
   .global_category-card {
@@ -49,7 +50,7 @@ const { href, title, meta, description, image, theme = 'light', ratio = '346 / 4
     transition: transform var(--_motion---duration--slow) var(--_motion---ease-out);
   }
 
-  .global_category-card:hover .global_category-card_image {
+  a.global_category-card:hover .global_category-card_image {
     transform: scale(1.04);
   }
 

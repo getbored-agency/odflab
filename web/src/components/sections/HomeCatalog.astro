@@ -4,6 +4,7 @@ import SectionHeader from '../global/SectionHeader.astro';
 import CategoryCard from '../global/CategoryCard.astro';
 import { home, ui, type Category } from '../../data/content';
 import { getLocale, localePath } from '../../lib/i18n';
+import { CATALOG_OPEN } from '../../data/flags';
 
 interface Props {
   categories: Category[];
@@ -22,16 +23,18 @@ const { categories } = Astro.props;
         <div class="home_catalog_grid">
           {categories.map((c) => (
             <CategoryCard
-              href={localePath(locale, `/catalog/${c.slug}`)}
+              href={CATALOG_OPEN ? localePath(locale, `/catalog/${c.slug}`) : undefined}
               title={c.title[locale]}
               meta={`${String(c.count).padStart(2, '0')} ${ui.models[locale]}`}
               image={c.image}
             />
           ))}
         </div>
-        <div class="home_catalog_actions">
-          <Button href={localePath(locale, '/catalog')} variant="primary" label={t.cta[locale]} fullMobile />
-        </div>
+        {CATALOG_OPEN && (
+          <div class="home_catalog_actions">
+            <Button href={localePath(locale, '/catalog')} variant="primary" label={t.cta[locale]} fullMobile />
+          </div>
+        )}
       </div>
     </div>
   </div>

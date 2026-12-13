@@ -33,7 +33,7 @@ const [categories, collection, cases, reviews, faq, clients] = await Promise.all
   <HomeManifesto clientLogos={clients} />
   <HomeServices />
   <HomePause />
-  {CATALOG_OPEN && <HomeCatalog categories={categories} />}
+  <HomeCatalog categories={categories} /> {/* categories stay visible; with the catalog closed they are not links */}
   <HomeProcess />
   {CATALOG_OPEN && <HomeCollection collection={collection} />}
   <HomeNumbers />

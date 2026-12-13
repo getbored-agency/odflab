@@ -35,7 +35,7 @@ Sanity fetch in `lib/sanity.ts` falls back to these seeds when the dataset is em
 `npm run build` = `astro build && node scripts/site-lock.mjs`: installs `scripts/site-gate.js` as Vercel Edge Middleware in front of every route. While `SITE_PASSWORD` is set in Vercel, visitors get the holding screen (Telegram button + password). Delete the variable and redeploy to launch. Domain: odf-lab.com (GoDaddy DNS → Vercel).
 
 ## Catalog switch
-`src/data/flags.ts` `CATALOG_OPEN` (now false — no real product photos yet): catalog/product/collection pages are not built, their links leave header, footer and home (HomeCatalog, HomeCollection, hero CTA → Services), and `scripts/catalog-lock.mjs` adds a Vercel 302 from those URLs to the language's home. Set to true to reopen.
+`src/data/flags.ts` `CATALOG_OPEN` (now false — no real product photos yet): catalog/product/collection pages are not built, their links leave header, footer and home (HomeCollection hidden, HomeCatalog shows categories as plain cards without links or the catalog button, hero CTA → Services), and `scripts/catalog-lock.mjs` adds a Vercel 302 from those URLs to the language's home. Set to true to reopen.
 
 ## Assets
 - Blueprint figures: `public/figures/*.svg` (three symbols: body / tint / lines), traced with potrace from the Figma artwork upscaled 4× (Magnific) so the lines stay crisp; drawn by `components/global/Figure.astro`, names in `data/figures.ts`.
