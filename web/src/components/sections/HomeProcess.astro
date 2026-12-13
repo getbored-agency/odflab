@@ -1,10 +1,9 @@
 ---
 /*
- * Desktop: the section pins and the track moves sideways while scrolling.
- * Tablet / mobile: native horizontal scroll with snap (≈1.25 cards on mobile).
+ * Process: the steps run down the page, one row each — number, photo, title and text
+ * on the three main columns (stacked on mobile), rows split by hairlines.
  */
 import SectionHeader from '../global/SectionHeader.astro';
-import SliderNav from '../global/SliderNav.astro';
 import { home, processSteps } from '../../data/content';
 import { getLocale } from '../../lib/i18n';
 
@@ -13,260 +12,126 @@ const t = home.process;
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<section class="home_process_section" data-process>
-  <div class="home_process_sticky">
-    <div class="padding-global">
-      <div class="container-large">
-        <div class="home_process_component">
-          <SectionHeader label={t.label[locale]} title={t.title[locale]}>
-            <SliderNav slot="aside" total={processSteps.length} />
-          </SectionHeader>
+<section class="home_process_section">
+  <div class="padding-global">
+    <div class="container-large">
+      <div class="home_process_component">
+        <SectionHeader label={t.label[locale]} title={t.title[locale]} />
 
-          <div class="home_process_viewport" data-process-viewport>
-            <ol class="home_process_track" data-process-track>
-              {processSteps.map((step, i) => (
-                <li class="home_process_card" data-process-card>
-                  <p class="home_process_card-number heading-style-h2">{pad(i + 1)}</p>
-                  <div class="home_process_card-image" data-reveal="clip">
-                    <img src={step.image} alt="" loading="lazy" decoding="async" />
-                  </div>
-                  <h3 class="heading-style-h3">{step.title[locale]}</h3>
-                  <p class="home_process_card-text text-style-body">{step.text[locale]}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <div class="home_process_progress" aria-hidden="true">
-            <div class="home_process_progress-fill" data-process-progress></div>
-          </div>
-        </div>
+        <ol class="home_process_list">
+          {processSteps.map((step, i) => (
+            <li class="home_process_row">
+              <span class="home_process_rule" data-reveal="rule" aria-hidden="true"></span>
+              <p class="home_process_number heading-style-h2">{pad(i + 1)}</p>
+              <div class="home_process_image" data-reveal="clip">
+                <img src={step.image} alt="" loading="lazy" decoding="async" />
+              </div>
+              <div class="home_process_content">
+                <h3 class="heading-style-h3">{step.title[locale]}</h3>
+                <p class="home_process_text text-style-body">{step.text[locale]}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   </div>
 </section>
 
-<script>
-  /*
-   * Desktop: the section pins (ScrollTrigger) and the track moves sideways with the scroll.
-   * Tablet / mobile: native horizontal scroll with snap.
-   */
-  import gsap from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  import { scrollToY } from '../../scripts/motion';
-  import { onPage } from '../../scripts/page';
-
-  gsap.registerPlugin(ScrollTrigger);
-
-  onPage((signal) => {
-    document.querySelectorAll<HTMLElement>('[data-process]').forEach((section) => {
-      const viewport = section.querySelector<HTMLElement>('[data-process-viewport]')!;
-      const track = section.querySelector<HTMLElement>('[data-process-track]')!;
-      const cards = [...section.querySelectorAll<HTMLElement>('[data-process-card]')];
-      const counter = section.querySelector<HTMLElement>('[data-slider-counter]');
-      const fill = section.querySelector<HTMLElement>('[data-process-progress]');
-      const prev = section.querySelector<HTMLButtonElement>('[data-slider-prev]');
-      const next = section.querySelector<HTMLButtonElement>('[data-slider-next]');
-      const pad = (n: number) => String(n).padStart(2, '0');
-      let pin: ScrollTrigger | null = null;
-
-      const render = (progress: number) => {
-        const p = gsap.utils.clamp(0, 1, progress);
-        const index = Math.min(cards.length - 1, Math.round(p * (cards.length - 1)));
-        if (counter) counter.textContent = pad(index + 1);
-        if (fill) gsap.set(fill, { scaleX: Math.max(1 / cards.length, p) });
-        if (prev) prev.disabled = p <= 0.001;
-        if (next) next.disabled = p >= 0.999;
-      };
-
-      const distance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
-      const cardStep = () => cards[0].offsetWidth + (parseFloat(getComputedStyle(track).columnGap) || 0);
-
-      const mm = gsap.matchMedia();
-      mm.add('(min-width: 992px) and (prefers-reduced-motion: no-preference)', () => {
-        section.classList.add('is-pinned');
-        // the pinned block (header, cards, bar) has to fit between the fixed header and the bottom
-        // of the screen: measure what is not photo and give the photo the height that is left
-        const sticky = section.querySelector<HTMLElement>('.home_process_sticky')!;
-        const component = section.querySelector<HTMLElement>('.home_process_component')!;
-        const photo = cards[0].querySelector<HTMLElement>('.home_process_card-image')!;
-        const fit = () => {
-          section.style.removeProperty('--process-card-width');
-          for (let pass = 0; pass < 2; pass++) {
-            const cs = getComputedStyle(sticky);
-            const free = sticky.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-            const rest = component.scrollHeight - photo.offsetHeight;
-            const ratio = photo.offsetWidth / photo.offsetHeight;
-            section.style.setProperty('--process-card-width', `${Math.max(180, (free - rest) * ratio)}px`);
-          }
-        };
-        fit();
-        ScrollTrigger.addEventListener('refreshInit', fit);
-        const tween = gsap.to(track, {
-          x: () => -distance(),
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top top',
-            end: () => `+=${distance()}`,
-            pin: true,
-            scrub: true,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => render(self.progress),
-          },
-        });
-        pin = tween.scrollTrigger!;
-        render(0);
-        return () => {
-          ScrollTrigger.removeEventListener('refreshInit', fit);
-          section.style.removeProperty('--process-card-width');
-          pin = null;
-          section.classList.remove('is-pinned');
-          gsap.set(track, { clearProps: 'transform' });
-        };
-      });
-      signal.addEventListener('abort', () => mm.revert());
-
-      const updateNative = () => {
-        if (pin) return;
-        const max = viewport.scrollWidth - viewport.clientWidth;
-        render(max ? viewport.scrollLeft / max : 0);
-      };
-
-      const step = (dir: 1 | -1) => {
-        if (!pin) return viewport.scrollBy({ left: dir * cardStep(), behavior: 'smooth' });
-        const d = distance();
-        const current = pin.progress * d;
-        scrollToY(pin.start + gsap.utils.clamp(0, d, current + dir * cardStep()));
-      };
-
-      prev?.addEventListener('click', () => step(-1));
-      next?.addEventListener('click', () => step(1));
-      viewport.addEventListener('scroll', updateNative, { passive: true });
-      updateNative();
-    });
-  });
-</script>
-
 <style>
   .home_process_section {
-    position: relative;
-  }
-
-  .home_process_sticky {
     padding-top: var(--_sizes---section-padding--large);
     padding-bottom: var(--_sizes---section-padding--large);
-  }
-
-  /* pinned: the whole block (header, cards, progress bar) fits one screen below the fixed header;
-     the card width follows the free height (--process-card-width, measured in the script) */
-  .home_process_section.is-pinned .home_process_sticky {
-    height: 100svh;
-    padding-top: calc(var(--_sizes---navbar--height) + var(--_sizes---spacing--xsmall));
-    padding-bottom: var(--_sizes---spacing--small);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    overflow: hidden;
-  }
-
-  .home_process_section.is-pinned .home_process_card {
-    width: min(38.889vw, var(--process-card-width, 38.889vw));
   }
 
   .home_process_component {
     display: flex;
     flex-direction: column;
+    gap: var(--_sizes---section-gap);
+  }
+
+  .home_process_list {
+    display: flex;
+    flex-direction: column;
     gap: var(--_sizes---spacing--large);
   }
 
-  .home_process_viewport {
-    overflow: visible;
+  .home_process_row {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--_sizes---grid--gutter);
+    padding-top: var(--_sizes---spacing--xsmall);
   }
 
-  .home_process_track {
-    display: flex;
-    gap: var(--_sizes---grid--gutter);
-    will-change: transform;
+  .home_process_rule {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--_theme---decor);
+    transform-origin: left;
   }
 
-  .home_process_card {
-    flex: none;
-    width: 38.889vw; /* 560px @1440 */
-    display: flex;
-    flex-direction: column;
-    gap: var(--_sizes---spacing--xsmall);
-  }
-
-  .home_process_card-number {
+  .home_process_number {
     color: var(--_theme---accent);
   }
 
-  .home_process_card-image {
+  .home_process_image {
     aspect-ratio: 560 / 400;
     border-radius: var(--_sizes---radius--small);
     overflow: hidden;
     background: var(--_swatches---brand--grey);
   }
 
-  .home_process_card-image img {
+  .home_process_image img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
 
-  .home_process_card-text {
+  .home_process_content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_sizes---spacing--xsmall);
+  }
+
+  .home_process_text {
     max-width: 32ch;
   }
 
-  .home_process_progress {
-    height: 2px;
-    background: var(--_theme---decor);
-    overflow: hidden;
-  }
-
-  .home_process_progress-fill {
-    height: 100%;
-    background: var(--_theme---base--text);
-    transform-origin: left;
-    transform: scaleX(0.2);
-  }
-
   @media (max-width: 991px) {
-    .home_process_component {
+    .home_process_list {
       gap: var(--_sizes---spacing--medium);
     }
 
-    .home_process_viewport {
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scrollbar-width: none;
-      margin: 0 calc(var(--_sizes---grid--global-padding) * -1);
-      padding: 0 var(--_sizes---grid--global-padding);
-      scroll-padding: 0 var(--_sizes---grid--global-padding);
+    /* number + text on the left half, photo on the right */
+    .home_process_row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--_sizes---spacing--xsmall);
     }
 
-    .home_process_viewport::-webkit-scrollbar {
-      display: none;
-    }
-
-    .home_process_card-image {
-      border-radius: var(--_sizes---radius--main);
-    }
-
-    .home_process_card {
-      width: 53.717vw; /* 448px @834 */
-      scroll-snap-align: start;
-    }
+    .home_process_number { grid-column: 1; grid-row: 1; }
+    .home_process_content { grid-column: 1; grid-row: 2; align-self: end; }
+    .home_process_image { grid-column: 2; grid-row: 1 / span 2; border-radius: var(--_sizes---radius--main); }
   }
 
   @media (max-width: 767px) {
-    .home_process_component {
+    .home_process_list {
       gap: var(--_sizes---spacing--small);
     }
 
-    .home_process_card {
-      width: 73.632vw; /* 296px @402 */
+    .home_process_row {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--_sizes---spacing--tiny);
+    }
+
+    .home_process_number,
+    .home_process_image,
+    .home_process_content {
+      grid-column: 1;
+      grid-row: auto;
     }
   }
 </style>

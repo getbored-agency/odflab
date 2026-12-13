@@ -68,8 +68,14 @@ const markers = ['is-square', 'is-circle', 'is-triangle'];
 </BaseLayout>
 
 <style>
+  /* the grid covers the whole section, not just the content box */
   :global(.services_express) {
     overflow: hidden;
+    isolation: isolate;
+  }
+
+  :global(.services_express .global_section_component) {
+    position: static;
   }
 
   .services_express_bg {
